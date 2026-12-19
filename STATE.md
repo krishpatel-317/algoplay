@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Step 6 — PageHeader, Quiz, Admin, and 404 pages).
+Last updated: 2026-12-19 (SegmentedTabs rebuilt as shared fake-glass capsule matching AppNavbar).
 
 ## 1. File Trees
 
@@ -152,7 +152,7 @@ nothing to commit, working tree clean
 - `src/services/mockApi.js` (`getQuizStats()` returning placeholder `{ questionCount: 48, topicCount }`).
 
 ### Pages (`src/pages/`)
-- `HomePage.jsx` (asymmetric hero with `LiveStackPreview`, Section `01 Browse by category`, Section `02 Explore topics` with `SegmentedTabs` + search + `TopicCard` grid + empty state, Section `03 Test yourself` using `getQuizStats()`).
+- `HomePage.jsx` (asymmetric hero with `LiveStackPreview`, Section `01 Browse by category`, Section `02 Explore topics` with shared glass capsule `SegmentedTabs` + Lucide category icons + search + `TopicCard` grid + empty state, Section `03 Test yourself` using `getQuizStats()`).
 - `CategoryPage.jsx` (fake-glass header with breadcrumb, section number, serif title, description, topic count, `TopicCard` grid, 404 fallback for unknown category).
 - `TopicPage.jsx` (breadcrumb, serif title, complexity glass panel, grid-paper stage panel, coming-soon/404 handling, `getNeighbors` prev/next links, and more-in-category `TopicCard` row).
 - `QuizPage.jsx` (`PageHeader` + fake-glass placeholder panel using `getQuizStats()`).
@@ -186,11 +186,12 @@ nothing to commit, working tree clean
 - `Button.jsx`
 - `GlassCard.jsx` (renders fake-glass `.panel`, zero `backdrop-filter`)
 - `GlassFilterDefs.jsx` (single hidden root `<svg>` defining `#algoplay-glass` and `#algoplay-grad-*`)
+- `GlassPillContent.jsx` (shared sliding active lens, hover pill, glint sweep, and icon tile animation used by `AppNavbar` and `SegmentedTabs`)
 - `IconButton.jsx`
 - `IconTile.jsx` (gradient glyph stroke + top-left specular highlight, zero `backdrop-filter`)
 - `LiquidGlass.jsx` (4-layer SVG refraction / blur-fallback wrapper for navbar and dock only)
 - `NavPill.jsx`
-- `SegmentedTabs.jsx`
+- `SegmentedTabs.jsx` (fake-glass capsule tabs matching `AppNavbar`: no `backdrop-filter`, horizontal scroll with soft fade edges, active tab scrolls into view, arrow/Home/End keyboard navigation, reduced-motion support)
 - `Tag.jsx`
 - `TextInput.jsx`
 - `index.js` (barrel export)
@@ -215,7 +216,7 @@ nothing to commit, working tree clean
 
 ## 8. Build & Test Results
 
-- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.19s`; `index.css` 44.68 kB / 8.72 kB gzip, `index.js` 398.35 kB / 130.34 kB gzip).
+- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.39s`).
 - **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 14 passed).
 - **`npm run lint`:** **PASS** (`Found 0 warnings and 0 errors.`).
 

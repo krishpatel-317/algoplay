@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { MotionConfig, motion } from 'motion/react'
+import { MotionConfig } from 'motion/react'
 import { BookOpen, Layers, Menu, ShieldCheck, Trophy, X } from 'lucide-react'
-import { IconButton, IconTile, LiquidGlass } from '../ui'
+import { GlassPillContent, IconButton, LiquidGlass } from '../ui'
 import { DEFAULT_GLASS_FILTER } from '../../utils/glassMode.js'
 
 const NAV_ITEMS = [
@@ -134,59 +134,16 @@ export function AppNavbar({ filterConfig = DEFAULT_GLASS_FILTER }) {
                       isActive ? 'text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >
-                    {isHovered ? (
-                      <motion.span
-                        layoutId="nav-glass-hover"
-                        aria-hidden="true"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 480,
-                          damping: 36,
-                          mass: 0.55,
-                        }}
-                        className="glass-nav-hover-pill absolute inset-0 rounded-full"
-                      />
-                    ) : null}
-
-                    {isActive ? (
-                      <motion.span
-                        layoutId="nav-glass-pill"
-                        aria-hidden="true"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 340,
-                          damping: 28,
-                          mass: 0.85,
-                        }}
-                        className="glass-nav-active-lens absolute inset-0 rounded-full"
-                      >
-                        <motion.span
-                          key={activeNavId}
-                          initial={{ x: '-110%', opacity: 0 }}
-                          animate={{ x: '110%', opacity: [0, 0.75, 0] }}
-                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                          className="glass-nav-glint"
-                        />
-                      </motion.span>
-                    ) : null}
-
-                    <motion.span
-                      className="relative z-10 inline-flex shrink-0"
-                      animate={{
-                        scale: isActive ? 1.04 : isHovered ? 0.96 : 0.88,
-                        opacity: isActive ? 1 : isHovered ? 0.92 : 0.72,
-                      }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 420,
-                        damping: 26,
-                      }}
-                    >
-                      <IconTile tone={item.tone} size="xs">
-                        {item.icon}
-                      </IconTile>
-                    </motion.span>
-                    <span className="relative z-10">{item.label}</span>
+                    <GlassPillContent
+                      label={item.label}
+                      icon={item.icon}
+                      tone={item.tone}
+                      isActive={isActive}
+                      isHovered={isHovered}
+                      activeLayoutId="nav-glass-pill"
+                      hoverLayoutId="nav-glass-hover"
+                      glintKey={activeNavId}
+                    />
                   </NavLink>
                 )
               })}
@@ -241,33 +198,16 @@ export function AppNavbar({ filterConfig = DEFAULT_GLASS_FILTER }) {
                       isActive ? 'text-ink' : 'text-muted hover:text-ink'
                     }`}
                   >
-                    {isActive ? (
-                      <motion.span
-                        layoutId="mobile-nav-glass-pill"
-                        aria-hidden="true"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 340,
-                          damping: 28,
-                          mass: 0.85,
-                        }}
-                        className="glass-nav-active-lens absolute inset-0 rounded-full"
-                      >
-                        <motion.span
-                          key={activeNavId}
-                          initial={{ x: '-110%', opacity: 0 }}
-                          animate={{ x: '110%', opacity: [0, 0.75, 0] }}
-                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                          className="glass-nav-glint"
-                        />
-                      </motion.span>
-                    ) : null}
-                    <span className="relative z-10 inline-flex shrink-0">
-                      <IconTile tone={item.tone} size="xs">
-                        {item.icon}
-                      </IconTile>
-                    </span>
-                    <span className="relative z-10">{item.label}</span>
+                    <GlassPillContent
+                      label={item.label}
+                      icon={item.icon}
+                      tone={item.tone}
+                      isActive={isActive}
+                      activeLayoutId="mobile-nav-glass-pill"
+                      glintKey={activeNavId}
+                      showHover={false}
+                      animateIcon={false}
+                    />
                   </NavLink>
                 )
               })}

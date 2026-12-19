@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   GitCompareArrows,
+  LayoutGrid,
   Pause,
   Play,
   RotateCcw,
@@ -22,6 +23,7 @@ import {
   Tag,
   TextInput,
 } from '../components/ui'
+import { CATEGORIES } from '../data/categories.js'
 import { DEFAULT_GLASS_FILTER, detectGlassMode } from '../utils/glassMode.js'
 
 // --- WCAG 2.1 contrast ratio helpers (pure JS, dev-only table) ---
@@ -236,6 +238,30 @@ const LANG_PREVIEWS = {
   python: 'stack.append(18)  # Python',
   cpp: 'stack.push(18); // C++ std::stack',
 }
+
+const SHORT_CATEGORY_LABELS = {
+  linear: 'Linear',
+  trees: 'Trees',
+  graphs: 'Graphs',
+  sorting: 'Sorting',
+  searching: 'Searching',
+  hashing: 'Hashing',
+}
+
+const STYLEGUIDE_TOPIC_TABS = [
+  { value: 'all', label: 'All', icon: <LayoutGrid size={14} />, tone: 'ink' },
+  ...CATEGORIES.filter((cat) =>
+    ['linear', 'trees', 'sorting'].includes(cat.id),
+  ).map((cat) => {
+    const Icon = cat.icon
+    return {
+      value: cat.id,
+      label: SHORT_CATEGORY_LABELS[cat.id] ?? cat.title,
+      icon: <Icon size={14} />,
+      tone: cat.tone,
+    }
+  }),
+]
 
 const TOPIC_PREVIEWS = {
   all: 'Showing all DSA topic categories.',
@@ -674,7 +700,7 @@ export function StyleguidePage({
 
             <div className="border-t border-ink/12 pt-gutter-md grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start">
               <div className="flex flex-col gap-gutter-sm">
-                <span className="font-code text-code-sm text-muted">segmented tabs (arrow keys)</span>
+                <span className="font-code text-code-sm text-muted">glass capsule tabs (arrow keys, fake glass)</span>
                 <SegmentedTabs
                   idPrefix="lang"
                   label="Programming language"
@@ -701,12 +727,7 @@ export function StyleguidePage({
                   size="sm"
                   value={topicTab}
                   onChange={setTopicTab}
-                  options={[
-                    { value: 'all', label: 'All' },
-                    { value: 'linear', label: 'Linear' },
-                    { value: 'trees', label: 'Trees' },
-                    { value: 'sorting', label: 'Sorting' },
-                  ]}
+                  options={STYLEGUIDE_TOPIC_TABS}
                 />
                 <div
                   id={`topic-panel-${topicTab}`}

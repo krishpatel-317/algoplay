@@ -45,15 +45,17 @@
     z-index: 3;
   }
 
-  /* Sculpted floating capsule navbar shell (Vitrio-inspired bevel rim) */
-  .glass-pill-shell {
+  /* Sculpted floating capsule shell (shared by navbar & fake-glass tabs) */
+  .glass-pill-shell,
+  .glass-capsule-fake {
     box-shadow:
       0 0 0 1px rgba(15, 23, 42, 0.11),
       0 18px 34px -12px rgba(15, 23, 42, 0.16),
       0 4px 10px -4px rgba(15, 23, 42, 0.08);
   }
 
-  .glass-pill-shell > .liquid-glass-shine {
+  .glass-pill-shell > .liquid-glass-shine,
+  .glass-capsule-rim {
     border: 1.5px solid rgba(255, 255, 255, 0.85);
     box-shadow:
       inset 0 2px 3px rgba(255, 255, 255, 0.95),
@@ -63,8 +65,72 @@
       inset -2px 0 4px rgba(15, 23, 42, 0.08);
   }
 
-  /* Sliding active glass lens inside navbar (zero extra backdrop-filter cost) */
-  .glass-nav-active-lens {
+  /* Fake-glass capsule surface (NO backdrop-filter; navbar keeps the real blur) */
+  .glass-capsule-fake {
+    position: relative;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(255, 255, 255, 0.44) 55%,
+      rgba(246, 243, 236, 0.62) 100%
+    );
+  }
+
+  .glass-capsule-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .glass-capsule-scroller {
+    position: relative;
+    z-index: 3;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .glass-capsule-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Soft horizontal fade edges shown only when capsule overflows on narrow screens */
+  .glass-capsule-fade {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 32px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .glass-capsule-fade-left {
+    left: 2px;
+    border-top-left-radius: 9999px;
+    border-bottom-left-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      rgba(248, 246, 241, 0.94) 15%,
+      rgba(248, 246, 241, 0) 100%
+    );
+  }
+
+  .glass-capsule-fade-right {
+    right: 2px;
+    border-top-right-radius: 9999px;
+    border-bottom-right-radius: 9999px;
+    background: linear-gradient(
+      to left,
+      rgba(248, 246, 241, 0.94) 15%,
+      rgba(248, 246, 241, 0) 100%
+    );
+  }
+
+  /* Sliding active glass lens (shared by navbar & tabs; zero extra backdrop-filter cost) */
+  .glass-pill-active-lens {
     overflow: hidden;
     background: linear-gradient(
       165deg,
@@ -83,7 +149,7 @@
   }
 
   /* Subtle curved top specular highlight inside the moving glass droplet */
-  .glass-nav-active-lens::before {
+  .glass-pill-active-lens::before {
     content: "";
     position: absolute;
     inset: 1px 6px auto 6px;
@@ -98,14 +164,14 @@
   }
 
   /* Soft hover pill that follows cursor before clicking */
-  .glass-nav-hover-pill {
+  .glass-pill-hover {
     background: rgba(255, 255, 255, 0.42);
     border: 1px solid rgba(255, 255, 255, 0.65);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   }
 
   /* One-shot diagonal light glint sweeping across the lens on tab switch */
-  .glass-nav-glint {
+  .glass-pill-glint {
     position: absolute;
     inset: 0;
     border-radius: inherit;
@@ -360,7 +426,8 @@
 @media (prefers-reduced-transparency: reduce) {
   .panel,
   .icon-tile,
-  .glass-nav-active-lens {
+  .glass-capsule-fake,
+  .glass-pill-active-lens {
     background: #ffffff;
     border-color: var(--color-control-border);
   }

@@ -1,5 +1,6 @@
 export { GlassCard } from './GlassCard.jsx'
 export { GlassFilterDefs } from './GlassFilterDefs.jsx'
+export { GlassPillContent } from './GlassPillContent.jsx'
 export { LiquidGlass } from './LiquidGlass.jsx'
 export { IconTile } from './IconTile.jsx'
 export { Button } from './Button.jsx'

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Search } from 'lucide-react'
+import { ArrowRight, LayoutGrid, Search } from 'lucide-react'
 import { CATEGORIES } from '../data/categories.js'
 import { TOPICS } from '../data/topics.js'
 import { getQuizStats } from '../services/mockApi.js'
@@ -10,14 +10,26 @@ import { LiveStackPreview } from '../components/LiveStackPreview.jsx'
 import { TopicCard } from '../components/TopicCard.jsx'
 import { Button, IconTile, SegmentedTabs, TextInput } from '../components/ui'
 
+const SHORT_LABELS = {
+  linear: 'Linear',
+  trees: 'Trees',
+  graphs: 'Graphs',
+  sorting: 'Sorting',
+  searching: 'Searching',
+  hashing: 'Hashing',
+}
+
 const CATEGORY_TABS = [
-  { value: 'all', label: 'All' },
-  { value: 'linear', label: 'Linear' },
-  { value: 'trees', label: 'Trees' },
-  { value: 'graphs', label: 'Graphs' },
-  { value: 'sorting', label: 'Sorting' },
-  { value: 'searching', label: 'Searching' },
-  { value: 'hashing', label: 'Hashing' },
+  { value: 'all', label: 'All', icon: <LayoutGrid size={14} />, tone: 'ink' },
+  ...CATEGORIES.map((category) => {
+    const Icon = category.icon
+    return {
+      value: category.id,
+      label: SHORT_LABELS[category.id] ?? category.title,
+      icon: <Icon size={14} />,
+      tone: category.tone,
+    }
+  }),
 ]
 
 export function HomePage() {
@@ -133,8 +145,8 @@ export function HomePage() {
         id="explore-topics"
         className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg"
       >
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
-          <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-gutter-md">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div className="flex items-baseline gap-2.5">
               <span className="font-code text-code-sm text-cobalt-text tabular-nums">
                 02
