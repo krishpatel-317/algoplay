@@ -1,23 +1,20 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (read-only audit; no code modified).
+Last updated: 2026-12-19 (housekeeping + AppNavbar extraction).
 
 ## 1. File Trees
 
 ### `src/`
 ```text
 src/
-├── App.css
 ├── App.jsx
 ├── index.css
 ├── main.jsx
-├── assets/
-│   ├── hero.png
-│   ├── react.svg
-│   └── vite.svg
 ├── components/
 │   ├── .gitkeep
 │   ├── AppBackground.jsx
+│   ├── layout/
+│   │   └── AppNavbar.jsx
 │   └── ui/
 │       ├── Button.jsx
 │       ├── GlassCard.jsx
@@ -151,6 +148,9 @@ nothing to commit, working tree clean
 ### Pages (`src/pages/`)
 - `StyleguidePage.jsx` (no real app pages built yet).
 
+### Layout Components (`src/components/layout/`)
+- `AppNavbar.jsx` (floating liquid-glass capsule navbar using React Router `NavLink` for Topics `/`, Visualizer `/visualize/stack`, Quiz Arena `/quiz`, Admin Portal `/admin`, route-synced sliding active lens, hover pill, glint sweep, mobile glass sheet, and `Open Lab` CTA linked to `/visualize/stack`).
+
 ### UI Components (`src/components/ui/`)
 - `Button.jsx`
 - `GlassCard.jsx` (renders fake-glass `.panel`, zero `backdrop-filter`)
@@ -180,25 +180,21 @@ nothing to commit, working tree clean
 - **Extra folder**: `src/utils/` (created to hold `glassMode.js` and `DEFAULT_GLASS_FILTER`).
 - **Package rename**: installed `motion` (current official package for Framer Motion; import from `motion/react`) rather than legacy `framer-motion`.
 - **Lint config update**: `.oxlintrc.json` adds `"ignorePatterns": [".agents/**"]` so vendored Impeccable scripts do not trigger lint warnings.
-- **Unmodified Vite template files still present**: `src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`, `public/icons.svg`, `public/favicon.svg`.
+- **Extra cleanup (done):** removed unused Vite template files (`src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`, `public/icons.svg`), changed `package.json` `test` script to `"vitest run"`, and added `.env` and `desktop.ini` to `.gitignore`. Kept `public/favicon.svg` (used in `index.html`).
 
 ## 8. Build & Test Results
 
-- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 932ms`; `index.css` 44.68 kB / 8.72 kB gzip, `index.js` 398.07 kB / 130.23 kB gzip).
-- **`npm run test` (`npx vitest run`):** **FAIL** (exit code `1`). First error:
-  ```text
-  No test files found, exiting with code 1
-  ```
-  *(Note: `package.json` maps `"test": "vitest"`, which defaults to watch mode unless run as `npx vitest run`.)*
+- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.19s`; `index.css` 44.68 kB / 8.72 kB gzip, `index.js` 398.35 kB / 130.34 kB gzip).
+- **`npx vitest run` (`npm run test`):** **No test files found** (exit code `1`; expected until engine/unit tests are added).
+- **`npm run lint`:** **PASS** (`Found 0 warnings and 0 errors.`).
 
-## 9. Problems & Unfinished Items Noticed
+## 9. Problems & Unfinished Items / What Is Next
 
 1. **Folder name mismatch:** `algoplay-conventions/SKILL.md` references `design-reference/*.html`, but the folder on disk is `design-references/` (plural).
-2. **Unused Vite template files:** `src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg` have zero references in `src/`.
-3. **No tests exist yet:** `vitest` is installed, so `npx vitest run` exits with code `1` (`No test files found`).
-4. **Demo-only navbar & dock live inside `StyleguidePage.jsx`:** the reusable floating capsule navbar and playback dock are not extracted into standalone shared components yet, and navbar links only toggle local `activeNav` state instead of routing.
+2. **No tests exist yet:** `vitest` is installed and configured (`"test": "vitest run"`), so `npx vitest run` exits with code `1` (`No test files found`).
+3. **Routes linked by `AppNavbar` do not exist yet (next prompt):** `/visualize/stack`, `/quiz`, and `/admin` routes plus real pages (Topics home, Visualizer workspace, Quiz Arena, Admin Portal) need to be added next.
+4. **Demo-only dock still lives inside `StyleguidePage.jsx`:** playback dock is not extracted into a shared layout component yet.
 5. **Real app layers are still empty:** `src/data/`, `src/engine/`, `src/hooks/`, `src/services/`, and `src/visualizers/` only contain `.gitkeep`.
-6. **`NavPill.jsx` barely used:** only used once on the placeholder `SetupHome` screen in `src/App.jsx`, because the capsule navbar in `StyleguidePage.jsx` uses custom `<button>` elements with `motion.span`.
-7. **Live Chrome visual check pending:** SVG `feTurbulence` scroll FPS, `refraction` edge warping, and the final baseline slider values have not been visually verified in Chrome yet (`feImage` fallback can be swapped in if needed).
-8. **Git commit pending after audit:** `STATE.md` and the updated `.agents/skills/algoplay-conventions/SKILL.md` line will remain uncommitted until you ask to commit them.
-9. **Broken imports:** None found (`npm run build` succeeds cleanly).
+6. **`NavPill.jsx` barely used:** only used once on the placeholder `SetupHome` screen in `src/App.jsx`, because `AppNavbar.jsx` uses React Router `NavLink` with `motion.span`.
+7. **Live Chrome visual check pending:** SVG `feTurbulence` scroll FPS, `refraction` edge warping, and final baseline slider values have not been visually verified in Chrome yet (`feImage` fallback can be swapped in if needed).
+8. **Broken imports:** None found (`npm run build` and `npm run lint` succeed cleanly).

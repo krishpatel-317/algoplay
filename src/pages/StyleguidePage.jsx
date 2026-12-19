@@ -1,24 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { MotionConfig, motion } from 'motion/react'
+import { useEffect, useState } from 'react'
 import {
   Activity,
   AlertTriangle,
-  BookOpen,
   CheckCircle2,
   GitCompareArrows,
-  Layers,
-  Menu,
   Pause,
   Play,
   RotateCcw,
   Search,
-  ShieldCheck,
   StepBack,
   StepForward,
-  Trophy,
-  X,
   XCircle,
 } from 'lucide-react'
+import { AppNavbar } from '../components/layout/AppNavbar.jsx'
 import {
   Button,
   GlassCard,
@@ -292,9 +286,6 @@ export function StyleguidePage({
   filterConfig = DEFAULT_GLASS_FILTER,
   onFilterConfigChange,
 }) {
-  const [activeNav, setActiveNav] = useState('styleguide')
-  const [hoveredNav, setHoveredNav] = useState(null)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [langTab, setLangTab] = useState('java')
   const [topicTab, setTopicTab] = useState('linear')
   const [searchValue, setSearchValue] = useState('')
@@ -303,7 +294,6 @@ export function StyleguidePage({
   const [step, setStep] = useState(3)
   const [playing, setPlaying] = useState(false)
 
-  const menuButtonRef = useRef(null)
   const glassMode = detectGlassMode()
 
   const updateFilter = (patch) => {
@@ -321,18 +311,6 @@ export function StyleguidePage({
   }, [])
 
   useEffect(() => {
-    if (!mobileMenuOpen) return
-    const handleKey = (e) => {
-      if (e.key === 'Escape') {
-        setMobileMenuOpen(false)
-        menuButtonRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [mobileMenuOpen])
-
-  useEffect(() => {
     if (!playing) return
     const id = window.setInterval(() => {
       setStep((s) => {
@@ -345,13 +323,6 @@ export function StyleguidePage({
     }, 1200)
     return () => window.clearInterval(id)
   }, [playing])
-
-  const navItems = [
-    { id: 'topics', label: 'Topics', icon: <BookOpen size={14} />, tone: 'cobalt' },
-    { id: 'visualizer', label: 'Visualizer', icon: <Layers size={14} />, tone: 'emerald' },
-    { id: 'quiz', label: 'Quiz Arena', icon: <Trophy size={14} />, tone: 'amber' },
-    { id: 'styleguide', label: 'Styleguide', icon: <ShieldCheck size={14} />, tone: 'ink' },
-  ]
 
   const contrastRows = import.meta.env.DEV
     ? CONTRAST_PAIRS.map((pair) => {
@@ -378,211 +349,7 @@ export function StyleguidePage({
       </a>
 
       {/* REAL BACKDROP-FILTER #1: Floating liquid-glass capsule navbar */}
-      <MotionConfig reducedMotion="user">
-        <header className="sticky top-4 z-40 px-page-margin pointer-events-none">
-          <LiquidGlass
-            radius={mobileMenuOpen ? '24px' : '9999px'}
-            intensity="medium"
-            tintOverride={filterConfig.tint}
-            blurOverride={filterConfig.blur}
-            className="glass-pill-shell max-w-5xl mx-auto pointer-events-auto"
-          >
-            <div className="px-2.5 sm:px-3.5 h-14 flex items-center justify-between gap-3">
-              {/* Left: sculpted logo badge + wordmark */}
-              <a
-                href="#main-content"
-                className="min-h-[40px] pl-1 pr-2 inline-flex items-center gap-2.5 rounded-full shrink-0"
-              >
-                <span className="nav-logo-badge w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <rect x="2.5" y="10.5" width="3.5" height="6.5" rx="1" fill="#2563EB" />
-                    <rect x="8.25" y="6.5" width="3.5" height="10.5" rx="1" fill="#D97706" />
-                    <rect x="14" y="3" width="3.5" height="14" rx="1" fill="#047857" />
-                  </svg>
-                </span>
-                <span className="font-headline text-headline-sm text-ink tracking-tight">
-                  AlgoPlay
-                </span>
-              </a>
-
-              {/* Center: nav links with sliding liquid-glass lens & hover pill */}
-              <nav
-                aria-label="Primary demo navigation"
-                onMouseLeave={() => setHoveredNav(null)}
-                className="hidden md:flex items-center gap-1 relative"
-              >
-                {navItems.map((item) => {
-                  const isActive = activeNav === item.id
-                  const isHovered = hoveredNav === item.id && !isActive
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-current={isActive ? 'page' : undefined}
-                      onMouseEnter={() => setHoveredNav(item.id)}
-                      onFocus={() => setHoveredNav(item.id)}
-                      onBlur={() => setHoveredNav(null)}
-                      onClick={() => setActiveNav(item.id)}
-                      className={`relative min-h-[40px] px-3.5 inline-flex items-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer transition-colors duration-150 ${
-                        isActive ? 'text-ink' : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      {isHovered ? (
-                        <motion.span
-                          layoutId="nav-glass-hover"
-                          aria-hidden="true"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 480,
-                            damping: 36,
-                            mass: 0.55,
-                          }}
-                          className="glass-nav-hover-pill absolute inset-0 rounded-full"
-                        />
-                      ) : null}
-
-                      {isActive ? (
-                        <motion.span
-                          layoutId="nav-glass-pill"
-                          aria-hidden="true"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 340,
-                            damping: 28,
-                            mass: 0.85,
-                          }}
-                          className="glass-nav-active-lens absolute inset-0 rounded-full"
-                        >
-                          <motion.span
-                            key={activeNav}
-                            initial={{ x: '-110%', opacity: 0 }}
-                            animate={{ x: '110%', opacity: [0, 0.75, 0] }}
-                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                            className="glass-nav-glint"
-                          />
-                        </motion.span>
-                      ) : null}
-
-                      <motion.span
-                        className="relative z-10 inline-flex shrink-0"
-                        animate={{
-                          scale: isActive ? 1.04 : isHovered ? 0.96 : 0.88,
-                          opacity: isActive ? 1 : isHovered ? 0.92 : 0.72,
-                        }}
-                        transition={{
-                          type: 'spring',
-                          stiffness: 420,
-                          damping: 26,
-                        }}
-                      >
-                        <IconTile tone={item.tone} size="xs">
-                          {item.icon}
-                        </IconTile>
-                      </motion.span>
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
-                  )
-                })}
-              </nav>
-
-              {/* Right: sleek obsidian pill CTA + mobile menu toggle */}
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href="#scroll-specimen"
-                  className="hidden sm:inline-flex ui-lift glass-cta-dark min-h-[40px] px-5 items-center justify-center rounded-full font-label text-label-md whitespace-nowrap"
-                >
-                  Open Lab
-                </a>
-
-                <div className="md:hidden">
-                  <IconButton
-                    ref={menuButtonRef}
-                    label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                    variant="secondary"
-                    aria-expanded={mobileMenuOpen}
-                    aria-controls="mobile-demo-nav"
-                    className="rounded-full"
-                    onClick={() => setMobileMenuOpen((v) => !v)}
-                  >
-                    {mobileMenuOpen ? (
-                      <X size={18} strokeWidth={1.75} />
-                    ) : (
-                      <Menu size={18} strokeWidth={1.75} />
-                    )}
-                  </IconButton>
-                </div>
-              </div>
-            </div>
-
-            {mobileMenuOpen ? (
-              <nav
-                id="mobile-demo-nav"
-                aria-label="Mobile demo navigation"
-                className="md:hidden border-t border-ink/10 px-3 py-2.5 flex flex-wrap gap-1.5"
-              >
-                {navItems.map((item) => {
-                  const isActive = activeNav === item.id
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-current={isActive ? 'page' : undefined}
-                      onClick={() => {
-                        setActiveNav(item.id)
-                        setMobileMenuOpen(false)
-                      }}
-                      className={`relative min-h-[40px] px-3.5 inline-flex items-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer ${
-                        isActive ? 'text-ink' : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      {isActive ? (
-                        <motion.span
-                          layoutId="mobile-nav-glass-pill"
-                          aria-hidden="true"
-                          transition={{
-                            type: 'spring',
-                            stiffness: 340,
-                            damping: 28,
-                            mass: 0.85,
-                          }}
-                          className="glass-nav-active-lens absolute inset-0 rounded-full"
-                        >
-                          <motion.span
-                            key={activeNav}
-                            initial={{ x: '-110%', opacity: 0 }}
-                            animate={{ x: '110%', opacity: [0, 0.75, 0] }}
-                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                            className="glass-nav-glint"
-                          />
-                        </motion.span>
-                      ) : null}
-                      <span className="relative z-10 inline-flex shrink-0">
-                        <IconTile tone={item.tone} size="xs">
-                          {item.icon}
-                        </IconTile>
-                      </span>
-                      <span className="relative z-10">{item.label}</span>
-                    </button>
-                  )
-                })}
-                <a
-                  href="#scroll-specimen"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="sm:hidden ui-lift glass-cta-dark min-h-[40px] px-5 inline-flex items-center justify-center rounded-full font-label text-label-md whitespace-nowrap"
-                >
-                  Open Lab
-                </a>
-              </nav>
-            ) : null}
-          </LiquidGlass>
-        </header>
-      </MotionConfig>
+      <AppNavbar filterConfig={filterConfig} />
 
       <main
         id="main-content"
