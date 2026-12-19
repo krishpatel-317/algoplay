@@ -12,7 +12,6 @@ import {
   StepForward,
   XCircle,
 } from 'lucide-react'
-import { AppNavbar } from '../components/layout/AppNavbar.jsx'
 import {
   Button,
   GlassCard,
@@ -340,17 +339,7 @@ export function StyleguidePage({
   const failingCount = contrastRows.filter((row) => !row.pass).length
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-cobalt focus:text-white focus:font-label focus:text-label-md"
-      >
-        Skip to content
-      </a>
-
-      {/* REAL BACKDROP-FILTER #1: Floating liquid-glass capsule navbar */}
-      <AppNavbar filterConfig={filterConfig} />
-
+    <div className="flex-1 flex flex-col">
       <main
         id="main-content"
         className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-32 flex flex-col gap-section"

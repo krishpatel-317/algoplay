@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (housekeeping + AppNavbar extraction).
+Last updated: 2026-12-19 (Step 0 — AppShell, routes, document titles).
 
 ## 1. File Trees
 
@@ -141,15 +141,21 @@ nothing to commit, working tree clean
 
 ## 5. Routes, Pages & UI Components
 
-### Routes (`src/App.jsx`)
-- `/` → inline placeholder `SetupHome` (inside `src/App.jsx`, links to `/styleguide`).
+### Routes (`src/App.jsx`, nested under `AppShell`)
+- `/` → `src/pages/HomePage.jsx` (stub).
+- `/topics/:category` → `src/pages/CategoryPage.jsx` (stub).
+- `/visualize/:topic` → `src/pages/TopicPage.jsx` (stub).
+- `/quiz` → `src/pages/QuizPage.jsx` (stub).
+- `/admin` → `src/pages/AdminPage.jsx` (stub).
 - `/styleguide` → `src/pages/StyleguidePage.jsx`.
+- `*` → `src/pages/NotFoundPage.jsx` (stub).
 
-### Pages (`src/pages/`)
-- `StyleguidePage.jsx` (no real app pages built yet).
+### Hooks (`src/hooks/`)
+- `useDocumentTitle.js` (sets `document.title` per route).
 
 ### Layout Components (`src/components/layout/`)
-- `AppNavbar.jsx` (floating liquid-glass capsule navbar using React Router `NavLink` for Topics `/`, Visualizer `/visualize/stack`, Quiz Arena `/quiz`, Admin Portal `/admin`, route-synced sliding active lens, hover pill, glint sweep, mobile glass sheet, and `Open Lab` CTA linked to `/visualize/stack`).
+- `AppShell.jsx` (skip link, single root `GlassFilterDefs`, `AppBackground`, `AppNavbar`, `Outlet`, quiet footer).
+- `AppNavbar.jsx` (floating liquid-glass capsule navbar; Topics also active on `/topics/*`, Visualizer also active on `/visualize/*`).
 
 ### UI Components (`src/components/ui/`)
 - `Button.jsx`

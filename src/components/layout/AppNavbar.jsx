@@ -11,7 +11,7 @@ const NAV_ITEMS = [
     label: 'Topics',
     to: '/',
     end: true,
-    matchPrefix: null,
+    matchPrefix: '/topics',
     icon: <BookOpen size={14} />,
     tone: 'cobalt',
   },
@@ -45,13 +45,14 @@ const NAV_ITEMS = [
 ]
 
 function isItemRouteActive(item, pathname) {
-  if (item.end) return pathname === item.to
+  if (item.end && pathname === item.to) return true
   if (item.matchPrefix) {
     return (
       pathname === item.matchPrefix ||
       pathname.startsWith(`${item.matchPrefix}/`)
     )
   }
+  if (item.end) return false
   return pathname === item.to || pathname.startsWith(`${item.to}/`)
 }
 
