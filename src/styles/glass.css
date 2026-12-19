@@ -65,17 +65,57 @@
 
   /* Sliding active glass lens inside navbar (zero extra backdrop-filter cost) */
   .glass-nav-active-lens {
+    overflow: hidden;
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.42) 48%,
+      rgba(255, 255, 255, 0.68) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.08),
+      0 6px 16px -4px rgba(15, 23, 42, 0.16),
+      0 2px 4px -1px rgba(15, 23, 42, 0.08),
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
+      inset 0 -1.5px 2px rgba(255, 255, 255, 0.7),
+      inset 0 -1px 0 rgba(15, 23, 42, 0.12);
+  }
+
+  /* Subtle curved top specular highlight inside the moving glass droplet */
+  .glass-nav-active-lens::before {
+    content: "";
+    position: absolute;
+    inset: 1px 6px auto 6px;
+    height: 46%;
+    border-radius: 9999px;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.72) 100%
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow:
-      0 0 0 1px rgba(15, 23, 42, 0.09),
-      0 4px 12px -2px rgba(15, 23, 42, 0.12),
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+    pointer-events: none;
+  }
+
+  /* Soft hover pill that follows cursor before clicking */
+  .glass-nav-hover-pill {
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+
+  /* One-shot diagonal light glint sweeping across the lens on tab switch */
+  .glass-nav-glint {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      110deg,
+      rgba(255, 255, 255, 0) 20%,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0) 80%
+    );
+    pointer-events: none;
   }
 
   /* Glossy obsidian pill CTA button on right end of navbar */

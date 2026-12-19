@@ -293,6 +293,7 @@ export function StyleguidePage({
   onFilterConfigChange,
 }) {
   const [activeNav, setActiveNav] = useState('styleguide')
+  const [hoveredNav, setHoveredNav] = useState(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [langTab, setLangTab] = useState('java')
   const [topicTab, setTopicTab] = useState('linear')
@@ -410,43 +411,75 @@ export function StyleguidePage({
                 </span>
               </a>
 
-              {/* Center: nav links with sliding liquid-glass lens */}
+              {/* Center: nav links with sliding liquid-glass lens & hover pill */}
               <nav
                 aria-label="Primary demo navigation"
-                className="hidden md:flex items-center gap-1"
+                onMouseLeave={() => setHoveredNav(null)}
+                className="hidden md:flex items-center gap-1 relative"
               >
                 {navItems.map((item) => {
                   const isActive = activeNav === item.id
+                  const isHovered = hoveredNav === item.id && !isActive
                   return (
                     <button
                       key={item.id}
                       type="button"
                       aria-current={isActive ? 'page' : undefined}
+                      onMouseEnter={() => setHoveredNav(item.id)}
+                      onFocus={() => setHoveredNav(item.id)}
+                      onBlur={() => setHoveredNav(null)}
                       onClick={() => setActiveNav(item.id)}
                       className={`relative min-h-[40px] px-3.5 inline-flex items-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer transition-colors duration-150 ${
                         isActive ? 'text-ink' : 'text-muted hover:text-ink'
                       }`}
                     >
+                      {isHovered ? (
+                        <motion.span
+                          layoutId="nav-glass-hover"
+                          aria-hidden="true"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 480,
+                            damping: 36,
+                            mass: 0.55,
+                          }}
+                          className="glass-nav-hover-pill absolute inset-0 rounded-full"
+                        />
+                      ) : null}
+
                       {isActive ? (
                         <motion.span
                           layoutId="nav-glass-pill"
                           aria-hidden="true"
                           transition={{
                             type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
-                            mass: 0.72,
+                            stiffness: 340,
+                            damping: 28,
+                            mass: 0.85,
                           }}
                           className="glass-nav-active-lens absolute inset-0 rounded-full"
-                        />
+                        >
+                          <motion.span
+                            key={activeNav}
+                            initial={{ x: '-110%', opacity: 0 }}
+                            animate={{ x: '110%', opacity: [0, 0.75, 0] }}
+                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                            className="glass-nav-glint"
+                          />
+                        </motion.span>
                       ) : null}
+
                       <motion.span
                         className="relative z-10 inline-flex shrink-0"
                         animate={{
-                          scale: isActive ? 1 : 0.88,
-                          opacity: isActive ? 1 : 0.75,
+                          scale: isActive ? 1.04 : isHovered ? 0.96 : 0.88,
+                          opacity: isActive ? 1 : isHovered ? 0.92 : 0.72,
                         }}
-                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 420,
+                          damping: 26,
+                        }}
                       >
                         <IconTile tone={item.tone} size="xs">
                           {item.icon}
@@ -514,12 +547,20 @@ export function StyleguidePage({
                           aria-hidden="true"
                           transition={{
                             type: 'spring',
-                            stiffness: 420,
-                            damping: 32,
-                            mass: 0.72,
+                            stiffness: 340,
+                            damping: 28,
+                            mass: 0.85,
                           }}
                           className="glass-nav-active-lens absolute inset-0 rounded-full"
-                        />
+                        >
+                          <motion.span
+                            key={activeNav}
+                            initial={{ x: '-110%', opacity: 0 }}
+                            animate={{ x: '110%', opacity: [0, 0.75, 0] }}
+                            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                            className="glass-nav-glint"
+                          />
+                        </motion.span>
                       ) : null}
                       <span className="relative z-10 inline-flex shrink-0">
                         <IconTile tone={item.tone} size="xs">
