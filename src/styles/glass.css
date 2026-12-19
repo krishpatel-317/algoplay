@@ -1,41 +1,48 @@
-/* AlgoPlay design system: lab notebook + restrained frosted glass (performance first) */
+/* AlgoPlay design system: lab notebook + liquid glass (navbar & dock only) */
 
 @layer components {
-  /* === REAL FROSTED GLASS (strict budget: max 3 on screen at once) === */
-  /* Only for: (1) sticky navbar, (2) playback dock, (3) modal overlays */
+  /* === LIQUID GLASS (4 layers — navbar and playback dock ONLY) === */
 
-  .glass-nav {
-    background: rgba(246, 243, 236, 0.72);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+  .liquid-glass {
+    position: relative;
+    overflow: hidden;
     box-shadow:
-      inset 0 -1px 0 rgba(255, 255, 255, 0.75),
-      0 6px 20px rgba(15, 23, 42, 0.05);
+      0 0 0 1px rgba(15, 23, 42, 0.08),
+      0 10px 28px rgba(15, 23, 42, 0.09);
   }
 
-  .glass-dock {
-    background: rgba(255, 255, 255, 0.76);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow:
-      0 0 0 1px rgba(15, 23, 42, 0.1),
-      0 12px 28px rgba(15, 23, 42, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    border-radius: var(--radius-md);
+  .liquid-glass-filter {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  .glass-modal {
-    background: rgba(255, 255, 255, 0.84);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.9);
+  .liquid-glass-tint {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .liquid-glass-shine {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.72);
     box-shadow:
-      0 0 0 1px rgba(15, 23, 42, 0.12),
-      0 20px 32px rgba(15, 23, 42, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 1);
-    border-radius: var(--radius-md);
+      inset 1px 1px 1px rgba(255, 255, 255, 0.88),
+      inset -1px -1px 1px rgba(15, 23, 42, 0.12);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .liquid-glass-content {
+    position: relative;
+    z-index: 3;
   }
 
   /* === FAKE GLASS (NO backdrop-filter, zero GPU blur cost) === */
@@ -61,9 +68,11 @@
     border-radius: var(--radius);
   }
 
-  /* === GLASS ICON TILES (40px default, radius 12px, NO backdrop-filter) === */
+  /* === GLASS ICON TILES (40px default, radius 12px, specular highlight, NO backdrop-filter) === */
 
   .icon-tile {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -73,14 +82,29 @@
     border-radius: var(--radius-md);
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.9),
-      rgba(255, 255, 255, 0.55)
+      rgba(255, 255, 255, 0.94),
+      rgba(255, 255, 255, 0.58)
     );
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.92);
     box-shadow:
       0 0 0 1px rgba(15, 23, 42, 0.07),
       0 4px 12px rgba(15, 23, 42, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+
+  /* Top-left diagonal specular highlight inside the icon tile */
+  .icon-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.25) 36%,
+      rgba(255, 255, 255, 0) 60%
+    );
+    pointer-events: none;
   }
 
   .icon-tile-sm {
@@ -100,7 +124,7 @@
     box-shadow:
       0 0 0 1px rgba(37, 99, 235, 0.16),
       0 6px 14px rgba(37, 99, 235, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 
   .icon-tile-amber {
@@ -108,7 +132,7 @@
     box-shadow:
       0 0 0 1px rgba(217, 119, 6, 0.18),
       0 6px 14px rgba(217, 119, 6, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 
   .icon-tile-emerald {
@@ -116,7 +140,7 @@
     box-shadow:
       0 0 0 1px rgba(4, 120, 87, 0.16),
       0 6px 14px rgba(4, 120, 87, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 
   .icon-tile-rose {
@@ -124,7 +148,7 @@
     box-shadow:
       0 0 0 1px rgba(190, 18, 60, 0.16),
       0 6px 14px rgba(190, 18, 60, 0.2),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 
   .icon-tile-ink {
@@ -132,7 +156,7 @@
     box-shadow:
       0 0 0 1px rgba(15, 23, 42, 0.12),
       0 6px 14px rgba(15, 23, 42, 0.14),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 
   /* === INTERACTION: animate ONLY transform and opacity === */
@@ -208,36 +232,24 @@
   }
 }
 
-/* Fallbacks when backdrop-filter is unavailable */
-@supports not (
-  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-  .glass-nav {
-    background: rgba(246, 243, 236, 0.96);
+/* Reduced transparency & reduced motion: plain solid fallback for liquid glass */
+@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
+  .liquid-glass-filter {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
-  .glass-dock,
-  .glass-modal {
-    background: rgba(255, 255, 255, 0.96);
+  .liquid-glass-tint {
+    background-color: #f6f3ec !important;
+  }
+
+  .liquid-glass-shine {
+    border-color: var(--color-control-border);
+    box-shadow: none;
   }
 }
 
-/* Reduced transparency preference */
 @media (prefers-reduced-transparency: reduce) {
-  .glass-nav {
-    background: var(--color-cream);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .glass-dock,
-  .glass-modal {
-    background: #ffffff;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--color-control-border);
-  }
-
   .panel,
   .icon-tile {
     background: #ffffff;
@@ -245,7 +257,6 @@
   }
 }
 
-/* Reduced motion preference: keep opacity state feedback, stop movement */
 @media (prefers-reduced-motion: reduce) {
   .ui-lift {
     transition-property: opacity !important;

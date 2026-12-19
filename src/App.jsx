@@ -1,7 +1,13 @@
+import { useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { AppBackground } from './components/AppBackground.jsx'
-import { GlassCard, NavPill } from './components/ui'
+import {
+  GlassCard,
+  GlassFilterDefs,
+  NavPill,
+} from './components/ui'
+import { DEFAULT_GLASS_FILTER } from './utils/glassMode.js'
 import { StyleguidePage } from './pages/StyleguidePage.jsx'
 
 function SetupHome() {
@@ -12,7 +18,7 @@ function SetupHome() {
           AlgoPlay
         </h1>
         <p className="font-body text-body-md text-muted">
-          Design tokens and UI primitives are ready. Real pages are not built yet.
+          Design tokens and liquid glass primitives are ready. Real pages are not built yet.
         </p>
         <NavPill to="/styleguide" icon={<ArrowRight size={15} strokeWidth={1.75} />}>
           Open Styleguide
@@ -23,12 +29,28 @@ function SetupHome() {
 }
 
 function App() {
+  const [filterConfig, setFilterConfig] = useState(DEFAULT_GLASS_FILTER)
+
   return (
     <BrowserRouter>
+      {/* Mounted once at app root: #algoplay-glass filter + icon gradient defs */}
+      <GlassFilterDefs
+        scale={filterConfig.scale}
+        baseFrequency={filterConfig.baseFrequency}
+        turbulenceBlur={filterConfig.turbulenceBlur}
+      />
       <AppBackground />
       <Routes>
         <Route path="/" element={<SetupHome />} />
-        <Route path="/styleguide" element={<StyleguidePage />} />
+        <Route
+          path="/styleguide"
+          element={
+            <StyleguidePage
+              filterConfig={filterConfig}
+              onFilterConfigChange={setFilterConfig}
+            />
+          }
+        />
       </Routes>
     </BrowserRouter>
   )

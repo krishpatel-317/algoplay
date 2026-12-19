@@ -8,6 +8,14 @@ const TONE_CLASSES = {
   ink: 'icon-tile-ink',
 }
 
+const GRADIENT_IDS = {
+  cobalt: 'url(#algoplay-grad-cobalt)',
+  amber: 'url(#algoplay-grad-amber)',
+  emerald: 'url(#algoplay-grad-emerald)',
+  rose: 'url(#algoplay-grad-rose)',
+  ink: 'url(#algoplay-grad-ink)',
+}
+
 export function IconTile({
   tone = 'cobalt',
   size = 'md',
@@ -16,6 +24,7 @@ export function IconTile({
   ...props
 }) {
   const toneClass = TONE_CLASSES[tone] ?? TONE_CLASSES.ink
+  const strokeUrl = GRADIENT_IDS[tone] ?? GRADIENT_IDS.ink
   const sizeClass =
     size === 'xs'
       ? 'icon-tile-xs'
@@ -28,6 +37,7 @@ export function IconTile({
     ? cloneElement(children, {
         size: children.props.size ?? defaultIconSize,
         strokeWidth: children.props.strokeWidth ?? 1.75,
+        stroke: children.props.stroke ?? strokeUrl,
         'aria-hidden': 'true',
       })
     : children
@@ -37,7 +47,7 @@ export function IconTile({
       className={`icon-tile ${sizeClass} ${toneClass} ${className}`.trim()}
       {...props}
     >
-      {icon}
+      <span className="relative z-10 inline-flex">{icon}</span>
     </span>
   )
 }

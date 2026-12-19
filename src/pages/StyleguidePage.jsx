@@ -23,11 +23,13 @@ import {
   GlassCard,
   IconButton,
   IconTile,
+  LiquidGlass,
   NavPill,
   SegmentedTabs,
   Tag,
   TextInput,
 } from '../components/ui'
+import { DEFAULT_GLASS_FILTER, detectGlassMode } from '../utils/glassMode.js'
 
 // --- WCAG 2.1 contrast ratio helpers (pure JS, dev-only table) ---
 
@@ -118,8 +120,8 @@ const CONTRAST_PAIRS = [
   { label: 'Ink on .panel (lower stop 0.58)', fg: '#0F172A', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
   { label: 'Muted on .panel (lower stop 0.58)', fg: '#475569', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
   { label: 'Cobalt text on .panel', fg: '#1D4ED8', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
-  { label: 'Cobalt text on .glass-nav', fg: '#1D4ED8', bg: 'rgba(246,243,236,0.72)', kind: 'text' },
-  { label: 'Ink on .glass-dock', fg: '#0F172A', bg: 'rgba(255,255,255,0.76)', kind: 'text' },
+  { label: 'Cobalt text on LiquidGlass', fg: '#1D4ED8', bg: 'rgba(255,255,255,0.28)', kind: 'text' },
+  { label: 'Ink on LiquidGlass', fg: '#0F172A', bg: 'rgba(255,255,255,0.28)', kind: 'text' },
   { label: 'Amber text on .panel', fg: '#92400E', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
   { label: 'Emerald on .panel', fg: '#047857', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
   { label: 'Rose on .panel', fg: '#BE123C', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
@@ -286,7 +288,10 @@ function SectionMargin({ num, title, note }) {
   )
 }
 
-export function StyleguidePage() {
+export function StyleguidePage({
+  filterConfig = DEFAULT_GLASS_FILTER,
+  onFilterConfigChange,
+}) {
   const [activeNav, setActiveNav] = useState('styleguide')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [langTab, setLangTab] = useState('java')
@@ -298,6 +303,11 @@ export function StyleguidePage() {
   const [playing, setPlaying] = useState(false)
 
   const menuButtonRef = useRef(null)
+  const glassMode = detectGlassMode()
+
+  const updateFilter = (patch) => {
+    onFilterConfigChange?.((prev) => ({ ...prev, ...patch }))
+  }
 
   const arrayError = validateIntegerList(arrayValue)
 
@@ -366,102 +376,110 @@ export function StyleguidePage() {
         Skip to content
       </a>
 
-      {/* REAL BACKDROP-FILTER #1: Sticky frosted navbar */}
-      <header className="glass-nav sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
-          <a
-            href="#main-content"
-            className="min-h-[40px] inline-flex items-center gap-2.5 rounded shrink-0"
-          >
-            <svg
-              width="28"
-              height="28"
-              viewBox="0 0 28 28"
-              fill="none"
-              aria-hidden="true"
+      {/* REAL BACKDROP-FILTER #1: Sticky LiquidGlass navbar */}
+      <header className="sticky top-3 z-40 px-page-margin pointer-events-none">
+        <LiquidGlass
+          radius="12px"
+          intensity="medium"
+          tintOverride={filterConfig.tint}
+          blurOverride={filterConfig.blur}
+          className="max-w-6xl mx-auto pointer-events-auto"
+        >
+          <div className="px-gutter-md h-16 flex items-center justify-between gap-gutter-md">
+            <a
+              href="#main-content"
+              className="min-h-[40px] inline-flex items-center gap-2.5 rounded shrink-0"
             >
-              <rect
-                x="1.5"
-                y="1.5"
-                width="25"
-                height="25"
-                rx="7"
-                fill="#FFFFFF"
-                stroke="#0F172A"
-                strokeWidth="1.75"
-              />
-              <rect x="6.5" y="15" width="4" height="7" rx="1" fill="#2563EB" />
-              <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706" />
-              <rect x="17.5" y="6" width="4" height="16" rx="1" fill="#047857" />
-            </svg>
-            <span className="font-headline text-headline-sm text-ink tracking-tight">
-              AlgoPlay
-            </span>
-          </a>
-
-          <nav
-            aria-label="Primary demo navigation"
-            className="hidden md:flex items-center gap-1"
-          >
-            {navItems.map((item) => (
-              <NavPill
-                key={item.id}
-                active={activeNav === item.id}
-                onClick={() => setActiveNav(item.id)}
-                icon={
-                  <IconTile tone={item.tone} size="xs">
-                    {item.icon}
-                  </IconTile>
-                }
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 28 28"
+                fill="none"
+                aria-hidden="true"
               >
-                {item.label}
-              </NavPill>
-            ))}
-          </nav>
+                <rect
+                  x="1.5"
+                  y="1.5"
+                  width="25"
+                  height="25"
+                  rx="7"
+                  fill="#FFFFFF"
+                  stroke="#0F172A"
+                  strokeWidth="1.75"
+                />
+                <rect x="6.5" y="15" width="4" height="7" rx="1" fill="#2563EB" />
+                <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706" />
+                <rect x="17.5" y="6" width="4" height="16" rx="1" fill="#047857" />
+              </svg>
+              <span className="font-headline text-headline-sm text-ink tracking-tight">
+                AlgoPlay
+              </span>
+            </a>
 
-          <div className="md:hidden">
-            <IconButton
-              ref={menuButtonRef}
-              label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              variant="secondary"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-demo-nav"
-              onClick={() => setMobileMenuOpen((v) => !v)}
+            <nav
+              aria-label="Primary demo navigation"
+              className="hidden md:flex items-center gap-1"
             >
-              {mobileMenuOpen ? (
-                <X size={18} strokeWidth={1.75} />
-              ) : (
-                <Menu size={18} strokeWidth={1.75} />
-              )}
-            </IconButton>
+              {navItems.map((item) => (
+                <NavPill
+                  key={item.id}
+                  active={activeNav === item.id}
+                  onClick={() => setActiveNav(item.id)}
+                  icon={
+                    <IconTile tone={item.tone} size="xs">
+                      {item.icon}
+                    </IconTile>
+                  }
+                >
+                  {item.label}
+                </NavPill>
+              ))}
+            </nav>
+
+            <div className="md:hidden">
+              <IconButton
+                ref={menuButtonRef}
+                label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                variant="secondary"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-demo-nav"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+              >
+                {mobileMenuOpen ? (
+                  <X size={18} strokeWidth={1.75} />
+                ) : (
+                  <Menu size={18} strokeWidth={1.75} />
+                )}
+              </IconButton>
+            </div>
           </div>
-        </div>
 
-        {mobileMenuOpen ? (
-          <nav
-            id="mobile-demo-nav"
-            aria-label="Mobile demo navigation"
-            className="md:hidden border-t border-ink/10 px-page-margin py-gutter-sm flex flex-wrap gap-1.5"
-          >
-            {navItems.map((item) => (
-              <NavPill
-                key={item.id}
-                active={activeNav === item.id}
-                onClick={() => {
-                  setActiveNav(item.id)
-                  setMobileMenuOpen(false)
-                }}
-                icon={
-                  <IconTile tone={item.tone} size="xs">
-                    {item.icon}
-                  </IconTile>
-                }
-              >
-                {item.label}
-              </NavPill>
-            ))}
-          </nav>
-        ) : null}
+          {mobileMenuOpen ? (
+            <nav
+              id="mobile-demo-nav"
+              aria-label="Mobile demo navigation"
+              className="md:hidden border-t border-ink/10 px-gutter-md py-gutter-sm flex flex-wrap gap-1.5"
+            >
+              {navItems.map((item) => (
+                <NavPill
+                  key={item.id}
+                  active={activeNav === item.id}
+                  onClick={() => {
+                    setActiveNav(item.id)
+                    setMobileMenuOpen(false)
+                  }}
+                  icon={
+                    <IconTile tone={item.tone} size="xs">
+                      {item.icon}
+                    </IconTile>
+                  }
+                >
+                  {item.label}
+                </NavPill>
+              ))}
+            </nav>
+          ) : null}
+        </LiquidGlass>
       </header>
 
       <main
@@ -469,29 +487,150 @@ export function StyleguidePage() {
         className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-32 flex flex-col gap-section"
       >
         {/* Opening editorial specimen — directly on cream paper, no card box */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end pt-2">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end pt-4">
           <div className="lg:col-span-8 flex flex-col gap-gutter-md">
             <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-ink text-balance">
-              Lab Notebook &amp; Frosted Instrument Sheet
+              Lab Notebook &amp; Liquid Glass Sheet
             </h1>
             <p className="font-body text-body-lg text-muted max-w-[62ch]">
-              Neutral-warm cream paper, crisp ink linework, and real{' '}
-              <code className="font-code text-code-md text-ink">backdrop-filter</code>{' '}
-              reserved exclusively for the sticky navbar, playback dock, and modals.
-              Scroll down to inspect text and diagrams passing underneath.
+              SVG displacement refraction (<code className="font-code text-code-md text-ink">url(#algoplay-glass)</code>)
+              on the sticky navbar and floating playback dock only. Scroll past the
+              colored sorting bars below to inspect grid and bar bending at the glass edges.
             </p>
           </div>
 
           <aside className="lg:col-span-4 border-t border-ink/20 pt-gutter-sm grid grid-cols-2 gap-y-2 gap-x-gutter-md font-code text-code-sm tabular-nums">
-            <span className="text-muted">paper base</span>
-            <span className="text-ink text-right">#F6F3EC</span>
+            <span className="text-muted">active mode</span>
+            <span className="text-right">
+              <Tag tone={glassMode === 'refraction' ? 'cobalt' : 'amber'} size="sm">
+                {glassMode === 'refraction' ? 'refraction' : 'blur fallback'}
+              </Tag>
+            </span>
             <span className="text-muted">blur budget</span>
-            <span className="text-ink text-right">2 active / 3 max</span>
-            <span className="text-muted">corner radii</span>
-            <span className="text-ink text-right">8px / 12px</span>
-            <span className="text-muted">transitions</span>
-            <span className="text-ink text-right">transform, opacity</span>
+            <span className="text-ink text-right">2 active (nav + dock)</span>
+            <span className="text-muted">filter scale</span>
+            <span className="text-ink text-right">{filterConfig.scale}</span>
+            <span className="text-muted">tint / blur</span>
+            <span className="text-ink text-right">
+              {filterConfig.tint.toFixed(2)} / {filterConfig.blur}px
+            </span>
           </aside>
+        </section>
+
+        {/* Refraction visibility test strip: colored sorting bars + dev sliders */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <div className="lg:col-span-7 border border-ink/15 rounded-md p-gutter-md bg-white/45 flex flex-col justify-between gap-gutter-sm">
+            <div className="flex items-center justify-between gap-2 font-code text-code-sm">
+              <span className="text-ink">refraction scroll strip</span>
+              <span className="text-muted">scroll bars under navbar &amp; dock</span>
+            </div>
+            <div
+              aria-label="Colored algorithm bars for testing glass refraction"
+              className="h-32 grid grid-cols-10 items-end gap-2 pt-2"
+            >
+              {[
+                { h: '45%', cls: 'bg-cobalt' },
+                { h: '78%', cls: 'bg-amber' },
+                { h: '34%', cls: 'bg-emerald' },
+                { h: '92%', cls: 'bg-rose' },
+                { h: '60%', cls: 'bg-cobalt' },
+                { h: '86%', cls: 'bg-emerald' },
+                { h: '52%', cls: 'bg-amber' },
+                { h: '100%', cls: 'bg-ink' },
+                { h: '70%', cls: 'bg-rose' },
+                { h: '40%', cls: 'bg-cobalt' },
+              ].map((bar, idx) => (
+                <div
+                  key={idx}
+                  className={`w-full rounded ${bar.cls}`}
+                  style={{ height: bar.h }}
+                />
+              ))}
+            </div>
+          </div>
+
+          {import.meta.env.DEV ? (
+            <GlassCard className="lg:col-span-5 p-gutter-md flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-headline text-headline-sm text-ink">
+                  Glass Controls (dev)
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onFilterConfigChange?.(DEFAULT_GLASS_FILTER)}
+                >
+                  Reset
+                </Button>
+              </div>
+
+              <div className="flex flex-col gap-3 font-code text-code-sm tabular-nums">
+                <label className="flex flex-col gap-1">
+                  <span className="flex justify-between">
+                    <span className="text-ink">displacement scale</span>
+                    <span className="text-cobalt-text">{filterConfig.scale}</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={60}
+                    step={2}
+                    value={filterConfig.scale}
+                    onChange={(e) =>
+                      updateFilter({ scale: Number(e.target.value) })
+                    }
+                    className="w-full h-8 accent-cobalt cursor-pointer touch-pan-y"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="flex justify-between">
+                    <span className="text-ink">backdrop blur (px)</span>
+                    <span className="text-cobalt-text">{filterConfig.blur}px</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={14}
+                    step={0.5}
+                    value={filterConfig.blur}
+                    onChange={(e) =>
+                      updateFilter({ blur: Number(e.target.value) })
+                    }
+                    className="w-full h-8 accent-cobalt cursor-pointer touch-pan-y"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="flex justify-between">
+                    <span className="text-ink">tint opacity</span>
+                    <span className="text-cobalt-text">
+                      {filterConfig.tint.toFixed(2)}
+                    </span>
+                  </span>
+                  <input
+                    type="range"
+                    min={0.15}
+                    max={0.55}
+                    step={0.01}
+                    value={filterConfig.tint}
+                    onChange={(e) =>
+                      updateFilter({ tint: Number(e.target.value) })
+                    }
+                    className="w-full h-8 accent-cobalt cursor-pointer touch-pan-y"
+                  />
+                </label>
+              </div>
+
+              <p className="font-body text-body-sm text-muted">
+                Active mode:{' '}
+                <strong className="font-code text-code-sm text-ink">
+                  {glassMode === 'refraction' ? 'refraction' : 'blur fallback'}
+                </strong>{' '}
+                (detected via user agent; iOS/Safari/Firefox use frosted blur fallback).
+              </p>
+            </GlassCard>
+          ) : null}
         </section>
 
         {/* 01 — Surface Hierarchy & Fake Glass */}
@@ -538,16 +677,16 @@ export function StyleguidePage() {
               </div>
               <dl className="divide-y divide-ink/12 font-code text-code-sm tabular-nums">
                 <div className="py-1.5 flex justify-between gap-2">
-                  <dt className="text-ink">.glass-nav</dt>
-                  <dd className="text-cobalt-text">16px · active</dd>
+                  <dt className="text-ink">Navbar (LiquidGlass)</dt>
+                  <dd className="text-cobalt-text">{glassMode}</dd>
                 </div>
                 <div className="py-1.5 flex justify-between gap-2">
-                  <dt className="text-ink">.glass-dock</dt>
-                  <dd className="text-cobalt-text">18px · active</dd>
+                  <dt className="text-ink">Dock (LiquidGlass)</dt>
+                  <dd className="text-cobalt-text">{glassMode}</dd>
                 </div>
                 <div className="py-1.5 flex justify-between gap-2">
-                  <dt className="text-ink">.glass-modal</dt>
-                  <dd className="text-muted">16px · on open</dd>
+                  <dt className="text-ink">Cards / Tiles / Tags</dt>
+                  <dd className="text-muted">none (fake glass)</dd>
                 </div>
               </dl>
             </div>
@@ -1022,12 +1161,17 @@ export function StyleguidePage() {
         ) : null}
       </main>
 
-      {/* REAL BACKDROP-FILTER #2: Floating demo playback dock */}
+      {/* REAL BACKDROP-FILTER #2: Floating LiquidGlass playback dock */}
       <div className="fixed bottom-4 inset-x-0 z-30 px-page-margin pointer-events-none">
-        <div
+        <LiquidGlass
           role="region"
           aria-label="Demo playback controls"
-          className="glass-dock pointer-events-auto max-w-xl mx-auto px-gutter-md py-2 flex items-center gap-gutter-sm"
+          radius="12px"
+          intensity="medium"
+          tintOverride={filterConfig.tint}
+          blurOverride={filterConfig.blur}
+          className="pointer-events-auto max-w-xl mx-auto"
+          contentClassName="px-gutter-md py-2 flex items-center gap-gutter-sm"
         >
           <div className="flex items-center gap-1.5 shrink-0">
             <IconButton
@@ -1088,7 +1232,7 @@ export function StyleguidePage() {
           <span className="font-code text-code-sm text-ink tabular-nums whitespace-nowrap shrink-0">
             0{step + 1} / 0{TRACE_ENTRIES.length}
           </span>
-        </div>
+        </LiquidGlass>
       </div>
     </div>
   )
