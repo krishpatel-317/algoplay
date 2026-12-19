@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Step 4 — Category page at /topics/:category).
+Last updated: 2026-12-19 (Step 5 — Topic preview page at /visualize/:topic).
 
 ## 1. File Trees
 
@@ -154,7 +154,7 @@ nothing to commit, working tree clean
 ### Pages (`src/pages/`)
 - `HomePage.jsx` (asymmetric hero with `LiveStackPreview`, Section `01 Browse by category`, Section `02 Explore topics` with `SegmentedTabs` + search + `TopicCard` grid + empty state, Section `03 Test yourself` using `getQuizStats()`).
 - `CategoryPage.jsx` (fake-glass header with breadcrumb, section number, serif title, description, topic count, `TopicCard` grid, 404 fallback for unknown category).
-- `TopicPage.jsx` (stub).
+- `TopicPage.jsx` (breadcrumb, serif title, complexity glass panel, grid-paper stage panel, coming-soon/404 handling, `getNeighbors` prev/next links, and more-in-category `TopicCard` row).
 - `QuizPage.jsx` (stub).
 - `AdminPage.jsx` (stub).
 - `StyleguidePage.jsx`.
