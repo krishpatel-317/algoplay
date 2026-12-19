@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Step 2 — topicUtils helpers and vitest tests).
+Last updated: 2026-12-19 (Step 3 — Home page, LiveStackPreview, TopicCard).
 
 ## 1. File Trees
 
@@ -150,6 +150,20 @@ nothing to commit, working tree clean
 - `src/data/categories.js` (6 categories: linear, trees, graphs, sorting, searching, hashing).
 - `src/data/topics.js` (27 topics: 17 available, 10 coming-soon, all `built: false`, accurate time/space labels).
 - `src/services/mockApi.js` (`getQuizStats()` returning placeholder `{ questionCount: 48, topicCount }`).
+
+### Pages (`src/pages/`)
+- `HomePage.jsx` (asymmetric hero with `LiveStackPreview`, Section `01 Browse by category`, Section `02 Explore topics` with `SegmentedTabs` + search + `TopicCard` grid + empty state, Section `03 Test yourself` using `getQuizStats()`).
+- `CategoryPage.jsx` (stub).
+- `TopicPage.jsx` (stub).
+- `QuizPage.jsx` (stub).
+- `AdminPage.jsx` (stub).
+- `StyleguidePage.jsx`.
+- `NotFoundPage.jsx` (stub).
+
+### Shared Components (`src/components/`)
+- `AppBackground.jsx` (single static paper + radial gradient + faint grid layer).
+- `LiveStackPreview.jsx` (looping stack push 7/12/18 preview; static under `prefers-reduced-motion`).
+- `TopicCard.jsx` (reusable fake-glass link card for available topics; muted non-clickable `Soon` card for coming-soon topics).
 
 ### Routes (`src/App.jsx`, nested under `AppShell`)
 - `/` → `src/pages/HomePage.jsx` (stub).
