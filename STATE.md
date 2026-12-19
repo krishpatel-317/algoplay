@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Step 0 — AppShell, routes, document titles).
+Last updated: 2026-12-19 (Step 1 — categories, topics, mockApi data).
 
 ## 1. File Trees
 
@@ -140,6 +140,11 @@ nothing to commit, working tree clean
 | `impeccable` | Frontend design, critique, audit, polish, typography, color, motion, and accessibility skill (`v4.13.16`). | **Installed external bundle** — copied unmodified from `github.com/pbakaus/impeccable` (`.agents/skills/impeccable/`) in Prompt 2B. |
 
 ## 5. Routes, Pages & UI Components
+
+### Data & Services (`src/data/`, `src/services/`)
+- `src/data/categories.js` (6 categories: linear, trees, graphs, sorting, searching, hashing).
+- `src/data/topics.js` (27 topics: 17 available, 10 coming-soon, all `built: false`, accurate time/space labels).
+- `src/services/mockApi.js` (`getQuizStats()` returning placeholder `{ questionCount: 48, topicCount }`).
 
 ### Routes (`src/App.jsx`, nested under `AppShell`)
 - `/` → `src/pages/HomePage.jsx` (stub).
