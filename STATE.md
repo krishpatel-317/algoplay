@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Step 1 — categories, topics, mockApi data).
+Last updated: 2026-12-19 (Step 2 — topicUtils helpers and vitest tests).
 
 ## 1. File Trees
 
@@ -141,6 +141,11 @@ nothing to commit, working tree clean
 
 ## 5. Routes, Pages & UI Components
 
+### Utilities (`src/utils/`)
+- `glassMode.js` (`DEFAULT_GLASS_FILTER`, `detectGlassMode`).
+- `topicUtils.js` (`filterTopics`, `getCategory`, `getTopicsByCategory`, `getTopic`, `getNeighbors`).
+- `topicUtils.test.js` (14 passing Vitest unit tests).
+
 ### Data & Services (`src/data/`, `src/services/`)
 - `src/data/categories.js` (6 categories: linear, trees, graphs, sorting, searching, hashing).
 - `src/data/topics.js` (27 topics: 17 available, 10 coming-soon, all `built: false`, accurate time/space labels).
@@ -196,7 +201,7 @@ nothing to commit, working tree clean
 ## 8. Build & Test Results
 
 - **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.19s`; `index.css` 44.68 kB / 8.72 kB gzip, `index.js` 398.35 kB / 130.34 kB gzip).
-- **`npx vitest run` (`npm run test`):** **No test files found** (exit code `1`; expected until engine/unit tests are added).
+- **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 14 passed).
 - **`npm run lint`:** **PASS** (`Found 0 warnings and 0 errors.`).
 
 ## 9. Problems & Unfinished Items / What Is Next
