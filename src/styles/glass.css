@@ -45,6 +45,63 @@
     z-index: 3;
   }
 
+  /* Sculpted floating capsule navbar shell (Vitrio-inspired bevel rim) */
+  .glass-pill-shell {
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.11),
+      0 18px 34px -12px rgba(15, 23, 42, 0.16),
+      0 4px 10px -4px rgba(15, 23, 42, 0.08);
+  }
+
+  .glass-pill-shell > .liquid-glass-shine {
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -2px 3px rgba(255, 255, 255, 0.72),
+      inset 0 -1px 0 rgba(15, 23, 42, 0.14),
+      inset 2px 0 4px rgba(255, 255, 255, 0.65),
+      inset -2px 0 4px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Sliding active glass lens inside navbar (zero extra backdrop-filter cost) */
+  .glass-nav-active-lens {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 255, 255, 0.72) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.09),
+      0 4px 12px -2px rgba(15, 23, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+  }
+
+  /* Glossy obsidian pill CTA button on right end of navbar */
+  .glass-cta-dark {
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    border: 1px solid #0f172a;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 4px 12px rgba(15, 23, 42, 0.22);
+  }
+
+  /* Logo sculpted white badge on left end of navbar */
+  .nav-logo-badge {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.96),
+      rgba(241, 245, 249, 0.8)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.08),
+      0 4px 10px -2px rgba(15, 23, 42, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
   /* === FAKE GLASS (NO backdrop-filter, zero GPU blur cost) === */
 
   .panel {
@@ -251,7 +308,8 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .panel,
-  .icon-tile {
+  .icon-tile,
+  .glass-nav-active-lens {
     background: #ffffff;
     border-color: var(--color-control-border);
   }

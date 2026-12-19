@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MotionConfig, motion } from 'motion/react'
 import {
   Activity,
   AlertTriangle,
@@ -24,7 +25,6 @@ import {
   IconButton,
   IconTile,
   LiquidGlass,
-  NavPill,
   SegmentedTabs,
   Tag,
   TextInput,
@@ -376,111 +376,172 @@ export function StyleguidePage({
         Skip to content
       </a>
 
-      {/* REAL BACKDROP-FILTER #1: Sticky LiquidGlass navbar */}
-      <header className="sticky top-3 z-40 px-page-margin pointer-events-none">
-        <LiquidGlass
-          radius="12px"
-          intensity="medium"
-          tintOverride={filterConfig.tint}
-          blurOverride={filterConfig.blur}
-          className="max-w-6xl mx-auto pointer-events-auto"
-        >
-          <div className="px-gutter-md h-16 flex items-center justify-between gap-gutter-md">
-            <a
-              href="#main-content"
-              className="min-h-[40px] inline-flex items-center gap-2.5 rounded shrink-0"
-            >
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 28 28"
-                fill="none"
-                aria-hidden="true"
+      {/* REAL BACKDROP-FILTER #1: Floating liquid-glass capsule navbar */}
+      <MotionConfig reducedMotion="user">
+        <header className="sticky top-4 z-40 px-page-margin pointer-events-none">
+          <LiquidGlass
+            radius={mobileMenuOpen ? '24px' : '9999px'}
+            intensity="medium"
+            tintOverride={filterConfig.tint}
+            blurOverride={filterConfig.blur}
+            className="glass-pill-shell max-w-5xl mx-auto pointer-events-auto"
+          >
+            <div className="px-2.5 sm:px-3.5 h-14 flex items-center justify-between gap-3">
+              {/* Left: sculpted logo badge + wordmark */}
+              <a
+                href="#main-content"
+                className="min-h-[40px] pl-1 pr-2 inline-flex items-center gap-2.5 rounded-full shrink-0"
               >
-                <rect
-                  x="1.5"
-                  y="1.5"
-                  width="25"
-                  height="25"
-                  rx="7"
-                  fill="#FFFFFF"
-                  stroke="#0F172A"
-                  strokeWidth="1.75"
-                />
-                <rect x="6.5" y="15" width="4" height="7" rx="1" fill="#2563EB" />
-                <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706" />
-                <rect x="17.5" y="6" width="4" height="16" rx="1" fill="#047857" />
-              </svg>
-              <span className="font-headline text-headline-sm text-ink tracking-tight">
-                AlgoPlay
-              </span>
-            </a>
+                <span className="nav-logo-badge w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect x="2.5" y="10.5" width="3.5" height="6.5" rx="1" fill="#2563EB" />
+                    <rect x="8.25" y="6.5" width="3.5" height="10.5" rx="1" fill="#D97706" />
+                    <rect x="14" y="3" width="3.5" height="14" rx="1" fill="#047857" />
+                  </svg>
+                </span>
+                <span className="font-headline text-headline-sm text-ink tracking-tight">
+                  AlgoPlay
+                </span>
+              </a>
 
-            <nav
-              aria-label="Primary demo navigation"
-              className="hidden md:flex items-center gap-1"
-            >
-              {navItems.map((item) => (
-                <NavPill
-                  key={item.id}
-                  active={activeNav === item.id}
-                  onClick={() => setActiveNav(item.id)}
-                  icon={
-                    <IconTile tone={item.tone} size="xs">
-                      {item.icon}
-                    </IconTile>
-                  }
+              {/* Center: nav links with sliding liquid-glass lens */}
+              <nav
+                aria-label="Primary demo navigation"
+                className="hidden md:flex items-center gap-1"
+              >
+                {navItems.map((item) => {
+                  const isActive = activeNav === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setActiveNav(item.id)}
+                      className={`relative min-h-[40px] px-3.5 inline-flex items-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer transition-colors duration-150 ${
+                        isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {isActive ? (
+                        <motion.span
+                          layoutId="nav-glass-pill"
+                          aria-hidden="true"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                            mass: 0.72,
+                          }}
+                          className="glass-nav-active-lens absolute inset-0 rounded-full"
+                        />
+                      ) : null}
+                      <motion.span
+                        className="relative z-10 inline-flex shrink-0"
+                        animate={{
+                          scale: isActive ? 1 : 0.88,
+                          opacity: isActive ? 1 : 0.75,
+                        }}
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                      >
+                        <IconTile tone={item.tone} size="xs">
+                          {item.icon}
+                        </IconTile>
+                      </motion.span>
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  )
+                })}
+              </nav>
+
+              {/* Right: sleek obsidian pill CTA + mobile menu toggle */}
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href="#scroll-specimen"
+                  className="hidden sm:inline-flex ui-lift glass-cta-dark min-h-[40px] px-5 items-center justify-center rounded-full font-label text-label-md whitespace-nowrap"
                 >
-                  {item.label}
-                </NavPill>
-              ))}
-            </nav>
+                  Open Lab
+                </a>
 
-            <div className="md:hidden">
-              <IconButton
-                ref={menuButtonRef}
-                label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-                variant="secondary"
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-demo-nav"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-              >
-                {mobileMenuOpen ? (
-                  <X size={18} strokeWidth={1.75} />
-                ) : (
-                  <Menu size={18} strokeWidth={1.75} />
-                )}
-              </IconButton>
+                <div className="md:hidden">
+                  <IconButton
+                    ref={menuButtonRef}
+                    label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                    variant="secondary"
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="mobile-demo-nav"
+                    className="rounded-full"
+                    onClick={() => setMobileMenuOpen((v) => !v)}
+                  >
+                    {mobileMenuOpen ? (
+                      <X size={18} strokeWidth={1.75} />
+                    ) : (
+                      <Menu size={18} strokeWidth={1.75} />
+                    )}
+                  </IconButton>
+                </div>
+              </div>
             </div>
-          </div>
 
-          {mobileMenuOpen ? (
-            <nav
-              id="mobile-demo-nav"
-              aria-label="Mobile demo navigation"
-              className="md:hidden border-t border-ink/10 px-gutter-md py-gutter-sm flex flex-wrap gap-1.5"
-            >
-              {navItems.map((item) => (
-                <NavPill
-                  key={item.id}
-                  active={activeNav === item.id}
-                  onClick={() => {
-                    setActiveNav(item.id)
-                    setMobileMenuOpen(false)
-                  }}
-                  icon={
-                    <IconTile tone={item.tone} size="xs">
-                      {item.icon}
-                    </IconTile>
-                  }
+            {mobileMenuOpen ? (
+              <nav
+                id="mobile-demo-nav"
+                aria-label="Mobile demo navigation"
+                className="md:hidden border-t border-ink/10 px-3 py-2.5 flex flex-wrap gap-1.5"
+              >
+                {navItems.map((item) => {
+                  const isActive = activeNav === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => {
+                        setActiveNav(item.id)
+                        setMobileMenuOpen(false)
+                      }}
+                      className={`relative min-h-[40px] px-3.5 inline-flex items-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer ${
+                        isActive ? 'text-ink' : 'text-muted hover:text-ink'
+                      }`}
+                    >
+                      {isActive ? (
+                        <motion.span
+                          layoutId="mobile-nav-glass-pill"
+                          aria-hidden="true"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                            mass: 0.72,
+                          }}
+                          className="glass-nav-active-lens absolute inset-0 rounded-full"
+                        />
+                      ) : null}
+                      <span className="relative z-10 inline-flex shrink-0">
+                        <IconTile tone={item.tone} size="xs">
+                          {item.icon}
+                        </IconTile>
+                      </span>
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  )
+                })}
+                <a
+                  href="#scroll-specimen"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="sm:hidden ui-lift glass-cta-dark min-h-[40px] px-5 inline-flex items-center justify-center rounded-full font-label text-label-md whitespace-nowrap"
                 >
-                  {item.label}
-                </NavPill>
-              ))}
-            </nav>
-          ) : null}
-        </LiquidGlass>
-      </header>
+                  Open Lab
+                </a>
+              </nav>
+            ) : null}
+          </LiquidGlass>
+        </header>
+      </MotionConfig>
 
       <main
         id="main-content"
@@ -905,7 +966,7 @@ export function StyleguidePage({
         </section>
 
         {/* 06 — Scroll & Frosted Blur Specimen */}
-        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <section id="scroll-specimen" className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
           <SectionMargin
             num="06"
             title="Scroll Specimen"
