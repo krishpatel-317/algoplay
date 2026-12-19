@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { GlassCard, IconTile } from '../components/ui'
 
@@ -8,9 +9,10 @@ export function AdminPage() {
   useDocumentTitle('Admin Portal')
 
   return (
-    <main
+    <PageContainer
+      as="main"
       id="main-content"
-      className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-section flex flex-col gap-gutter-xl"
+      className="flex-1 pt-12 md:pt-14 pb-[var(--section-gap)] section-stack scroll-mt-24"
     >
       <PageHeader
         number="04"
@@ -42,6 +44,6 @@ export function AdminPage() {
           <span>Back to Topics</span>
         </Link>
       </GlassCard>
-    </main>
+    </PageContainer>
   )
 }

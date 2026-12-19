@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Compass } from 'lucide-react'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { GlassCard, IconTile } from '../components/ui'
 
@@ -8,9 +9,10 @@ export function NotFoundPage() {
   useDocumentTitle('Page Not Found')
 
   return (
-    <main
+    <PageContainer
+      as="main"
       id="main-content"
-      className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-section flex flex-col gap-gutter-xl"
+      className="flex-1 pt-12 md:pt-14 pb-[var(--section-gap)] section-stack scroll-mt-24"
     >
       <PageHeader
         number="404"
@@ -41,6 +43,6 @@ export function NotFoundPage() {
           <span>Go to Topics</span>
         </Link>
       </GlassCard>
-    </main>
+    </PageContainer>
   )
 }

@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (SegmentedTabs rebuilt as shared fake-glass capsule matching AppNavbar).
+Last updated: 2026-12-19 (Shared PageContainer width, vertical rhythm, and full-width category tabs alignment).
 
 ## 1. File Trees
 
@@ -179,8 +179,9 @@ nothing to commit, working tree clean
 - `useDocumentTitle.js` (sets `document.title` per route).
 
 ### Layout Components (`src/components/layout/`)
-- `AppShell.jsx` (skip link, single root `GlassFilterDefs`, `AppBackground`, `AppNavbar`, `Outlet`, quiet footer).
-- `AppNavbar.jsx` (floating liquid-glass capsule navbar; Topics also active on `/topics/*`, Visualizer also active on `/visualize/*`).
+- `PageContainer.jsx` (shared centered container: `max-width: var(--content-max)` = `1280px`, `padding-inline: var(--page-gutter)` = `16px` mobile / `24px` desktop; vertical rhythm `--section-gap` = `48px` mobile / `72px` desktop via `.section-stack`).
+- `AppShell.jsx` (skip link, single root `GlassFilterDefs`, `AppBackground`, `AppNavbar`, `Outlet`, quiet footer inside `PageContainer`).
+- `AppNavbar.jsx` (floating liquid-glass capsule navbar matching `PageContainer` content box width; Topics also active on `/topics/*`, Visualizer also active on `/visualize/*`).
 
 ### UI Components (`src/components/ui/`)
 - `Button.jsx`
@@ -191,7 +192,7 @@ nothing to commit, working tree clean
 - `IconTile.jsx` (gradient glyph stroke + top-left specular highlight, zero `backdrop-filter`)
 - `LiquidGlass.jsx` (4-layer SVG refraction / blur-fallback wrapper for navbar and dock only)
 - `NavPill.jsx`
-- `SegmentedTabs.jsx` (fake-glass capsule tabs matching `AppNavbar`: no `backdrop-filter`, horizontal scroll with soft fade edges, active tab scrolls into view, arrow/Home/End keyboard navigation, reduced-motion support)
+- `SegmentedTabs.jsx` (fake-glass capsule tabs matching `AppNavbar`: no `backdrop-filter`, `fullWidth` prop spreads tabs evenly across full container width above `900px` and scrolls horizontally with soft fade edges below `900px`, active tab scrolls into view, arrow/Home/End keyboard navigation, reduced-motion support)
 - `Tag.jsx`
 - `TextInput.jsx`
 - `index.js` (barrel export)
@@ -216,7 +217,7 @@ nothing to commit, working tree clean
 
 ## 8. Build & Test Results
 
-- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.39s`).
+- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.91s`).
 - **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 14 passed).
 - **`npm run lint`:** **PASS** (`Found 0 warnings and 0 errors.`).
 

@@ -136,6 +136,19 @@
 }
 
 @layer base {
+  :root {
+    --content-max: 1280px;
+    --page-gutter: 16px;
+    --section-gap: 48px;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --page-gutter: 24px;
+      --section-gap: 72px;
+    }
+  }
+
   html,
   body {
     background-color: var(--color-cream);

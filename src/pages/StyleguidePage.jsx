@@ -23,6 +23,7 @@ import {
   Tag,
   TextInput,
 } from '../components/ui'
+import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { CATEGORIES } from '../data/categories.js'
 import { DEFAULT_GLASS_FILTER, detectGlassMode } from '../utils/glassMode.js'
 
@@ -366,9 +367,10 @@ export function StyleguidePage({
 
   return (
     <div className="flex-1 flex flex-col">
-      <main
+      <PageContainer
+        as="main"
         id="main-content"
-        className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-32 flex flex-col gap-section"
+        className="flex-1 pt-12 md:pt-14 pb-32 section-stack scroll-mt-24"
       >
         {/* Opening editorial specimen — directly on cream paper, no card box */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end pt-4">
@@ -784,7 +786,7 @@ export function StyleguidePage({
         </section>
 
         {/* 06 — Scroll & Frosted Blur Specimen */}
-        <section id="scroll-specimen" className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <section id="scroll-specimen" className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg scroll-mt-24">
           <SectionMargin
             num="06"
             title="Scroll Specimen"
@@ -1038,20 +1040,21 @@ export function StyleguidePage({
             </div>
           </section>
         ) : null}
-      </main>
+      </PageContainer>
 
       {/* REAL BACKDROP-FILTER #2: Floating LiquidGlass playback dock */}
-      <div className="fixed bottom-4 inset-x-0 z-30 px-page-margin pointer-events-none">
-        <LiquidGlass
-          role="region"
-          aria-label="Demo playback controls"
-          radius="12px"
-          intensity="medium"
-          tintOverride={filterConfig.tint}
-          blurOverride={filterConfig.blur}
-          className="pointer-events-auto max-w-xl mx-auto"
-          contentClassName="px-gutter-md py-2 flex items-center gap-gutter-sm"
-        >
+      <div className="fixed bottom-4 inset-x-0 z-30 pointer-events-none">
+        <PageContainer>
+          <LiquidGlass
+            role="region"
+            aria-label="Demo playback controls"
+            radius="12px"
+            intensity="medium"
+            tintOverride={filterConfig.tint}
+            blurOverride={filterConfig.blur}
+            className="pointer-events-auto max-w-xl mx-auto"
+            contentClassName="px-gutter-md py-2 flex items-center gap-gutter-sm"
+          >
           <div className="flex items-center gap-1.5 shrink-0">
             <IconButton
               label="Previous step"
@@ -1111,7 +1114,8 @@ export function StyleguidePage({
           <span className="font-code text-code-sm text-ink tabular-nums whitespace-nowrap shrink-0">
             0{step + 1} / 0{TRACE_ENTRIES.length}
           </span>
-        </LiquidGlass>
+          </LiquidGlass>
+        </PageContainer>
       </div>
     </div>
   )

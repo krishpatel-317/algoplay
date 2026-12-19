@@ -34,7 +34,7 @@ export function TopicCard({ topic }) {
           </p>
         </div>
 
-        <div className="pt-gutter-sm border-t border-ink/12 flex items-center justify-between gap-2 font-code text-code-sm tabular-nums">
+        <div className="mt-auto pt-gutter-sm border-t border-ink/12 flex items-center justify-between gap-2 min-h-[28px] font-code text-code-sm tabular-nums">
           <span className="text-muted">{topic.timeLabel}</span>
           <span className="text-muted">In queue</span>
         </div>
@@ -65,7 +65,7 @@ export function TopicCard({ topic }) {
           </p>
         </div>
 
-        <div className="pt-gutter-sm border-t border-ink/12 flex items-center justify-between gap-2">
+        <div className="mt-auto pt-gutter-sm border-t border-ink/12 flex items-center justify-between gap-2 min-h-[28px]">
           <span className="font-code text-code-sm text-ink tabular-nums">
             {topic.timeLabel}
           </span>

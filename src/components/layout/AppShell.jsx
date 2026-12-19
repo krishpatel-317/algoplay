@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router-dom'
 import { AppBackground } from '../AppBackground.jsx'
 import { GlassFilterDefs } from '../ui'
 import { AppNavbar } from './AppNavbar.jsx'
+import { PageContainer } from './PageContainer.jsx'
 import { DEFAULT_GLASS_FILTER } from '../../utils/glassMode.js'
 
 export function AppShell({ filterConfig = DEFAULT_GLASS_FILTER }) {
@@ -29,7 +30,7 @@ export function AppShell({ filterConfig = DEFAULT_GLASS_FILTER }) {
       </div>
 
       <footer className="border-t border-ink/12 mt-auto">
-        <div className="max-w-6xl mx-auto px-page-margin py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+        <PageContainer className="py-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
           <p className="font-body text-body-sm text-muted">
             AlgoPlay — an interactive lab notebook for data structures and algorithms.
           </p>
@@ -50,7 +51,7 @@ export function AppShell({ filterConfig = DEFAULT_GLASS_FILTER }) {
               Styleguide
             </Link>
           </nav>
-        </div>
+        </PageContainer>
       </footer>
     </div>
   )

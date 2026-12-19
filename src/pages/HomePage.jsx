@@ -6,6 +6,7 @@ import { TOPICS } from '../data/topics.js'
 import { getQuizStats } from '../services/mockApi.js'
 import { filterTopics, getTopicsByCategory } from '../utils/topicUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { LiveStackPreview } from '../components/LiveStackPreview.jsx'
 import { TopicCard } from '../components/TopicCard.jsx'
 import { Button, IconTile, SegmentedTabs, TextInput } from '../components/ui'
@@ -48,9 +49,10 @@ export function HomePage() {
   const hasFilters = query.trim().length > 0 || selectedCategory !== 'all'
 
   return (
-    <main
+    <PageContainer
+      as="main"
       id="main-content"
-      className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-section flex flex-col gap-section"
+      className="flex-1 pt-12 md:pt-14 pb-[var(--section-gap)] section-stack scroll-mt-24"
     >
       {/* Hero — asymmetric editorial split directly on cream graph paper */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center pt-2 lg:pt-6">
@@ -94,7 +96,7 @@ export function HomePage() {
 
       {/* 01 — Browse by category (ruled grid directly on paper, no nested card sprawl) */}
       <section className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-gutter-md gap-y-1">
           <div className="flex items-baseline gap-2.5">
             <span className="font-code text-code-sm text-cobalt-text tabular-nums">
               01
@@ -108,7 +110,7 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {CATEGORIES.map((category) => {
             const Icon = category.icon
             const count = getTopicsByCategory(category.id).length
@@ -143,10 +145,10 @@ export function HomePage() {
       {/* 02 — Explore topics (SegmentedTabs + hero search + TopicCard grid) */}
       <section
         id="explore-topics"
-        className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg"
+        className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg scroll-mt-24"
       >
         <div className="flex flex-col gap-gutter-md">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-gutter-md gap-y-1">
             <div className="flex items-baseline gap-2.5">
               <span className="font-code text-code-sm text-cobalt-text tabular-nums">
                 02
@@ -165,6 +167,7 @@ export function HomePage() {
             idPrefix="home-cat"
             label="Filter topics by category"
             size="sm"
+            fullWidth
             value={selectedCategory}
             onChange={setSelectedCategory}
             options={CATEGORY_TABS}
@@ -172,7 +175,7 @@ export function HomePage() {
         </div>
 
         {filteredTopics.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
             {filteredTopics.map((topic) => (
               <TopicCard key={topic.id} topic={topic} />
             ))}
@@ -244,6 +247,6 @@ export function HomePage() {
           </Link>
         </div>
       </section>
-    </main>
+    </PageContainer>
   )
 }

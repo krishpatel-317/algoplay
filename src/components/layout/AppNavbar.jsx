@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { MotionConfig } from 'motion/react'
 import { BookOpen, Layers, Menu, ShieldCheck, Trophy, X } from 'lucide-react'
 import { GlassPillContent, IconButton, LiquidGlass } from '../ui'
+import { PageContainer } from './PageContainer.jsx'
 import { DEFAULT_GLASS_FILTER } from '../../utils/glassMode.js'
 
 const NAV_ITEMS = [
@@ -81,14 +82,15 @@ export function AppNavbar({ filterConfig = DEFAULT_GLASS_FILTER }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <header className="sticky top-4 z-40 px-page-margin pointer-events-none">
-        <LiquidGlass
-          radius={mobileMenuOpen ? '24px' : '9999px'}
-          intensity="medium"
-          tintOverride={filterConfig.tint}
-          blurOverride={filterConfig.blur}
-          className="glass-pill-shell max-w-5xl mx-auto pointer-events-auto"
-        >
+      <header className="sticky top-4 z-40 pointer-events-none">
+        <PageContainer>
+          <LiquidGlass
+            radius={mobileMenuOpen ? '24px' : '9999px'}
+            intensity="medium"
+            tintOverride={filterConfig.tint}
+            blurOverride={filterConfig.blur}
+            className="glass-pill-shell w-full pointer-events-auto"
+          >
           <div className="px-2.5 sm:px-3.5 h-14 flex items-center justify-between gap-3">
             {/* Left: sculpted logo badge + wordmark */}
             <Link
@@ -220,7 +222,8 @@ export function AppNavbar({ filterConfig = DEFAULT_GLASS_FILTER }) {
               </Link>
             </nav>
           ) : null}
-        </LiquidGlass>
+          </LiquidGlass>
+        </PageContainer>
       </header>
     </MotionConfig>
   )

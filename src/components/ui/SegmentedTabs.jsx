@@ -8,6 +8,7 @@ export function SegmentedTabs({
   value,
   onChange,
   size = 'md',
+  fullWidth = false,
   idPrefix,
   className = '',
 }) {
@@ -84,14 +85,18 @@ export function SegmentedTabs({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`min-w-0 max-w-full ${className}`.trim()}>
-        <div className="glass-capsule-fake inline-flex max-w-full">
+      <div className={`min-w-0 max-w-full ${fullWidth ? 'w-full' : ''} ${className}`.trim()}>
+        <div className={`glass-capsule-fake max-w-full ${fullWidth ? 'flex w-full' : 'inline-flex'}`}>
           <div
             ref={scrollerRef}
             role="tablist"
             aria-label={label}
             onMouseLeave={() => setHoveredValue(null)}
-            className="glass-capsule-scroller flex flex-nowrap items-center gap-1 p-1.5 overflow-x-auto overflow-y-hidden"
+            className={`glass-capsule-scroller flex flex-nowrap items-center gap-1 p-1.5 overflow-x-auto overflow-y-hidden ${
+              fullWidth
+                ? 'w-full min-[900px]:grid min-[900px]:grid-flow-col min-[900px]:auto-cols-fr min-[900px]:overflow-visible'
+                : ''
+            }`.trim()}
           >
             {options.map((option, index) => {
               const selected = option.value === value
@@ -115,7 +120,9 @@ export function SegmentedTabs({
                   onBlur={() => setHoveredValue(null)}
                   onClick={() => onChange?.(option.value)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
-                  className={`relative shrink-0 inline-flex items-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2 ${paddingClass} ${
+                  className={`relative shrink-0 inline-flex items-center justify-center gap-2 rounded-full font-label text-label-md whitespace-nowrap cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2 ${paddingClass} ${
+                    fullWidth ? 'min-[900px]:w-full min-[900px]:px-2.5 lg:px-3.5' : ''
+                  } ${
                     selected ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >

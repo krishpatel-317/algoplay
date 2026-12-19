@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { CATEGORIES } from '../data/categories.js'
 import { getCategory, getTopicsByCategory } from '../utils/topicUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { TopicCard } from '../components/TopicCard.jsx'
 import { GlassCard, IconTile } from '../components/ui'
 import { NotFoundPage } from './NotFoundPage.jsx'
@@ -23,9 +24,10 @@ export function CategoryPage() {
   const Icon = category.icon
 
   return (
-    <main
+    <PageContainer
+      as="main"
       id="main-content"
-      className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-section flex flex-col gap-gutter-xl"
+      className="flex-1 pt-12 md:pt-14 pb-[var(--section-gap)] section-stack scroll-mt-24"
     >
       <GlassCard as="header" className="p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 font-code text-code-sm text-muted">
@@ -70,12 +72,12 @@ export function CategoryPage() {
       </GlassCard>
 
       <section aria-label={`${category.title} topics`} className="notebook-rule pt-gutter-lg">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {topics.map((topic) => (
             <TopicCard key={topic.id} topic={topic} />
           ))}
         </div>
       </section>
-    </main>
+    </PageContainer>
   )
 }
