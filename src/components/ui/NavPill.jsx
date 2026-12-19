@@ -9,12 +9,12 @@ export function NavPill({
   ...props
 }) {
   const baseClass =
-    'motion-safe-ui inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full font-label text-label-md whitespace-nowrap transition-[background-color,color,border-color,box-shadow,transform] duration-state-change ease-state-change hover:-translate-y-0.5 active:scale-[0.98] focus-ring'
+    'ui-lift inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded font-label text-label-md whitespace-nowrap'
 
   const getStateClass = (isActive) =>
     isActive
       ? 'bg-white text-cobalt-text border border-control-border shadow-sm'
-      : 'text-ink/85 border border-transparent hover:text-ink hover:bg-white/70'
+      : 'text-ink border border-transparent hover:bg-white/60'
 
   const content = (
     <>

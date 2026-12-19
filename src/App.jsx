@@ -12,9 +12,9 @@ function SetupHome() {
           AlgoPlay
         </h1>
         <p className="font-body text-body-md text-muted">
-          Design tokens and UI components are ready. Real pages are not built yet.
+          Design tokens and UI primitives are ready. Real pages are not built yet.
         </p>
-        <NavPill to="/styleguide" icon={<ArrowRight size={14} />}>
+        <NavPill to="/styleguide" icon={<ArrowRight size={15} strokeWidth={1.75} />}>
           Open Styleguide
         </NavPill>
       </GlassCard>

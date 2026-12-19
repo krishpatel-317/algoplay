@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 
 export function SegmentedTabs({
   label,
@@ -6,8 +6,11 @@ export function SegmentedTabs({
   value,
   onChange,
   size = 'md',
+  idPrefix,
   className = '',
 }) {
+  const autoId = useId()
+  const prefix = idPrefix ?? autoId
   const tabRefs = useRef([])
 
   const handleKeyDown = (event, index) => {
@@ -32,13 +35,15 @@ export function SegmentedTabs({
   }
 
   const paddingClass =
-    size === 'sm' ? 'px-gutter-sm py-gutter-xs text-label-md' : 'px-gutter-md py-gutter-xs text-label-lg'
+    size === 'sm'
+      ? 'min-h-[40px] px-gutter-sm py-1.5 text-label-md'
+      : 'min-h-[40px] px-gutter-md py-1.5 text-label-lg'
 
   return (
     <div
       role="tablist"
       aria-label={label}
-      className={`inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded-md bg-ink/[0.06] border border-control-border/50 ${className}`.trim()}
+      className={`inline-flex flex-wrap items-center gap-1 p-1 rounded-md bg-ink/[0.06] border border-ink/20 ${className}`.trim()}
     >
       {options.map((option, index) => {
         const selected = option.value === value
@@ -48,16 +53,18 @@ export function SegmentedTabs({
             ref={(el) => {
               tabRefs.current[index] = el
             }}
+            id={`${prefix}-tab-${option.value}`}
             type="button"
             role="tab"
             aria-selected={selected}
+            aria-controls={idPrefix ? `${prefix}-panel-${option.value}` : undefined}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange?.(option.value)}
             onKeyDown={(e) => handleKeyDown(e, index)}
-            className={`motion-safe-ui inline-flex items-center gap-1.5 rounded-sm font-label cursor-pointer transition-[background-color,color,box-shadow,transform] duration-state-change ease-state-change focus-ring active:scale-[0.98] ${paddingClass} ${
+            className={`ui-lift inline-flex items-center gap-1.5 rounded font-label cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2 ${paddingClass} ${
               selected
-                ? 'bg-white text-cobalt-text shadow-sm border border-control-border/40'
-                : 'text-ink/80 border border-transparent hover:text-ink hover:bg-white/60'
+                ? 'bg-white text-cobalt-text border border-control-border shadow-sm'
+                : 'text-ink/85 border border-transparent hover:text-ink hover:bg-white/50'
             }`}
           >
             {option.icon ? (

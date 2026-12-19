@@ -1,14 +1,16 @@
 ---
 name: algoplay-glass-design
-description: Visual design system for AlgoPlay: cream background with iOS-style glass panels and strong text contrast. Use whenever styling any page, component, card, navbar, panel or visualizer.
+description: Visual design system for AlgoPlay: cream paper, ink linework and frosted glass used sparingly, with strict performance rules. Use whenever styling any page, component, navbar, panel, icon or visualizer.
 ---
-# AlgoPlay glass design
-Palette: base cream #F6F3EC (neutral-warm, NOT yellow), ink #0F172A, muted text #475569 (never lighter), cobalt #2563EB (use #1D4ED8 for small text), amber fill #D97706 (use #92400E for text), emerald #047857, rose #BE123C. Node fill is white with a 2px ink border, never sand or yellow. Avoid large yellow or beige areas.
-Background (AppBackground component): cream base, a faint neutral grid (rgba(100,95,85,0.12), 24px), and fixed, heavily blurred glow orbs behind the content: cobalt at 18%, mint at 14%, rose at 10%. Glass looks flat without these.
-Glass recipe (.glass): background rgba(255,255,255,0.58); backdrop-filter blur(22px) saturate(160%) (include the -webkit- version); 1px border rgba(255,255,255,0.75); shadow 0 8px 32px rgba(15,23,42,0.08) plus inset 0 1px 0 rgba(255,255,255,0.9); radius 16-20px.
-.glass-strong (navbar, playback dock, code panel): white at 0.78, blur 28px. .glass-soft: white at 0.40, small chips only.
-Fallbacks: @supports not (backdrop-filter) use white at 0.94. @media (prefers-reduced-transparency: reduce) use solid white. @media (prefers-reduced-motion: reduce) disable non-essential motion.
-Rules: glass only on containers (navbar, cards, panels, dock, modals). Never on SVG nodes, bars, table rows or inputs. Never nest glass inside glass; inner items use solid white at 0.7 with no blur. No more than about 12 blurred surfaces on screen at once.
-Contrast: text 4.5:1 minimum, large text and control borders 3:1. Control borders (buttons, inputs) use ink at 60% or #64748B, not the faint card border.
-Interaction: hover raises opacity and moves up 2px; press scales to 0.98; focus ring 2px cobalt with 2px offset; transitions 150ms ease-out, node moves 280ms cubic-bezier(0.2,0,0,1).
-Typography: Space Grotesk for headings, Geist for body and labels, Space Mono for code, numbers and tags (tabular-nums).
+# AlgoPlay glass design (performance first)
+Direction: a lab notebook meets a frosted instrument panel. Cream paper, ink linework, glass only where it earns its place. It must not look like a generic SaaS template.
+Palette: base cream #F6F3EC (neutral-warm, NOT yellow), ink #0F172A, muted text #475569 (never lighter), cobalt #2563EB (#1D4ED8 for small text), amber fill #D97706 (#92400E for text), emerald #047857, rose #BE123C. Node fill is white with a 2px ink border.
+Fonts: headings in a characterful serif or display face (Instrument Serif or Fraunces, whichever installs), body in Instrument Sans, code in JetBrains Mono. Never use Inter, Roboto, Space Grotesk, Geist or system fonts as a main font.
+Glass budget: real backdrop-filter ONLY on (1) the sticky navbar, (2) the playback dock, (3) modal overlays. At most 3 at once. Use blur 14-18px with saturate(140%). Never put backdrop-filter on cards, tiles, chips, list items or anything inside a list.
+Fake glass for everything else (no blur, no cost): panels use linear-gradient(135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.58)), a 1px border rgba(255,255,255,0.8) plus an outer hairline rgba(15,23,42,0.08), an inset top highlight and a soft shadow (blur no more than 32px).
+Glass icon tiles: 40px tile, radius 12px, white gradient (0.9 to 0.55), inset top highlight, 1px light border, a small shadow tinted with the icon's semantic color at 20%, Lucide icon stroke 1.75 in a deep tone. No backdrop-filter on tiles.
+Background: one fixed element with three static radial-gradients (cobalt 14%, mint 12%, rose 9%) plus a faint neutral grid. No CSS filter: blur, no animation.
+Performance rules: animate only transform and opacity. Never animate blur, shadow or backdrop-filter. will-change only during an animation. Test with npm run build and npm run preview, not only the dev server.
+Anti-AI-look rules: not everything is a card. Vary scale (one big headline, quiet supporting text). Use at most two corner radii. Use few pill tags; prefer inline monospace labels. No gradient text, no emoji, no identical icon-card rows except the topic grid. Add notebook details: section numbers (01, 02), small ruler ticks, margin notes, asymmetric layout.
+Contrast: text 4.5:1 minimum, large text and control borders 3:1. Control borders use ink at 60% or #64748B.
+Interaction: hover moves up 2px, press scales to 0.98, focus ring 2px cobalt with 2px offset, transitions 150ms ease-out.

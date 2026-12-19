@@ -1,14 +1,14 @@
 const TONE_CLASSES = {
-  cobalt: 'bg-cobalt-tint text-on-cobalt-tint border-cobalt-text/35',
-  amber: 'bg-amber-tint text-amber-text border-amber-text/35',
-  emerald: 'bg-emerald-tint text-on-emerald-tint border-emerald/35',
-  rose: 'bg-rose-tint text-on-rose-tint border-rose/35',
-  neutral: 'bg-white/85 text-ink border-control-border/60',
+  cobalt: 'bg-cobalt-tint text-on-cobalt-tint border-cobalt-text/30',
+  amber: 'bg-amber-tint text-amber-text border-amber-text/30',
+  emerald: 'bg-emerald-tint text-on-emerald-tint border-emerald/30',
+  rose: 'bg-rose-tint text-on-rose-tint border-rose/30',
+  neutral: 'bg-white text-ink border-control-border',
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-gutter-sm py-gutter-xs text-code-sm gap-1',
-  md: 'px-gutter-md py-gutter-xs text-code-sm gap-1.5',
+  sm: 'px-2 py-0.5 text-code-sm gap-1',
+  md: 'px-2.5 py-1 text-code-sm gap-1.5',
 }
 
 export function Tag({
@@ -24,7 +24,7 @@ export function Tag({
 
   return (
     <span
-      className={`inline-flex items-center rounded-sm border font-code tabular-nums whitespace-nowrap ${toneClass} ${sizeClass} ${className}`.trim()}
+      className={`inline-flex items-center rounded border font-code tabular-nums whitespace-nowrap ${toneClass} ${sizeClass} ${className}`.trim()}
       {...props}
     >
       {icon ? (

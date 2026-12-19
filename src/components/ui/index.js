@@ -1,4 +1,5 @@
 export { GlassCard } from './GlassCard.jsx'
+export { IconTile } from './IconTile.jsx'
 export { Button } from './Button.jsx'
 export { IconButton } from './IconButton.jsx'
 export { Tag } from './Tag.jsx'

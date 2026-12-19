@@ -7,6 +7,7 @@ export function TextInput({
   hideLabel = false,
   icon,
   error,
+  announceError = true,
   helperText,
   className = '',
   inputClassName = '',
@@ -17,14 +18,12 @@ export function TextInput({
   const messageId = error || helperText ? `${inputId}-msg` : undefined
 
   return (
-    <div className={`flex flex-col gap-gutter-xs ${className}`.trim()}>
+    <div className={`flex flex-col gap-1.5 ${className}`.trim()}>
       {label ? (
         <label
           htmlFor={inputId}
           className={
-            hideLabel
-              ? 'sr-only'
-              : 'font-label text-label-md text-ink'
+            hideLabel ? 'sr-only' : 'font-label text-label-md text-ink'
           }
         >
           {label}
@@ -45,12 +44,10 @@ export function TextInput({
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={messageId}
-          className={`w-full rounded bg-white text-ink placeholder:text-muted font-body text-body-md py-gutter-sm transition-[border-color,box-shadow] duration-state-change ease-state-change focus-ring ${
+          className={`w-full min-h-[40px] rounded bg-white text-ink placeholder:text-muted font-body text-body-md py-gutter-sm focus-ring ${
             icon ? 'pl-9 pr-gutter-md' : 'px-gutter-md'
           } ${
-            error
-              ? 'border-2 border-rose'
-              : 'border border-control-border hover:border-ink'
+            error ? 'border-2 border-rose' : 'border border-control-border'
           } ${inputClassName}`.trim()}
           {...props}
         />
@@ -59,10 +56,10 @@ export function TextInput({
       {error ? (
         <p
           id={messageId}
-          role="alert"
-          className="inline-flex items-center gap-1 font-body text-body-sm text-rose"
+          role={announceError ? 'alert' : undefined}
+          className="inline-flex items-center gap-1.5 font-body text-body-sm text-rose"
         >
-          <AlertCircle size={14} aria-hidden="true" />
+          <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>{error}</span>
         </p>
       ) : helperText ? (

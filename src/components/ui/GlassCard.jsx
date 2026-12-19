@@ -1,25 +1,15 @@
 export function GlassCard({
   as: Tag = 'div',
-  variant = 'default',
   interactive = false,
-  radius = 'lg',
   className = '',
   children,
   ...props
 }) {
-  const variantClass =
-    variant === 'strong'
-      ? 'glass-strong'
-      : variant === 'soft'
-        ? 'glass-soft'
-        : 'glass'
-
-  const radiusClass = radius === 'xl' ? 'rounded-xl' : 'rounded-lg'
-  const interactiveClass = interactive ? 'glass-interactive' : ''
+  const interactiveClass = interactive ? 'ui-lift' : ''
 
   return (
     <Tag
-      className={`${variantClass} ${radiusClass} ${interactiveClass} ${className}`.trim()}
+      className={`panel ${interactiveClass} ${className}`.trim()}
       {...props}
     >
       {children}

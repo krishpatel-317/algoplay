@@ -1,30 +1,35 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Activity,
   AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
+  BookOpen,
   CheckCircle2,
   GitCompareArrows,
+  Layers,
+  Menu,
+  Pause,
   Play,
   RotateCcw,
   Search,
-  Sparkles,
+  ShieldCheck,
   StepBack,
   StepForward,
+  Trophy,
+  X,
   XCircle,
 } from 'lucide-react'
 import {
   Button,
   GlassCard,
   IconButton,
+  IconTile,
   NavPill,
   SegmentedTabs,
   Tag,
   TextInput,
 } from '../components/ui'
 
-// --- WCAG 2.1 contrast ratio helpers (pure JavaScript, dev-only table) ---
+// --- WCAG 2.1 contrast ratio helpers (pure JS, dev-only table) ---
 
 function parseColor(input) {
   const value = input.trim().toLowerCase()
@@ -101,66 +106,241 @@ function computeContrast(fgInput, bgInput, baseBackdrop = '#F6F3EC') {
   }
 }
 
+// Radial peak backdrop colors from AppBackground (.app-paper-bg over #F6F3EC)
+const COBALT_RADIAL_PEAK = '#D9DFEC'
+
 const CONTRAST_PAIRS = [
-  { label: 'Ink on Cream (body)', fg: '#0F172A', bg: '#F6F3EC', kind: 'text' },
-  { label: 'Muted on Cream', fg: '#475569', bg: '#F6F3EC', kind: 'text' },
-  { label: 'Ink on .glass', fg: '#0F172A', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
-  { label: 'Muted on .glass', fg: '#475569', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
-  { label: 'Cobalt text on .glass', fg: '#1D4ED8', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
-  { label: 'Cobalt text on .glass-strong', fg: '#1D4ED8', bg: 'rgba(255,255,255,0.78)', kind: 'text' },
-  { label: 'Amber text on .glass', fg: '#92400E', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
-  { label: 'Emerald on .glass', fg: '#047857', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
-  { label: 'Rose on .glass', fg: '#BE123C', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
+  { label: 'Ink on Cream paper', fg: '#0F172A', bg: '#F6F3EC', kind: 'text' },
+  { label: 'Muted on Cream paper', fg: '#475569', bg: '#F6F3EC', kind: 'text' },
+  { label: 'Ink on cobalt radial peak', fg: '#0F172A', bg: COBALT_RADIAL_PEAK, kind: 'text' },
+  { label: 'Muted on cobalt radial peak', fg: '#475569', bg: COBALT_RADIAL_PEAK, kind: 'text' },
+  { label: 'Cobalt text on cobalt peak', fg: '#1D4ED8', bg: COBALT_RADIAL_PEAK, kind: 'text' },
+  { label: 'Ink on .panel (lower stop 0.58)', fg: '#0F172A', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
+  { label: 'Muted on .panel (lower stop 0.58)', fg: '#475569', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
+  { label: 'Cobalt text on .panel', fg: '#1D4ED8', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
+  { label: 'Cobalt text on .glass-nav', fg: '#1D4ED8', bg: 'rgba(246,243,236,0.72)', kind: 'text' },
+  { label: 'Ink on .glass-dock', fg: '#0F172A', bg: 'rgba(255,255,255,0.76)', kind: 'text' },
+  { label: 'Amber text on .panel', fg: '#92400E', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
+  { label: 'Emerald on .panel', fg: '#047857', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
+  { label: 'Rose on .panel', fg: '#BE123C', bg: 'rgba(255,255,255,0.58)', kind: 'text' },
   { label: 'White on Cobalt button', fg: '#FFFFFF', bg: '#2563EB', kind: 'text' },
   { label: 'Ink on Amber fill', fg: '#0F172A', bg: '#D97706', kind: 'text' },
   { label: 'White on Emerald fill', fg: '#FFFFFF', bg: '#047857', kind: 'text' },
   { label: 'White on Rose fill', fg: '#FFFFFF', bg: '#BE123C', kind: 'text' },
-  { label: 'Cobalt Tag text on tint', fg: '#1E3A8A', bg: '#DBEAFE', kind: 'text' },
-  { label: 'Amber Tag text on tint', fg: '#92400E', bg: '#FEF3C7', kind: 'text' },
-  { label: 'Emerald Tag text on tint', fg: '#064E3B', bg: '#D1FAE5', kind: 'text' },
-  { label: 'Rose Tag text on tint', fg: '#881337', bg: '#FFE4E6', kind: 'text' },
-  { label: 'Display heading on .glass-strong', fg: '#0F172A', bg: 'rgba(255,255,255,0.78)', kind: 'large' },
+  { label: 'Cobalt tag text on tint', fg: '#1E3A8A', bg: '#DBEAFE', kind: 'text' },
+  { label: 'Amber tag text on tint', fg: '#92400E', bg: '#FEF3C7', kind: 'text' },
+  { label: 'Emerald tag text on tint', fg: '#064E3B', bg: '#D1FAE5', kind: 'text' },
+  { label: 'Rose tag text on tint', fg: '#881337', bg: '#FFE4E6', kind: 'text' },
+  { label: 'Display heading on Cream', fg: '#0F172A', bg: '#F6F3EC', kind: 'large' },
   { label: 'Control border (#64748B) on Cream', fg: '#64748B', bg: '#F6F3EC', kind: 'border' },
   { label: 'Control border (#64748B) on White', fg: '#64748B', bg: '#FFFFFF', kind: 'border' },
   { label: 'Ink 60% border on White', fg: 'rgba(15,23,42,0.6)', bg: '#FFFFFF', kind: 'border' },
 ]
 
+const ICON_TILE_SPECIMENS = [
+  {
+    tone: 'cobalt',
+    name: 'Active / Visiting',
+    token: '#1D4ED8',
+    shadow: '20% cobalt',
+    note: 'Current node, pointer, or live traversal step.',
+    icon: <Activity />,
+  },
+  {
+    tone: 'amber',
+    name: 'Comparing',
+    token: '#92400E',
+    shadow: '20% amber',
+    note: 'Two values evaluated before a branch or swap.',
+    icon: <GitCompareArrows />,
+  },
+  {
+    tone: 'emerald',
+    name: 'Sorted / Found',
+    token: '#047857',
+    shadow: '20% emerald',
+    note: 'Confirmed final position or matching search target.',
+    icon: <CheckCircle2 />,
+  },
+  {
+    tone: 'rose',
+    name: 'Swap / Error',
+    token: '#BE123C',
+    shadow: '20% rose',
+    note: 'Element exchange, overflow, underflow, or red node.',
+    icon: <AlertTriangle />,
+  },
+]
+
 const SWATCHES = [
-  { name: 'cream', hex: '#F6F3EC', role: 'Base canvas', className: 'bg-cream border border-control-border/60' },
-  { name: 'ink', hex: '#0F172A', role: 'Primary text & node border', className: 'bg-ink' },
-  { name: 'muted', hex: '#475569', role: 'Secondary text', className: 'bg-muted' },
-  { name: 'control-border', hex: '#64748B', role: 'Inputs & buttons border', className: 'bg-control-border' },
-  { name: 'cobalt', hex: '#2563EB', role: 'Active / visiting fill', className: 'bg-cobalt' },
-  { name: 'cobalt-text', hex: '#1D4ED8', role: 'Small cobalt text', className: 'bg-cobalt-text' },
-  { name: 'amber', hex: '#D97706', role: 'Comparing fill', className: 'bg-amber' },
-  { name: 'amber-text', hex: '#92400E', role: 'Amber text', className: 'bg-amber-text' },
-  { name: 'emerald', hex: '#047857', role: 'Sorted / found', className: 'bg-emerald' },
-  { name: 'rose', hex: '#BE123C', role: 'Swap / error / red node', className: 'bg-rose' },
+  { name: 'cream', hex: '#F6F3EC', usage: 'Paper base', cls: 'bg-cream border border-control-border' },
+  { name: 'ink', hex: '#0F172A', usage: 'Body text, 2px node stroke', cls: 'bg-ink' },
+  { name: 'muted', hex: '#475569', usage: 'Notes, captions (never lighter)', cls: 'bg-muted' },
+  { name: 'control-border', hex: '#64748B', usage: 'Buttons, inputs (3:1+)', cls: 'bg-control-border' },
+  { name: 'cobalt', hex: '#2563EB', usage: 'Active fill (#1D4ED8 small text)', cls: 'bg-cobalt' },
+  { name: 'amber', hex: '#D97706', usage: 'Compare fill (#92400E text)', cls: 'bg-amber' },
+  { name: 'emerald', hex: '#047857', usage: 'Sorted / found state', cls: 'bg-emerald' },
+  { name: 'rose', hex: '#BE123C', usage: 'Swap / error / red node', cls: 'bg-rose' },
 ]
 
-const RADIUS_TOKENS = [
-  { name: 'sm', value: '6px', className: 'rounded-sm' },
-  { name: 'DEFAULT', value: '8px', className: 'rounded' },
-  { name: 'md', value: '12px', className: 'rounded-md' },
-  { name: 'lg', value: '16px', className: 'rounded-lg' },
-  { name: 'xl', value: '20px', className: 'rounded-xl' },
+const TRACE_ENTRIES = [
+  {
+    step: '01',
+    op: 'push(7)',
+    state: '[7]',
+    pointer: 'top = 0',
+    note: 'Stack was empty (top = -1). Incremented top to 0 and wrote 7 into the base frame.',
+    code: 'stack.push(7);',
+    tone: 'cobalt',
+    cue: 'active',
+  },
+  {
+    step: '02',
+    op: 'push(12)',
+    state: '[7, 12]',
+    pointer: 'top = 1',
+    note: 'Advanced top pointer to index 1. Frame 7 stays undisturbed below.',
+    code: 'stack.push(12);',
+    tone: 'cobalt',
+    cue: 'active',
+  },
+  {
+    step: '03',
+    op: 'peek()',
+    state: '[7, 12]',
+    pointer: 'top = 1',
+    note: 'Read the top value (12) without modifying the stack pointer.',
+    code: 'int topVal = stack.peek();',
+    tone: 'amber',
+    cue: 'inspect',
+  },
+  {
+    step: '04',
+    op: 'push(18)',
+    state: '[7, 12, 18]',
+    pointer: 'top = 2',
+    note: 'Inserted 18 above 12. Capacity check passed (size 3 of 3 demo frames).',
+    code: 'stack.push(18);',
+    tone: 'emerald',
+    cue: 'done',
+  },
+  {
+    step: '05',
+    op: 'push(25) → overflow',
+    state: 'rejected',
+    pointer: 'cap = 3',
+    note: 'Stack is already full (top == cap - 1). Overflow guard rejects push(25) without corrupting frames.',
+    code: 'if (top == cap - 1) throw new Overflow();',
+    tone: 'rose',
+    cue: 'error',
+  },
 ]
 
-const SPACING_TOKENS = [
-  { name: 'gutter-xs', value: '4px', widthClass: 'w-gutter-xs' },
-  { name: 'gutter-sm', value: '8px', widthClass: 'w-gutter-sm' },
-  { name: 'gutter-md', value: '16px', widthClass: 'w-gutter-md' },
-  { name: 'gutter-lg', value: '24px', widthClass: 'w-gutter-lg' },
-  { name: 'gutter-xl', value: '32px', widthClass: 'w-gutter-xl' },
-  { name: 'section', value: '48px', widthClass: 'w-section' },
-  { name: 'page-margin', value: '24px', widthClass: 'w-page-margin' },
+const LANG_PREVIEWS = {
+  java: 'stack.push(18); // Java (default)',
+  python: 'stack.append(18)  # Python',
+  cpp: 'stack.push(18); // C++ std::stack',
+}
+
+const TOPIC_PREVIEWS = {
+  all: 'Showing all DSA topic categories.',
+  linear: 'Linear: Arrays, Linked Lists, Stacks, Queues.',
+  trees: 'Trees & Graphs: BST, AVL, Heaps, BFS/DFS.',
+  sorting: 'Sorting: Bubble, Insertion, Merge, Quick.',
+}
+
+const TYPE_SPECIMENS = [
+  { token: 'display-lg', spec: 'Fraunces · 48/54 · 600', cls: 'font-display text-display-lg-mobile sm:text-display-lg text-ink', sample: 'Trace the algorithm, not the blur.' },
+  { token: 'headline-lg', spec: 'Fraunces · 30/36 · 600', cls: 'font-headline text-headline-lg text-ink', sample: 'Binary Search & Loop Invariants' },
+  { token: 'headline-md', spec: 'Fraunces · 24/30 · 600', cls: 'font-headline text-headline-md text-ink', sample: 'Pointer Mechanics' },
+  { token: 'headline-sm', spec: 'Fraunces · 19/25 · 600', cls: 'font-headline text-headline-sm text-ink', sample: 'Big-O Reference' },
+  { token: 'body-lg', spec: 'Instrument Sans · 16/26 · 400', cls: 'font-body text-body-lg text-ink max-w-[65ch]', sample: 'Stepping backward never re-runs the algorithm. Each step stores an immutable snapshot.' },
+  { token: 'body-md', spec: 'Instrument Sans · 14/22 · 400', cls: 'font-body text-body-md text-muted max-w-[65ch]', sample: 'Quiet supporting text stays at #475569 or darker so every margin note stays legible.' },
+  { token: 'code-md', spec: 'JetBrains Mono · 13/20 · 400', cls: 'font-code text-code-md text-ink tabular-nums', sample: 'int mid = low + (high - low) / 2; // O(log n)' },
+  { token: 'code-sm', spec: 'JetBrains Mono · 12/16 · 500', cls: 'font-code text-code-sm text-muted tabular-nums', sample: 'step 04 / 05  ·  comparisons: 3  ·  swaps: 1' },
 ]
+
+function validateIntegerList(raw) {
+  const trimmed = raw.trim()
+  if (!trimmed) return 'Enter at least one integer.'
+  const parts = trimmed.split(',')
+  for (const part of parts) {
+    if (!/^-?\d+$/.test(part.trim())) {
+      return 'Use comma-separated integers only.'
+    }
+  }
+  return ''
+}
+
+function SectionMargin({ num, title, note }) {
+  return (
+    <div className="lg:col-span-3 flex flex-col gap-2 lg:pr-6">
+      <div className="flex items-baseline gap-2.5">
+        <span className="font-code text-code-sm text-cobalt-text tabular-nums">
+          {num}
+        </span>
+        <h2 className="font-headline text-headline-md text-ink">{title}</h2>
+      </div>
+      <p className="font-body text-body-sm text-muted max-w-[28ch]">{note}</p>
+    </div>
+  )
+}
 
 export function StyleguidePage() {
-  const [langTab, setLangTab] = useState('java')
-  const [categoryTab, setCategoryTab] = useState('linear')
-  const [searchValue, setSearchValue] = useState('')
   const [activeNav, setActiveNav] = useState('styleguide')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [langTab, setLangTab] = useState('java')
+  const [topicTab, setTopicTab] = useState('linear')
+  const [searchValue, setSearchValue] = useState('')
+  const [arrayValue, setArrayValue] = useState('7, abc, 18')
+  const [arrayTouched, setArrayTouched] = useState(false)
+  const [step, setStep] = useState(3)
+  const [playing, setPlaying] = useState(false)
+
+  const menuButtonRef = useRef(null)
+
+  const arrayError = validateIntegerList(arrayValue)
+
+  useEffect(() => {
+    const prevTitle = document.title
+    document.title = 'Styleguide — AlgoPlay'
+    return () => {
+      document.title = prevTitle
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false)
+        menuButtonRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [mobileMenuOpen])
+
+  useEffect(() => {
+    if (!playing) return
+    const id = window.setInterval(() => {
+      setStep((s) => {
+        if (s >= TRACE_ENTRIES.length - 1) {
+          setPlaying(false)
+          return s
+        }
+        return s + 1
+      })
+    }, 1200)
+    return () => window.clearInterval(id)
+  }, [playing])
+
+  const navItems = [
+    { id: 'topics', label: 'Topics', icon: <BookOpen size={14} />, tone: 'cobalt' },
+    { id: 'visualizer', label: 'Visualizer', icon: <Layers size={14} />, tone: 'emerald' },
+    { id: 'quiz', label: 'Quiz Arena', icon: <Trophy size={14} />, tone: 'amber' },
+    { id: 'styleguide', label: 'Styleguide', icon: <ShieldCheck size={14} />, tone: 'ink' },
+  ]
 
   const contrastRows = import.meta.env.DEV
     ? CONTRAST_PAIRS.map((pair) => {
@@ -179,216 +359,327 @@ export function StyleguidePage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Sticky glass-strong top bar (surface 1 of 10) */}
-      <header className="sticky top-0 z-30 px-page-margin pt-gutter-sm">
-        <div className="max-w-6xl mx-auto glass-strong rounded-xl px-gutter-md h-16 flex items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-sm min-w-0">
-            <span className="font-headline text-headline-sm text-ink truncate">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2 focus:rounded focus:bg-cobalt focus:text-white focus:font-label focus:text-label-md"
+      >
+        Skip to content
+      </a>
+
+      {/* REAL BACKDROP-FILTER #1: Sticky frosted navbar */}
+      <header className="glass-nav sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+          <a
+            href="#main-content"
+            className="min-h-[40px] inline-flex items-center gap-2.5 rounded shrink-0"
+          >
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="1.5"
+                y="1.5"
+                width="25"
+                height="25"
+                rx="7"
+                fill="#FFFFFF"
+                stroke="#0F172A"
+                strokeWidth="1.75"
+              />
+              <rect x="6.5" y="15" width="4" height="7" rx="1" fill="#2563EB" />
+              <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706" />
+              <rect x="17.5" y="6" width="4" height="16" rx="1" fill="#047857" />
+            </svg>
+            <span className="font-headline text-headline-sm text-ink tracking-tight">
               AlgoPlay
             </span>
-            <Tag tone="cobalt" size="sm" icon={<Sparkles size={12} />}>
-              Styleguide
-            </Tag>
-          </div>
+          </a>
 
-          <nav aria-label="Styleguide preview navigation" className="flex items-center gap-gutter-xs overflow-x-auto">
-            <NavPill to="/" icon={<ArrowLeft size={14} />}>
-              Home
-            </NavPill>
-            <NavPill
-              active={activeNav === 'styleguide'}
-              onClick={() => setActiveNav('styleguide')}
-            >
-              Tokens
-            </NavPill>
-            <NavPill
-              active={activeNav === 'components'}
-              onClick={() => setActiveNav('components')}
-            >
-              Components
-            </NavPill>
-            <NavPill
-              active={activeNav === 'contrast'}
-              onClick={() => setActiveNav('contrast')}
-            >
-              Contrast
-            </NavPill>
+          <nav
+            aria-label="Primary demo navigation"
+            className="hidden md:flex items-center gap-1"
+          >
+            {navItems.map((item) => (
+              <NavPill
+                key={item.id}
+                active={activeNav === item.id}
+                onClick={() => setActiveNav(item.id)}
+                icon={
+                  <IconTile tone={item.tone} size="xs">
+                    {item.icon}
+                  </IconTile>
+                }
+              >
+                {item.label}
+              </NavPill>
+            ))}
           </nav>
+
+          <div className="md:hidden">
+            <IconButton
+              ref={menuButtonRef}
+              label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              variant="secondary"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-demo-nav"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+            >
+              {mobileMenuOpen ? (
+                <X size={18} strokeWidth={1.75} />
+              ) : (
+                <Menu size={18} strokeWidth={1.75} />
+              )}
+            </IconButton>
+          </div>
         </div>
+
+        {mobileMenuOpen ? (
+          <nav
+            id="mobile-demo-nav"
+            aria-label="Mobile demo navigation"
+            className="md:hidden border-t border-ink/10 px-page-margin py-gutter-sm flex flex-wrap gap-1.5"
+          >
+            {navItems.map((item) => (
+              <NavPill
+                key={item.id}
+                active={activeNav === item.id}
+                onClick={() => {
+                  setActiveNav(item.id)
+                  setMobileMenuOpen(false)
+                }}
+                icon={
+                  <IconTile tone={item.tone} size="xs">
+                    {item.icon}
+                  </IconTile>
+                }
+              >
+                {item.label}
+              </NavPill>
+            ))}
+          </nav>
+        ) : null}
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
-        {/* Intro */}
-        <section className="flex flex-col gap-gutter-xs">
-          <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-ink">
-            Glass Design System
-          </h1>
-          <p className="font-body text-body-lg text-muted max-w-prose">
-            Neutral-warm cream canvas (<span className="font-code text-code-md text-ink">#F6F3EC</span>) with faint grid, blurred cobalt/mint/rose glow orbs, and crisp high-contrast UI primitives.
-          </p>
+      <main
+        id="main-content"
+        className="flex-1 max-w-6xl w-full mx-auto px-page-margin pt-gutter-xl pb-32 flex flex-col gap-section"
+      >
+        {/* Opening editorial specimen — directly on cream paper, no card box */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end pt-2">
+          <div className="lg:col-span-8 flex flex-col gap-gutter-md">
+            <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-ink text-balance">
+              Lab Notebook &amp; Frosted Instrument Sheet
+            </h1>
+            <p className="font-body text-body-lg text-muted max-w-[62ch]">
+              Neutral-warm cream paper, crisp ink linework, and real{' '}
+              <code className="font-code text-code-md text-ink">backdrop-filter</code>{' '}
+              reserved exclusively for the sticky navbar, playback dock, and modals.
+              Scroll down to inspect text and diagrams passing underneath.
+            </p>
+          </div>
+
+          <aside className="lg:col-span-4 border-t border-ink/20 pt-gutter-sm grid grid-cols-2 gap-y-2 gap-x-gutter-md font-code text-code-sm tabular-nums">
+            <span className="text-muted">paper base</span>
+            <span className="text-ink text-right">#F6F3EC</span>
+            <span className="text-muted">blur budget</span>
+            <span className="text-ink text-right">2 active / 3 max</span>
+            <span className="text-muted">corner radii</span>
+            <span className="text-ink text-right">8px / 12px</span>
+            <span className="text-muted">transitions</span>
+            <span className="text-ink text-right">transform, opacity</span>
+          </aside>
         </section>
 
-        {/* Glass Surface Variants Row (surfaces 2, 3, 4 — no nesting!) */}
-        <section aria-label="Glass surface levels" className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-          <GlassCard variant="default" interactive className="p-gutter-lg flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <h2 className="font-headline text-headline-sm text-ink">.glass</h2>
-              <span className="font-code text-code-sm text-muted">58% / 22px</span>
-            </div>
-            <p className="font-body text-body-md text-muted">
-              Standard cards and panels. Hover lifts 2px and raises opacity.
-            </p>
-            <div className="surface-inner p-gutter-sm flex items-center justify-between">
-              <span className="font-label text-label-md text-ink">Inner item (.surface-inner)</span>
-              <span className="font-code text-code-sm text-muted">70%, no blur</span>
-            </div>
-          </GlassCard>
+        {/* 01 — Surface Hierarchy & Fake Glass */}
+        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <SectionMargin
+            num="01"
+            title="Surface Budget"
+            note="Panels emulate glass using CSS gradients and hairline highlights. Zero GPU blur cost."
+          />
 
-          <GlassCard variant="strong" interactive className="p-gutter-lg flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <h2 className="font-headline text-headline-sm text-ink">.glass-strong</h2>
-              <span className="font-code text-code-sm text-muted">78% / 28px</span>
-            </div>
-            <p className="font-body text-body-md text-muted">
-              Navbar, playback dock, and code viewer where text density is highest.
-            </p>
-            <div className="surface-inner p-gutter-sm flex items-center justify-between">
-              <span className="font-label text-label-md text-ink">SVG node preview</span>
-              <span className="inline-flex w-9 h-7 rounded bg-white border-2 border-ink items-center justify-center font-code text-code-sm tabular-nums">
-                18
-              </span>
-            </div>
-          </GlassCard>
-
-          <GlassCard variant="soft" interactive className="p-gutter-lg flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <h2 className="font-headline text-headline-sm text-ink">.glass-soft</h2>
-              <span className="font-code text-code-sm text-muted">40% / 14px</span>
-            </div>
-            <p className="font-body text-body-md text-muted">
-              Lightweight chips and subtle floating badges only. Never nest inside glass.
-            </p>
-            <div className="flex flex-wrap gap-gutter-xs">
-              <Tag tone="emerald" icon={<CheckCircle2 size={12} />}>Sorted</Tag>
-              <Tag tone="amber" icon={<GitCompareArrows size={12} />}>Compare</Tag>
-            </div>
-          </GlassCard>
-        </section>
-
-        {/* Semantic Palette (surface 5) */}
-        <GlassCard className="p-gutter-lg flex flex-col gap-gutter-md">
-          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <h2 className="font-headline text-headline-md text-ink">Semantic Color Tokens</h2>
-            <span className="font-code text-code-sm text-muted">No yellow/sand fills</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-sm">
-            {SWATCHES.map((swatch) => (
-              <div key={swatch.name} className="surface-inner p-gutter-sm flex flex-col gap-gutter-xs">
-                <div className={`h-11 w-full rounded ${swatch.className}`} />
-                <div className="font-label text-label-md text-ink">{swatch.name}</div>
-                <div className="font-code text-code-sm text-muted tabular-nums">{swatch.hex}</div>
-                <div className="font-body text-body-sm text-muted">{swatch.role}</div>
-              </div>
-            ))}
-          </div>
-        </GlassCard>
-
-        {/* Typography Scale (surface 6) */}
-        <GlassCard className="p-gutter-lg flex flex-col gap-gutter-md">
-          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <h2 className="font-headline text-headline-md text-ink">Typography Scale</h2>
-            <span className="font-code text-code-sm text-muted">Space Grotesk · Geist · Space Mono</span>
-          </div>
-          <div className="flex flex-col divide-y divide-ink/10">
-            {[
-              { token: 'display-lg', spec: '40 / 48 · 700', cls: 'font-display text-display-lg', sample: 'Visualize Every Step' },
-              { token: 'headline-lg', spec: '28 / 36 · 700', cls: 'font-headline text-headline-lg', sample: 'Binary Search Tree' },
-              { token: 'headline-md', spec: '22 / 28 · 600', cls: 'font-headline text-headline-md', sample: 'Partition & Conquer' },
-              { token: 'headline-sm', spec: '18 / 24 · 600', cls: 'font-headline text-headline-sm', sample: 'Big-O Analysis' },
-              { token: 'body-lg', spec: '16 / 24 · 400', cls: 'font-body text-body-lg', sample: 'Step forward or backward without re-running the algorithm.' },
-              { token: 'body-md', spec: '14 / 21 · 400', cls: 'font-body text-body-md', sample: 'Compare left and right elements before deciding whether to swap.' },
-              { token: 'body-sm', spec: '12 / 18 · 400', cls: 'font-body text-body-sm text-muted', sample: 'Caption text stays at muted #475569 or darker for 4.5:1 contrast.' },
-              { token: 'label-lg', spec: '14 / 20 · 600', cls: 'font-label text-label-lg', sample: 'Run Visualization' },
-              { token: 'label-md', spec: '12 / 16 · 600', cls: 'font-label text-label-md', sample: 'PLAYBACK CONTROLS' },
-              { token: 'code-md', spec: '13 / 20 · 400', cls: 'font-code text-code-md tabular-nums', sample: 'stack.push(18); // time: O(1)' },
-              { token: 'code-sm', spec: '12 / 16 · 500', cls: 'font-code text-code-sm tabular-nums', sample: 'step 04 / 12 · swaps: 3' },
-            ].map((item) => (
-              <div key={item.token} className="py-gutter-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-baseline">
-                <div className="md:col-span-3 flex flex-col">
-                  <span className="font-code text-code-sm text-cobalt-text">{item.token}</span>
-                  <span className="font-code text-code-sm text-muted tabular-nums">{item.spec}</span>
+          <div className="lg:col-span-9 grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-stretch">
+            <GlassCard className="md:col-span-7 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div className="flex flex-col gap-gutter-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-headline text-headline-sm text-ink">
+                    .panel (fake glass)
+                  </h3>
+                  <span className="font-code text-code-sm text-muted">blur: none</span>
                 </div>
-                <div className={`md:col-span-9 text-ink ${item.cls}`}>{item.sample}</div>
+                <p className="font-body text-body-md text-muted max-w-[52ch]">
+                  Uses a 135deg white gradient (0.82 to 0.58), inner top highlight, and an
+                  outer 8% ink hairline. Crisp over radial cream paper with zero scroll lag.
+                </p>
+              </div>
+
+              <div className="surface-inner p-gutter-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="font-body text-body-sm text-ink">
+                  Nested item (.surface-inner)
+                </span>
+                <span className="font-code text-code-sm text-muted tabular-nums">
+                  white 72% · radius 8px
+                </span>
+              </div>
+            </GlassCard>
+
+            <div className="md:col-span-5 flex flex-col gap-gutter-sm justify-between border border-ink/15 rounded-md p-gutter-lg bg-white/40">
+              <div className="flex flex-col gap-1">
+                <h3 className="font-headline text-headline-sm text-ink">
+                  Where real blur lives
+                </h3>
+                <p className="font-body text-body-sm text-muted">
+                  Only fixed chrome that glides over scrolling content gets real frosted blur:
+                </p>
+              </div>
+              <dl className="divide-y divide-ink/12 font-code text-code-sm tabular-nums">
+                <div className="py-1.5 flex justify-between gap-2">
+                  <dt className="text-ink">.glass-nav</dt>
+                  <dd className="text-cobalt-text">16px · active</dd>
+                </div>
+                <div className="py-1.5 flex justify-between gap-2">
+                  <dt className="text-ink">.glass-dock</dt>
+                  <dd className="text-cobalt-text">18px · active</dd>
+                </div>
+                <div className="py-1.5 flex justify-between gap-2">
+                  <dt className="text-ink">.glass-modal</dt>
+                  <dd className="text-muted">16px · on open</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 — Semantic Icon Tiles (4 colors, no backdrop-filter) */}
+        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <SectionMargin
+            num="02"
+            title="Icon Tiles"
+            note="40px tiles, 12px radius, white gradient, 20% semantic tinted shadow, stroke 1.75. Zero blur."
+          />
+
+          <div className="lg:col-span-9 divide-y divide-ink/12 border-t border-b border-ink/12">
+            {ICON_TILE_SPECIMENS.map((item) => (
+              <div
+                key={item.tone}
+                className="py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md"
+              >
+                <div className="flex items-center gap-gutter-md">
+                  <IconTile tone={item.tone}>{item.icon}</IconTile>
+                  <div>
+                    <div className="font-label text-label-lg text-ink">{item.name}</div>
+                    <p className="font-body text-body-sm text-muted">{item.note}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-gutter-md font-code text-code-sm tabular-nums pl-[56px] sm:pl-0">
+                  <span className="text-ink">{item.token}</span>
+                  <span className="text-muted">{item.shadow}</span>
+                </div>
               </div>
             ))}
           </div>
-        </GlassCard>
+        </section>
 
-        {/* Controls Grid: Buttons + IconButtons (surface 7) & Tags/Tabs/Inputs (surface 8) */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
-          <GlassCard className="p-gutter-lg flex flex-col gap-gutter-lg">
-            <div className="flex flex-col gap-gutter-sm">
-              <h2 className="font-headline text-headline-md text-ink">Buttons & IconButtons</h2>
-              <p className="font-body text-body-sm text-muted">
-                Borders use #64748B for 3:1+ contrast. Hover lifts 2px, press scales 0.98.
-              </p>
-              <div className="flex flex-wrap items-center gap-gutter-sm">
-                <Button variant="primary" iconRight={<ArrowRight size={16} />}>
-                  Primary
-                </Button>
-                <Button variant="secondary" icon={<RotateCcw size={16} />}>
-                  Secondary
-                </Button>
-                <Button variant="ghost">Ghost</Button>
-                <Button variant="primary" disabled>
-                  Disabled
-                </Button>
+        {/* 03 — Typography Specimen (directly on paper, ruled rows) */}
+        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <SectionMargin
+            num="03"
+            title="Typography"
+            note="Fraunces serif headings give warmth and voice. Instrument Sans keeps UI calm. JetBrains Mono carries code and tabular data."
+          />
+
+          <div className="lg:col-span-9 divide-y divide-ink/12 border-t border-b border-ink/12">
+            {TYPE_SPECIMENS.map((item) => (
+              <div
+                key={item.token}
+                className="py-gutter-md grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-gutter-md items-baseline"
+              >
+                <div className="md:col-span-4 flex flex-col gap-0.5">
+                  <span className="font-code text-code-sm text-cobalt-text">{item.token}</span>
+                  <span className="font-code text-code-sm text-muted">{item.spec}</span>
+                </div>
+                <div className={`md:col-span-8 ${item.cls}`}>{item.sample}</div>
               </div>
-              <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-                <Button variant="primary" size="sm">Small</Button>
-                <Button variant="secondary" size="md">Medium</Button>
-                <Button variant="secondary" size="lg">Large</Button>
+            ))}
+          </div>
+        </section>
+
+        {/* 04 — Palette */}
+        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <SectionMargin
+            num="04"
+            title="Ink & Paper"
+            note="Always pair semantic color with a non-color cue: label, icon, or outline."
+          />
+
+          <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-4 gap-x-gutter-md gap-y-gutter-lg">
+            {SWATCHES.map((swatch) => (
+              <div key={swatch.name} className="flex flex-col gap-1.5">
+                <div className={`h-14 w-full rounded ${swatch.cls}`} />
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-label text-label-md text-ink">{swatch.name}</span>
+                  <span className="font-code text-code-sm text-muted tabular-nums">
+                    {swatch.hex}
+                  </span>
+                </div>
+                <span className="font-body text-body-sm text-muted">{swatch.usage}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 05 — Controls & Form Primitives */}
+        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <SectionMargin
+            num="05"
+            title="Controls"
+            note="Every control border uses #64748B or ink 60% for 3:1+ contrast. Hover lifts 2px; press scales 0.98."
+          />
+
+          <GlassCard className="lg:col-span-9 p-gutter-lg flex flex-col gap-gutter-lg">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-code text-code-sm text-muted">buttons</span>
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <Button variant="primary">Run Step</Button>
+                  <Button variant="secondary" icon={<RotateCcw size={15} strokeWidth={1.75} />}>
+                    Reset
+                  </Button>
+                  <Button variant="ghost">Cancel</Button>
+                  <Button variant="primary" disabled>
+                    Locked
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-code text-code-sm text-muted">icon buttons</span>
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <IconButton label="Previous step" variant="secondary">
+                    <StepBack size={18} strokeWidth={1.75} />
+                  </IconButton>
+                  <IconButton label="Play simulation" variant="primary">
+                    <Play size={18} strokeWidth={1.75} />
+                  </IconButton>
+                  <IconButton label="Next step" variant="secondary">
+                    <StepForward size={18} strokeWidth={1.75} />
+                  </IconButton>
+                  <IconButton label="Reset" variant="ghost">
+                    <RotateCcw size={18} strokeWidth={1.75} />
+                  </IconButton>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-ink/10">
-              <h3 className="font-headline text-headline-sm text-ink">IconButton</h3>
-              <div className="flex flex-wrap items-center gap-gutter-sm">
-                <IconButton label="Previous step" variant="secondary">
-                  <StepBack size={18} />
-                </IconButton>
-                <IconButton label="Play simulation" variant="primary">
-                  <Play size={18} />
-                </IconButton>
-                <IconButton label="Next step" variant="secondary">
-                  <StepForward size={18} />
-                </IconButton>
-                <IconButton label="Reset simulation" variant="ghost">
-                  <RotateCcw size={18} />
-                </IconButton>
-                <IconButton label="Disabled action" variant="secondary" disabled>
-                  <StepForward size={18} />
-                </IconButton>
-              </div>
-            </div>
-          </GlassCard>
-
-          <GlassCard className="p-gutter-lg flex flex-col gap-gutter-lg">
-            <div className="flex flex-col gap-gutter-sm">
-              <h2 className="font-headline text-headline-md text-ink">Tags & Non-Color Cues</h2>
-              <div className="flex flex-wrap items-center gap-gutter-xs">
-                <Tag tone="cobalt" icon={<Activity size={12} />}>Active</Tag>
-                <Tag tone="amber" icon={<GitCompareArrows size={12} />}>Comparing</Tag>
-                <Tag tone="emerald" icon={<CheckCircle2 size={12} />}>Sorted O(1)</Tag>
-                <Tag tone="rose" icon={<AlertTriangle size={12} />}>Swap / Error</Tag>
-                <Tag tone="neutral">Neutral</Tag>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-gutter-sm pt-gutter-md border-t border-ink/10">
-              <h3 className="font-headline text-headline-sm text-ink">SegmentedTabs</h3>
-              <div className="flex flex-col items-start gap-gutter-sm">
+            <div className="border-t border-ink/12 pt-gutter-md grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-start">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-code text-code-sm text-muted">segmented tabs (arrow keys)</span>
                 <SegmentedTabs
+                  idPrefix="lang"
                   label="Programming language"
                   size="sm"
                   value={langTab}
@@ -399,10 +690,20 @@ export function StyleguidePage() {
                     { value: 'cpp', label: 'C++' },
                   ]}
                 />
+                <div
+                  id={`lang-panel-${langTab}`}
+                  role="tabpanel"
+                  aria-labelledby={`lang-tab-${langTab}`}
+                  className="surface-inner px-3 py-2 font-code text-code-sm text-ink"
+                >
+                  {LANG_PREVIEWS[langTab]}
+                </div>
                 <SegmentedTabs
+                  idPrefix="topic"
                   label="Topic categories"
-                  value={categoryTab}
-                  onChange={setCategoryTab}
+                  size="sm"
+                  value={topicTab}
+                  onChange={setTopicTab}
                   options={[
                     { value: 'all', label: 'All' },
                     { value: 'linear', label: 'Linear' },
@@ -410,167 +711,385 @@ export function StyleguidePage() {
                     { value: 'sorting', label: 'Sorting' },
                   ]}
                 />
+                <div
+                  id={`topic-panel-${topicTab}`}
+                  role="tabpanel"
+                  aria-labelledby={`topic-tab-${topicTab}`}
+                  className="font-body text-body-sm text-muted"
+                >
+                  {TOPIC_PREVIEWS[topicTab]}
+                </div>
               </div>
-              <p className="font-body text-body-sm text-muted">
-                Tip: focus a tab and press Left / Right / Home / End arrows.
-              </p>
+
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="font-code text-code-sm text-muted">inline tags (use sparingly)</span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Tag tone="cobalt" icon={<Activity size={12} strokeWidth={1.75} />}>
+                    Active
+                  </Tag>
+                  <Tag tone="amber" icon={<GitCompareArrows size={12} strokeWidth={1.75} />}>
+                    Compare
+                  </Tag>
+                  <Tag tone="emerald" icon={<CheckCircle2 size={12} strokeWidth={1.75} />}>
+                    O(1)
+                  </Tag>
+                  <Tag tone="rose" icon={<AlertTriangle size={12} strokeWidth={1.75} />}>
+                    Overflow
+                  </Tag>
+                  <Tag tone="neutral">Idle</Tag>
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-md border-t border-ink/10">
+            <div className="border-t border-ink/12 pt-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
               <TextInput
-                label="Search topics"
-                placeholder="e.g. Stack, AVL..."
-                icon={<Search size={16} />}
+                label="Find a topic"
+                placeholder="Stack, AVL Tree, Dijkstra..."
+                icon={<Search size={16} strokeWidth={1.75} />}
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 helperText="Solid white input, never glass."
               />
               <TextInput
-                label="Array values"
-                defaultValue="7, abc, 18"
-                error="Enter comma-separated numbers."
+                label="Custom array input"
+                value={arrayValue}
+                onChange={(e) => {
+                  setArrayValue(e.target.value)
+                  setArrayTouched(true)
+                }}
+                error={arrayError}
+                announceError={arrayTouched}
+                helperText="Valid integers clear the error."
               />
             </div>
           </GlassCard>
         </section>
 
-        {/* Radius & Spacing Tokens (surface 9) */}
-        <GlassCard className="p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-          <div className="flex flex-col gap-gutter-sm">
-            <h2 className="font-headline text-headline-sm text-ink">Radius Scale</h2>
-            <div className="flex flex-wrap gap-gutter-sm">
-              {RADIUS_TOKENS.map((r) => (
-                <div key={r.name} className="surface-inner p-gutter-sm flex flex-col items-center gap-gutter-xs min-w-[78px]">
-                  <div className={`w-12 h-12 bg-cobalt-tint border-2 border-cobalt-text ${r.className}`} />
-                  <span className="font-code text-code-sm text-ink">{r.name}</span>
-                  <span className="font-code text-code-sm text-muted tabular-nums">{r.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* 06 — Scroll & Frosted Blur Specimen */}
+        <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <SectionMargin
+            num="06"
+            title="Scroll Specimen"
+            note="Scroll past this walkthrough to verify content blurs cleanly under the sticky navbar and floating dock."
+          />
 
-          <div className="flex flex-col gap-gutter-sm">
-            <h2 className="font-headline text-headline-sm text-ink">Spacing Tokens</h2>
-            <div className="flex flex-col gap-gutter-xs">
-              {SPACING_TOKENS.map((s) => (
-                <div key={s.name} className="flex items-center gap-gutter-md">
-                  <span className="font-code text-code-sm text-ink w-28">{s.name}</span>
-                  <span className={`h-3 bg-cobalt rounded-sm shrink-0 ${s.widthClass}`} />
-                  <span className="font-code text-code-sm text-muted tabular-nums">{s.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </GlassCard>
+          <div className="lg:col-span-9 flex flex-col gap-gutter-lg">
+            {/* Crisp SVG node preview — white fill, 2px ink border */}
+            <div className="flex flex-wrap items-center justify-between gap-gutter-lg py-gutter-md border-b border-ink/15">
+              <div className="flex items-center gap-gutter-md">
+                <svg
+                  width="112"
+                  height="148"
+                  viewBox="0 0 112 148"
+                  fill="none"
+                  role="img"
+                  aria-label="Stack containing 7, 12, and 18 on top"
+                >
+                  <rect
+                    x="8"
+                    y="10"
+                    width="96"
+                    height="42"
+                    rx="8"
+                    fill="#FFFFFF"
+                    stroke="#2563EB"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x="56"
+                    y="36"
+                    textAnchor="middle"
+                    fill="#0F172A"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="18"
+                    fontWeight="600"
+                  >
+                    18
+                  </text>
+                  <rect
+                    x="8"
+                    y="58"
+                    width="96"
+                    height="40"
+                    rx="8"
+                    fill="#FFFFFF"
+                    stroke="#0F172A"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x="56"
+                    y="83"
+                    textAnchor="middle"
+                    fill="#0F172A"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="18"
+                    fontWeight="600"
+                  >
+                    12
+                  </text>
+                  <rect
+                    x="8"
+                    y="104"
+                    width="96"
+                    height="40"
+                    rx="8"
+                    fill="#FFFFFF"
+                    stroke="#0F172A"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x="56"
+                    y="129"
+                    textAnchor="middle"
+                    fill="#0F172A"
+                    fontFamily="JetBrains Mono, monospace"
+                    fontSize="18"
+                    fontWeight="600"
+                  >
+                    7
+                  </text>
+                </svg>
 
-        {/* Dev-only WCAG Contrast Table (surface 10) */}
-        {import.meta.env.DEV ? (
-          <GlassCard className="p-gutter-lg flex flex-col gap-gutter-md">
-            <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div>
-                <h2 className="font-headline text-headline-md text-ink">
-                  WCAG Contrast Verification (Dev Only)
-                </h2>
-                <p className="font-body text-body-sm text-muted">
-                  Translucent glass colors are alpha-blended over Cream (#F6F3EC). Text requires 4.5:1; large text & control borders require 3.0:1.
+                <div className="flex flex-col gap-1">
+                  <Tag tone="cobalt">TOP = 2</Tag>
+                  <span className="font-code text-code-sm text-muted tabular-nums">
+                    push(18) · O(1)
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5 max-w-[42ch]">
+                <h3 className="font-headline text-headline-sm text-ink">
+                  Stack node rule
+                </h3>
+                <p className="font-body text-body-md text-muted">
+                  Visualizer nodes stay flat white with a crisp 2px ink border so pointer
+                  highlights (cobalt, amber, emerald, rose) remain unmistakable against the
+                  cream grid.
                 </p>
               </div>
-              <Tag
-                tone={failingCount === 0 ? 'emerald' : 'rose'}
-                icon={
-                  failingCount === 0 ? (
-                    <CheckCircle2 size={14} />
-                  ) : (
-                    <XCircle size={14} />
-                  )
-                }
-              >
-                {failingCount === 0
-                  ? `${contrastRows.length}/${contrastRows.length} Passing`
-                  : `${failingCount} Failing`}
-              </Tag>
             </div>
 
-            <div className="overflow-x-auto surface-inner">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-ink/15 font-label text-label-md text-ink">
-                    <th className="px-gutter-md py-gutter-sm">Pair</th>
-                    <th className="px-gutter-md py-gutter-sm">Preview</th>
-                    <th className="px-gutter-md py-gutter-sm">Type</th>
-                    <th className="px-gutter-md py-gutter-sm">Foreground</th>
-                    <th className="px-gutter-md py-gutter-sm">Background</th>
-                    <th className="px-gutter-md py-gutter-sm text-right">Ratio</th>
-                    <th className="px-gutter-md py-gutter-sm text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-ink/10 font-body text-body-sm">
-                  {contrastRows.map((row) => (
-                    <tr
-                      key={row.label}
-                      className={row.pass ? '' : 'bg-rose-tint text-on-rose-tint'}
-                    >
-                      <td className="px-gutter-md py-gutter-sm font-label text-label-md text-ink">
-                        {row.label}
-                      </td>
-                      <td className="px-gutter-md py-gutter-sm">
-                        {row.kind === 'border' ? (
-                          <span
-                            className="inline-flex items-center justify-center px-2 py-0.5 rounded-sm font-code text-code-sm"
-                            style={{
-                              backgroundColor: row.resolvedBg,
-                              border: `2px solid ${row.resolvedFg}`,
-                              color: '#0F172A',
-                            }}
-                          >
-                            Border
-                          </span>
-                        ) : (
-                          <span
-                            className="inline-flex items-center px-2 py-0.5 rounded-sm font-label text-label-md"
-                            style={{
-                              backgroundColor: row.resolvedBg,
-                              color: row.resolvedFg,
-                            }}
-                          >
-                            Aa
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-gutter-md py-gutter-sm font-code text-code-sm text-muted">
-                        {row.kind} (≥{row.threshold}:1)
-                      </td>
-                      <td className="px-gutter-md py-gutter-sm font-code text-code-sm text-ink tabular-nums">
-                        {row.resolvedFg}
-                      </td>
-                      <td className="px-gutter-md py-gutter-sm font-code text-code-sm text-ink tabular-nums">
-                        {row.resolvedBg}
-                      </td>
-                      <td className="px-gutter-md py-gutter-sm text-right font-code text-code-sm text-ink tabular-nums">
-                        {row.ratio.toFixed(2)}:1
-                      </td>
-                      <td className="px-gutter-md py-gutter-sm text-right">
-                        <Tag
-                          tone={row.pass ? 'emerald' : 'rose'}
-                          icon={
-                            row.pass ? (
-                              <CheckCircle2 size={12} />
-                            ) : (
-                              <XCircle size={12} />
-                            )
-                          }
-                        >
-                          {row.pass ? 'PASS' : 'FAIL'}
-                        </Tag>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            {/* Long ruled trace log for testing scroll blur */}
+            <div className="divide-y divide-ink/12 border-b border-ink/12">
+              {TRACE_ENTRIES.map((entry, idx) => {
+                const isCurrent = idx === step
+                return (
+                  <article
+                    key={entry.step}
+                    aria-current={isCurrent ? 'step' : undefined}
+                    className={`py-gutter-md px-gutter-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-start rounded ${
+                      isCurrent ? 'bg-cobalt-tint/55' : ''
+                    }`}
+                  >
+                    <div className="md:col-span-3 flex flex-col gap-1 font-code text-code-sm tabular-nums">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-cobalt-text font-semibold">{entry.step}</span>
+                        <span className="text-ink">{entry.op}</span>
+                      </div>
+                      <Tag tone={entry.tone} size="sm" className="self-start">
+                        {entry.cue}
+                      </Tag>
+                    </div>
+                    <div className="md:col-span-6 flex flex-col gap-1">
+                      <p className="font-body text-body-md text-ink">{entry.note}</p>
+                      <code className="font-code text-code-sm text-muted">{entry.code}</code>
+                    </div>
+                    <div className="md:col-span-3 md:text-right flex md:flex-col items-center md:items-end gap-2 font-code text-code-sm tabular-nums">
+                      <span className="text-ink">{entry.state}</span>
+                      <span className="text-muted">{entry.pointer}</span>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
-          </GlassCard>
+          </div>
+        </section>
+
+        {/* 07 — Dev-only WCAG Contrast Verification */}
+        {import.meta.env.DEV ? (
+          <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+            <SectionMargin
+              num="07"
+              title="Contrast Audit"
+              note="Computed live in JS (dev only). Translucent surfaces are alpha-blended over #F6F3EC cream paper and the cobalt radial peak."
+            />
+
+            <div className="lg:col-span-9 flex flex-col gap-gutter-md">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-body text-body-sm text-muted">
+                  Thresholds: 4.5:1 for normal text, 3.0:1 for large text and control borders.
+                </p>
+                <Tag
+                  tone={failingCount === 0 ? 'emerald' : 'rose'}
+                  icon={
+                    failingCount === 0 ? (
+                      <CheckCircle2 size={12} strokeWidth={1.75} />
+                    ) : (
+                      <XCircle size={12} strokeWidth={1.75} />
+                    )
+                  }
+                >
+                  {failingCount === 0
+                    ? `${contrastRows.length}/${contrastRows.length} PASS`
+                    : `${failingCount} FAIL`}
+                </Tag>
+              </div>
+
+              <div
+                role="region"
+                aria-label="WCAG contrast ratio table"
+                tabIndex={0}
+                className="overflow-x-auto border border-ink/15 rounded-md bg-white/75"
+              >
+                <table className="w-full text-left border-collapse">
+                  <caption className="sr-only">
+                    Live WCAG 2.1 contrast ratio verification for AlgoPlay tokens
+                  </caption>
+                  <thead>
+                    <tr className="border-b border-ink/15 font-label text-label-md text-ink">
+                      <th scope="col" className="px-gutter-md py-gutter-sm">Pair</th>
+                      <th scope="col" className="px-gutter-md py-gutter-sm">Sample</th>
+                      <th scope="col" className="px-gutter-md py-gutter-sm">Type</th>
+                      <th scope="col" className="px-gutter-md py-gutter-sm">FG / BG</th>
+                      <th scope="col" className="px-gutter-md py-gutter-sm text-right">Ratio</th>
+                      <th scope="col" className="px-gutter-md py-gutter-sm text-right">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ink/10 font-body text-body-sm">
+                    {contrastRows.map((row) => (
+                      <tr
+                        key={row.label}
+                        className={row.pass ? '' : 'bg-rose-tint text-on-rose-tint'}
+                      >
+                        <td className="px-gutter-md py-2.5 font-label text-label-md text-ink">
+                          {row.label}
+                        </td>
+                        <td className="px-gutter-md py-2.5">
+                          {row.kind === 'border' ? (
+                            <span
+                              className="inline-flex px-2 py-0.5 rounded font-code text-code-sm"
+                              style={{
+                                backgroundColor: row.resolvedBg,
+                                border: `2px solid ${row.resolvedFg}`,
+                                color: '#0F172A',
+                              }}
+                            >
+                              Box
+                            </span>
+                          ) : (
+                            <span
+                              className="inline-flex px-2 py-0.5 rounded font-label text-label-md"
+                              style={{
+                                backgroundColor: row.resolvedBg,
+                                color: row.resolvedFg,
+                              }}
+                            >
+                              Aa
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-gutter-md py-2.5 font-code text-code-sm text-muted">
+                          {row.kind} ≥{row.threshold}
+                        </td>
+                        <td className="px-gutter-md py-2.5 font-code text-code-sm text-ink tabular-nums whitespace-nowrap">
+                          {row.resolvedFg} / {row.resolvedBg}
+                        </td>
+                        <td className="px-gutter-md py-2.5 text-right font-code text-code-sm text-ink tabular-nums">
+                          {row.ratio.toFixed(2)}:1
+                        </td>
+                        <td className="px-gutter-md py-2.5 text-right">
+                          <Tag
+                            tone={row.pass ? 'emerald' : 'rose'}
+                            icon={
+                              row.pass ? (
+                                <CheckCircle2 size={12} strokeWidth={1.75} />
+                              ) : (
+                                <XCircle size={12} strokeWidth={1.75} />
+                              )
+                            }
+                          >
+                            {row.pass ? 'PASS' : 'FAIL'}
+                          </Tag>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         ) : null}
       </main>
+
+      {/* REAL BACKDROP-FILTER #2: Floating demo playback dock */}
+      <div className="fixed bottom-4 inset-x-0 z-30 px-page-margin pointer-events-none">
+        <div
+          role="region"
+          aria-label="Demo playback controls"
+          className="glass-dock pointer-events-auto max-w-xl mx-auto px-gutter-md py-2 flex items-center gap-gutter-sm"
+        >
+          <div className="flex items-center gap-1.5 shrink-0">
+            <IconButton
+              label="Previous step"
+              variant="ghost"
+              size="md"
+              disabled={step <= 0}
+              onClick={() => {
+                setPlaying(false)
+                setStep((s) => Math.max(0, s - 1))
+              }}
+            >
+              <StepBack size={18} strokeWidth={1.75} />
+            </IconButton>
+            <IconButton
+              label={playing ? 'Pause simulation' : 'Play simulation'}
+              variant="primary"
+              size="md"
+              onClick={() => {
+                if (!playing && step >= TRACE_ENTRIES.length - 1) setStep(0)
+                setPlaying((p) => !p)
+              }}
+            >
+              {playing ? (
+                <Pause size={18} strokeWidth={1.75} />
+              ) : (
+                <Play size={18} strokeWidth={1.75} />
+              )}
+            </IconButton>
+            <IconButton
+              label="Next step"
+              variant="ghost"
+              size="md"
+              disabled={step >= TRACE_ENTRIES.length - 1}
+              onClick={() => {
+                setPlaying(false)
+                setStep((s) => Math.min(TRACE_ENTRIES.length - 1, s + 1))
+              }}
+            >
+              <StepForward size={18} strokeWidth={1.75} />
+            </IconButton>
+          </div>
+
+          <input
+            type="range"
+            min={0}
+            max={TRACE_ENTRIES.length - 1}
+            value={step}
+            aria-label="Simulation step scrubber"
+            aria-valuetext={`Step ${step + 1} of ${TRACE_ENTRIES.length}: ${TRACE_ENTRIES[step].op}`}
+            onChange={(e) => {
+              setPlaying(false)
+              setStep(Number(e.target.value))
+            }}
+            className="flex-1 min-w-[72px] h-10 accent-cobalt cursor-pointer touch-pan-y"
+          />
+
+          <span className="font-code text-code-sm text-ink tabular-nums whitespace-nowrap shrink-0">
+            0{step + 1} / 0{TRACE_ENTRIES.length}
+          </span>
+        </div>
+      </div>
     </div>
   )
 }

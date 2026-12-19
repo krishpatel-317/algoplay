@@ -1,16 +1,13 @@
 const VARIANT_CLASSES = {
-  primary:
-    'bg-cobalt text-white border border-cobalt hover:bg-cobalt-text hover:border-cobalt-text shadow-sm',
-  secondary:
-    'bg-white/85 text-ink border border-control-border hover:bg-white shadow-sm',
-  ghost:
-    'bg-transparent text-ink border border-transparent hover:bg-white/65 hover:border-control-border/50',
+  primary: 'bg-cobalt text-white border border-cobalt',
+  secondary: 'bg-white text-ink border border-control-border',
+  ghost: 'bg-transparent text-ink border border-transparent hover:bg-white/60',
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-gutter-sm py-gutter-xs text-label-md rounded-sm gap-gutter-xs',
-  md: 'px-gutter-md py-gutter-sm text-label-lg rounded gap-gutter-sm',
-  lg: 'px-gutter-lg py-gutter-sm text-label-lg rounded-md gap-gutter-sm',
+  sm: 'min-h-[40px] px-gutter-sm py-1.5 text-label-md rounded gap-1.5',
+  md: 'min-h-[40px] px-gutter-md py-gutter-sm text-label-lg rounded gap-gutter-sm',
+  lg: 'min-h-[44px] px-gutter-lg py-gutter-sm text-label-lg rounded gap-gutter-sm',
 }
 
 export function Button({
@@ -31,13 +28,19 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`motion-safe-ui inline-flex items-center justify-center font-label cursor-pointer transition-[background-color,border-color,color,transform,box-shadow] duration-state-change ease-state-change hover:-translate-y-0.5 active:scale-[0.98] focus-ring disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:active:scale-100 ${variantClass} ${sizeClass} ${className}`.trim()}
+      className={`ui-lift inline-flex items-center justify-center font-label cursor-pointer focus-ring disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none disabled:active:transform-none ${variantClass} ${sizeClass} ${className}`.trim()}
       {...props}
     >
-      {icon ? <span className="inline-flex shrink-0" aria-hidden="true">{icon}</span> : null}
+      {icon ? (
+        <span className="inline-flex shrink-0" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
       <span>{children}</span>
       {iconRight ? (
-        <span className="inline-flex shrink-0" aria-hidden="true">{iconRight}</span>
+        <span className="inline-flex shrink-0" aria-hidden="true">
+          {iconRight}
+        </span>
       ) : null}
     </button>
   )
