@@ -1,0 +1,142 @@
+/* AlgoPlay glass design system */
+
+.glass {
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 32px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border-radius: 16px;
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 8px 32px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+}
+
+.glass-soft {
+  background: rgba(255, 255, 255, 0.4);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 4px 16px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+}
+
+/* Inner item inside a glass container: solid white at 0.7, NO blur */
+.surface-inner {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 12px;
+}
+
+.glass-interactive {
+  transition:
+    background-color 150ms ease-out,
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.glass-interactive:hover {
+  background: rgba(255, 255, 255, 0.72);
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 36px rgba(15, 23, 42, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.glass-interactive:active {
+  transform: scale(0.98);
+}
+
+.glass-strong.glass-interactive:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.glass-soft.glass-interactive:hover {
+  background: rgba(255, 255, 255, 0.56);
+}
+
+/* Background grid + glow orbs for AppBackground */
+.app-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(100, 95, 85, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 95, 85, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.app-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  will-change: transform;
+}
+
+.app-orb-cobalt {
+  background: rgba(37, 99, 235, 0.18);
+}
+
+.app-orb-mint {
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.app-orb-rose {
+  background: rgba(190, 18, 60, 0.1);
+}
+
+/* Shared accessible focus ring */
+.focus-ring:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Fallback when backdrop-filter is not supported */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass,
+  .glass-strong,
+  .glass-soft {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(15, 23, 42, 0.15);
+  }
+}
+
+/* Reduced transparency preference */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-soft {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: #64748b;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .glass-interactive,
+  .motion-safe-ui {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .glass-interactive:hover,
+  .glass-interactive:active,
+  .motion-safe-ui:hover,
+  .motion-safe-ui:active {
+    transform: none !important;
+  }
+}

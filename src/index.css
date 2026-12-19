@@ -1,7 +1,156 @@
 @import "tailwindcss";
+@import "./styles/glass.css";
 
 @theme {
+  /* Semantic palette (cream from glass design skill, NOT reference yellow/sand) */
+  --color-cream: #f6f3ec;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-control-border: #64748b;
+
+  --color-cobalt: #2563eb;
+  --color-cobalt-text: #1d4ed8;
+  --color-cobalt-tint: #dbeafe;
+  --color-on-cobalt-tint: #1e3a8a;
+
+  --color-amber: #d97706;
+  --color-amber-text: #92400e;
+  --color-amber-tint: #fef3c7;
+  --color-on-amber-tint: #78350f;
+
+  --color-emerald: #047857;
+  --color-emerald-tint: #d1fae5;
+  --color-on-emerald-tint: #064e3b;
+
+  --color-rose: #be123c;
+  --color-rose-tint: #ffe4e6;
+  --color-on-rose-tint: #881337;
+
+  /* Border radius scale (6 / 8 / 12 / 16 / 20) */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Spacing tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* Font families */
   --font-display: "Space Grotesk", sans-serif;
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-body: "Geist", sans-serif;
+  --font-label: "Geist", sans-serif;
   --font-sans: "Geist", sans-serif;
+  --font-code: "Space Mono", monospace;
   --font-mono: "Space Mono", monospace;
+
+  /* Typography scale */
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: -0.15px;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 18px;
+  --text-headline-sm--line-height: 24px;
+  --text-headline-sm--letter-spacing: 0px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+
+  --text-code-md: 13px;
+  --text-code-md--line-height: 20px;
+  --text-code-md--letter-spacing: 0px;
+  --text-code-md--font-weight: 400;
+
+  --text-code-sm: 12px;
+  --text-code-sm--line-height: 16px;
+  --text-code-sm--letter-spacing: 0px;
+  --text-code-sm--font-weight: 500;
+
+  /* Transition easing & durations */
+  --ease-state-change: ease-out;
+  --ease-node-swap: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility rounded {
+  border-radius: var(--radius);
+}
+
+@utility duration-state-change {
+  transition-duration: 150ms;
+}
+
+@utility duration-node-swap {
+  transition-duration: 280ms;
+}
+
+@utility duration-surface-enter {
+  transition-duration: 200ms;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
 }
