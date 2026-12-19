@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlgoPlay — Visualization Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-active': '#2563EB',
+        'on-cobalt-active': '#FFFFFF',
+        'cobalt-tint': '#DBEAFE',
+        'on-cobalt-tint': '#1E3A8A',
+        'amber-compare': '#D97706',
+        'on-amber-compare': '#2A2A2A',
+        'amber-tint': '#FEF3C7',
+        'on-amber-tint': '#78350F',
+        'emerald-sorted': '#047857',
+        'on-emerald-sorted': '#FFFFFF',
+        'emerald-tint': '#D1FAE5',
+        'on-emerald-tint': '#064E3B',
+        'rose-swap': '#BE123C',
+        'on-rose-swap': '#FFFFFF',
+        'rose-tint': '#FFE4E6',
+        'on-rose-tint': '#881337',
+        'node-sand': '#EDE7D9',
+        'on-node-sand': '#0F172A',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#047857',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#064E3B',
+        'light-tertiary': '#D97706',
+        'light-on-tertiary': '#2A2A2A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#BE123C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE4E6',
+        'light-on-error-container': '#881337',
+        'light-background': '#FAF6EE',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FAF6EE',
+        'light-surface-dim': '#F4EFE4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F4EC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#F4EFE4',
+        'light-surface-container-highest': '#EDE7D9',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E8E1D3',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#D6CFC0',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#FAF6EE',
+        'light-inverse-primary': '#93C5FD',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'code-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'node-swap': '280ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'node-swap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'node-swap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .graph-paper-bg {
+      background-color: #FAF6EE;
+      background-image:
+        linear-gradient(to right, rgba(214, 207, 192, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 207, 192, 0.45) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-dim border-b border-light-outline-variant px-page-margin">
+      <div class="max-w-7xl mx-auto h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-active rounded">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.75"></rect>
+            <rect x="7" y="15" width="4" height="7" rx="1" fill="#2563EB"></rect>
+            <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706"></rect>
+            <rect x="17" y="6" width="4" height="16" rx="1" fill="#047857"></rect>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">AlgoPlay</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <a href="../dashboard-home/DashboardHome.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Topics</span>
+          </a>
+          <a href="../visualization-workspace/VisualizationWorkspace.html" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container text-cobalt-active border border-light-outline-variant shadow-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Visualizer</span>
+          </a>
+          <a href="../quiz-arena/QuizArena.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Quiz Arena</span>
+          </a>
+          <a href="../admin-portal/AdminPortal.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Admin Portal</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Lab Layout: Left Topic Sidebar + Center Graph-Paper Stage + Right Analysis Cards -->
+    <div class="flex-1 flex flex-col lg:flex-row">
+      <!-- Left Topic Rail -->
+      <aside aria-label="Topic navigation" class="lg:w-48 shrink-0 bg-light-surface-dim border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-md flex lg:flex-col gap-gutter-xs overflow-x-auto">
+        <button type="button" data-topic="stack" class="text-left px-gutter-md py-gutter-sm rounded bg-light-surface-container text-cobalt-active border border-light-outline-variant shadow-sm font-label text-label-lg whitespace-nowrap">Stacks</button>
+        <button type="button" data-topic="bubble-sort" class="text-left px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container font-label text-label-lg whitespace-nowrap">Sorting</button>
+        <button type="button" data-topic="binary-search" class="text-left px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container font-label text-label-lg whitespace-nowrap">Searching</button>
+        <span class="hidden lg:block pt-gutter-sm px-gutter-md font-body text-body-sm text-light-on-surface-variant">Arrays</span>
+        <span class="hidden lg:block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Linked Lists</span>
+        <span class="hidden lg:block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Queues</span>
+        <span class="hidden lg:block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Trees</span>
+        <span class="hidden lg:block px-gutter-md py-gutter-xs font-body text-body-sm text-light-on-surface-variant">Graphs</span>
+      </aside>
+
+      <!-- Center Stage + Right Analysis Grid -->
+      <main class="flex-1 graph-paper-bg p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Left/Center 65% (8 of 12 cols): Stage + Floating Playback Dock -->
+        <section aria-label="Visualization Stage" class="lg:col-span-8 flex flex-col justify-between gap-gutter-lg min-h-[580px]">
+          <!-- Topic Header & Operation Controls -->
+          <div class="flex flex-col items-center gap-gutter-md">
+            <h1 id="active-topic-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Stack</h1>
+
+            <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+              <button type="button" data-op="push" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container text-light-on-surface border border-light-on-surface shadow-sm hover:bg-light-surface-dim font-label text-label-lg">Push</button>
+              <button type="button" data-op="pop" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container text-light-on-surface border border-light-on-surface shadow-sm hover:bg-light-surface-dim font-label text-label-lg">Pop</button>
+              <button type="button" data-op="peek" class="px-gutter-md py-gutter-xs rounded bg-light-surface-container text-light-on-surface border border-light-on-surface shadow-sm hover:bg-light-surface-dim font-label text-label-lg">Peek</button>
+
+              <div class="flex items-center gap-gutter-xs pl-gutter-sm border-l border-light-outline-variant">
+                <input id="custom-data-input" type="text" value="7, 12, 18" aria-label="Custom data" class="w-32 px-gutter-sm py-gutter-xs rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface font-code text-code-sm focus:border-cobalt-active focus:ring-1 focus:ring-cobalt-active">
+                <button id="btn-random-data" type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface hover:border-cobalt-active font-label text-label-md">Random</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Visual Canvas -->
+          <div id="stage-canvas" class="flex-1 flex items-center justify-center py-gutter-lg">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Bottom Floating Playback Bar -->
+          <div class="bg-light-surface-container border border-light-outline-variant shadow-md rounded-md px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-xs">
+              <button id="btn-prev" type="button" aria-label="Previous step" class="w-9 h-9 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-dim transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-headline-sm">skip_previous</span>
+              </button>
+              <button id="btn-play" type="button" aria-label="Play or pause" class="w-9 h-9 inline-flex items-center justify-center rounded bg-cobalt-active text-on-cobalt-active hover:opacity-90 transition-opacity duration-state-change">
+                <span id="play-icon" class="material-symbols-outlined text-headline-sm">play_arrow</span>
+              </button>
+              <button id="btn-next" type="button" aria-label="Next step" class="w-9 h-9 inline-flex items-center justify-center rounded text-light-on-surface hover:bg-light-surface-dim transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-headline-sm">skip_next</span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-w-[160px] flex items-center gap-gutter-sm">
+              <input id="step-scrubber" type="range" min="0" max="3" value="3" aria-label="Step progress" class="w-full accent-cobalt-active cursor-pointer">
+              <span id="step-counter" data-design-text-token="code-sm" class="font-code text-code-sm text-light-on-surface tabular-nums whitespace-nowrap">Step 4 of 4</span>
+            </div>
+
+            <select id="speed-select" aria-label="Playback speed" class="rounded bg-light-surface-dim border border-light-outline-variant text-light-on-surface font-code text-code-sm px-gutter-sm py-gutter-xs focus:border-cobalt-active">
+              <option value="1600">0.5x</option>
+              <option value="900" selected>1x</option>
+              <option value="450">2x</option>
+              <option value="220">4x</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Right 35% (4 of 12 cols): 3 Crisp White Analysis Cards -->
+        <aside aria-label="Algorithm Analysis" class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <!-- Card 1: Synchronized Code Viewer -->
+          <article class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 id="code-card-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Java Code</h2>
+              <div role="tablist" aria-label="Programming language" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-dim border border-light-outline-variant">
+                <button role="tab" data-lang="java" aria-selected="true" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-cobalt-active shadow-sm font-label text-label-sm">Java</button>
+                <button role="tab" data-lang="python" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">Python</button>
+                <button role="tab" data-lang="cpp" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">C++</button>
+              </div>
+            </div>
+
+            <pre id="code-viewer" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-sm font-code text-code-md text-light-on-surface overflow-x-auto leading-relaxed"></pre>
+          </article>
+
+          <!-- Card 2: Step Note -->
+          <article class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Step Note</h2>
+            <p id="step-note" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Pushed value 18 onto the stack. It is now the top element.
+            </p>
+          </article>
+
+          <!-- Card 3: Big-O Analysis -->
+          <article class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Big-O Analysis</h2>
+
+            <div class="bg-emerald-tint border border-emerald-sorted rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-emerald-tint">Time Complexity</span>
+              <span id="cx-time" data-design-text-token="code-md" class="font-code text-code-md text-on-emerald-tint">Push: O(1) | Pop: O(1)</span>
+            </div>
+
+            <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Space Complexity</span>
+              <span id="cx-space" data-design-text-token="code-md" class="font-code text-code-md text-light-on-surface">O(n)</span>
+            </div>
+          </article>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = {
+      stack: {
+        title: 'Stack',
+        time: 'Push: O(1) | Pop: O(1)',
+        space: 'O(n)',
+        code: {
+          java: [
+            'Stack<Integer> stack = new Stack<>();',
+            'stack.push(7);',
+            'stack.push(12);',
+            'stack.push(18);'
+          ],
+          python: [
+            'stack = []',
+            'stack.append(7)',
+            'stack.append(12)',
+            'stack.append(18)'
+          ],
+          cpp: [
+            'std::stack<int> stack;',
+            'stack.push(7);',
+            'stack.push(12);',
+            'stack.push(18);'
+          ]
+        },
+        steps: [
+          { items: [], activeIdx: -1, line: 0, note: 'Initialized an empty Stack.' },
+          { items: [7], activeIdx: 0, line: 1, note: 'Pushed value 7 onto the stack. TOP is now 7.' },
+          { items: [7, 12], activeIdx: 1, line: 2, note: 'Pushed value 12 onto the stack. TOP is now 12.' },
+          { items: [7, 12, 18], activeIdx: 2, line: 3, note: 'Pushed value 18 onto the stack. It is now the top element.' }
+        ]
+      },
+      'bubble-sort': {
+        title: 'Bubble Sort',
+        time: 'Best: O(n) | Avg: O(n^2) | Worst: O(n^2)',
+        space: 'O(1)',
+        code: {
+          java: [
+            'for (int i = 0; i < n - 1; i++) {',
+            '  for (int j = 0; j < n - i - 1; j++) {',
+            '    if (arr[j] > arr[j + 1]) {',
+            '      swap(arr, j, j + 1);',
+            '    }',
+            '  }',
+            '}'
+          ],
+          python: [
+            'for i in range(n - 1):',
+            '  for j in range(n - i - 1):',
+            '    if arr[j] > arr[j + 1]:',
+            '      arr[j], arr[j+1] = arr[j+1], arr[j]',
+            '    # continue',
+            '  # pass done',
+            '# sorted'
+          ],
+          cpp: [
+            'for (int i = 0; i < n - 1; i++) {',
+            '  for (int j = 0; j < n - i - 1; j++) {',
+            '    if (arr[j] > arr[j + 1]) {',
+            '      std::swap(arr[j], arr[j + 1]);',
+            '    }',
+            '  }',
+            '}'
+          ]
+        },
+        steps: [
+          { bars: [24, 10, 18, 8], compare: [0, 1], swap: [], sorted: [], line: 2, note: 'Comparing 24 and 10. Since 24 > 10, a swap is needed.' },
+          { bars: [10, 24, 18, 8], compare: [], swap: [0, 1], sorted: [], line: 3, note: 'Swapped 24 and 10.' },
+          { bars: [10, 18, 24, 8], compare: [2, 3], swap: [], sorted: [], line: 2, note: 'Comparing 24 and 8 at the end of the pass.' },
+          { bars: [8, 10, 18, 24], compare: [], swap: [], sorted: [0, 1, 2, 3], line: 6, note: 'All passes complete. Array is sorted.' }
+        ]
+      },
+      'binary-search': {
+        title: 'Binary Search',
+        time: 'Best: O(1) | Avg: O(log n)',
+        space: 'O(1)',
+        code: {
+          java: [
+            'int low = 0, high = arr.length - 1;',
+            'while (low <= high) {',
+            '  int mid = low + (high - low) / 2;',
+            '  if (arr[mid] == target) return mid;',
+            '  if (arr[mid] < target) low = mid + 1;',
+            '  else high = mid - 1;',
+            '}'
+          ],
+          python: [
+            'low, high = 0, len(arr) - 1',
+            'while low <= high:',
+            '  mid = (low + high) // 2',
+            '  if arr[mid] == target: return mid',
+            '  elif arr[mid] < target: low = mid + 1',
+            '  else: high = mid - 1',
+            'return -1'
+          ],
+          cpp: [
+            'int low = 0, high = n - 1;',
+            'while (low <= high) {',
+            '  int mid = low + (high - low) / 2;',
+            '  if (arr[mid] == target) return mid;',
+            '  if (arr[mid] < target) low = mid + 1;',
+            '  else high = mid - 1;',
+            '}'
+          ]
+        },
+        steps: [
+          { arr: [4, 9, 15, 22, 31, 40], low: 0, mid: 2, high: 5, found: -1, line: 2, note: 'Target = 31. MID = 2 (15) < 31, moving LOW to 3.' },
+          { arr: [4, 9, 15, 22, 31, 40], low: 3, mid: 4, high: 5, found: 4, line: 3, note: 'MID = 4 (31) matches target! Found at index 4.' }
+        ]
+      }
+    };
+
+    let currentTopic = 'stack';
+    let currentLang = 'java';
+    let stepIndex = 3;
+    let timer = null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTopic = urlParams.get('topic');
+    if (paramTopic && TOPICS[paramTopic]) {
+      currentTopic = paramTopic;
+      stepIndex = TOPICS[currentTopic].steps.length - 1;
+    }
+
+    function render() {
+      const topic = TOPICS[currentTopic];
+      const steps = topic.steps;
+      if (stepIndex >= steps.length) stepIndex = steps.length - 1;
+      if (stepIndex < 0) stepIndex = 0;
+      const step = steps[stepIndex];
+
+      document.getElementById('active-topic-title').textContent = topic.title;
+      document.getElementById('cx-time').textContent = topic.time;
+      document.getElementById('cx-space').textContent = topic.space;
+      document.getElementById('step-note').textContent = step.note;
+      document.getElementById('step-counter').textContent = `Step ${stepIndex + 1} of ${steps.length}`;
+      const scrubber = document.getElementById('step-scrubber');
+      scrubber.max = steps.length - 1;
+      scrubber.value = stepIndex;
+
+      const langLabel = currentLang === 'java' ? 'Java' : currentLang === 'python' ? 'Python' : 'C++';
+      document.getElementById('code-card-title').textContent = `${langLabel} Code`;
+
+      const codeLines = topic.code[currentLang];
+      document.getElementById('code-viewer').innerHTML = codeLines.map((line, idx) => {
+        const active = idx === step.line;
+        const cls = active
+          ? 'bg-cobalt-tint text-on-cobalt-tint px-gutter-sm py-gutter-xs rounded-sm block'
+          : 'text-light-on-surface px-gutter-sm py-gutter-xs block';
+        const prefix = active ? '-> ' : '   ';
+        return `<span class="${cls}">${prefix}${line.replace(/</g, '&lt;')}</span>`;
+      }).join('');
+
+      const canvas = document.getElementById('stage-canvas');
+      if (currentTopic === 'stack') {
+        const items = step.items;
+        if (items.length === 0) {
+          canvas.innerHTML = `<div class="px-gutter-lg py-gutter-md rounded bg-light-surface-container border border-dashed border-light-outline text-light-on-surface-variant font-code text-code-md">Empty Stack (TOP = -1)</div>`;
+        } else {
+          const rows = [...items].reverse().map((val, revIdx) => {
+            const actualIdx = items.length - 1 - revIdx;
+            const isTop = actualIdx === step.activeIdx;
+            return `
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-28 h-16 rounded bg-node-sand border-2 border-light-on-surface flex items-center justify-center font-code text-headline-md text-light-on-surface tabular-nums">
+                  ${val}
+                </div>
+                ${isTop ? `<span class="px-gutter-md py-gutter-xs rounded bg-cobalt-active text-on-cobalt-active font-label text-label-lg shadow-sm">TOP</span>` : `<span class="w-16"></span>`}
+              </div>
+            `;
+          }).join('');
+          canvas.innerHTML = `<div class="flex flex-col items-center gap-gutter-xs">${rows}</div>`;
+        }
+      } else if (currentTopic === 'bubble-sort') {
+        const bars = step.bars;
+        const maxVal = Math.max(...bars);
+        canvas.innerHTML = `<div class="flex items-end gap-gutter-md h-64">${bars.map((val, idx) => {
+          const h = Math.round((val / maxVal) * 180) + 32;
+          let color = 'bg-node-sand border-light-on-surface text-light-on-surface';
+          if (step.sorted.includes(idx)) color = 'bg-emerald-tint border-emerald-sorted text-on-emerald-tint';
+          else if (step.swap.includes(idx)) color = 'bg-rose-tint border-rose-swap text-on-rose-tint';
+          else if (step.compare.includes(idx)) color = 'bg-amber-tint border-amber-compare text-on-amber-tint';
+          return `
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div style="height:${h}px" class="w-16 rounded-t border-2 flex items-end justify-center pb-gutter-sm font-code text-code-md tabular-nums ${color}">${val}</div>
+              <span class="font-code text-code-sm text-light-on-surface-variant">[${idx}]</span>
+            </div>
+          `;
+        }).join('')}</div>`;
+      } else if (currentTopic === 'binary-search') {
+        canvas.innerHTML = `<div class="flex flex-wrap items-center justify-center gap-gutter-sm">${step.arr.map((val, idx) => {
+          const isFound = idx === step.found;
+          const isMid = idx === step.mid && !isFound;
+          const inRange = idx >= step.low && idx <= step.high;
+          let box = 'bg-light-surface-dim border-light-outline-variant text-light-on-surface-variant opacity-50';
+          if (isFound) box = 'bg-emerald-tint border-emerald-sorted text-on-emerald-tint';
+          else if (isMid) box = 'bg-amber-tint border-amber-compare text-on-amber-tint';
+          else if (inRange) box = 'bg-node-sand border-light-on-surface text-light-on-surface';
+          const ptrs = [];
+          if (idx === step.low) ptrs.push('LOW');
+          if (idx === step.mid) ptrs.push('MID');
+          if (idx === step.high) ptrs.push('HIGH');
+          return `
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-16 h-16 rounded border-2 flex items-center justify-center font-code text-headline-sm tabular-nums ${box}">${val}</div>
+              <span class="font-code text-code-sm text-cobalt-active h-5">${ptrs.join('/')}</span>
+            </div>
+          `;
+        }).join('')}</div>`;
+      }
+    }
+
+    document.querySelectorAll('[data-topic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTopic = btn.dataset.topic;
+        stepIndex = TOPICS[currentTopic].steps.length - 1;
+        document.querySelectorAll('[data-topic]').forEach((b) => {
+          const active = b.dataset.topic === currentTopic;
+          b.className = active
+            ? 'text-left px-gutter-md py-gutter-sm rounded bg-light-surface-container text-cobalt-active border border-light-outline-variant shadow-sm font-label text-label-lg whitespace-nowrap'
+            : 'text-left px-gutter-md py-gutter-sm rounded text-light-on-surface hover:bg-light-surface-container font-label text-label-lg whitespace-nowrap';
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        document.querySelectorAll('[data-lang]').forEach((b) => {
+          const active = b.dataset.lang === currentLang;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = active
+            ? 'px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container text-cobalt-active shadow-sm font-label text-label-sm'
+            : 'px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm';
+        });
+        render();
+      });
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => { stepIndex = Math.max(0, stepIndex - 1); render(); });
+    document.getElementById('btn-next').addEventListener('click', () => { stepIndex = Math.min(TOPICS[currentTopic].steps.length - 1, stepIndex + 1); render(); });
+    document.getElementById('step-scrubber').addEventListener('input', (e) => { stepIndex = Number(e.target.value); render(); });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      const icon = document.getElementById('play-icon');
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        icon.textContent = 'play_arrow';
+      } else {
+        if (stepIndex >= TOPICS[currentTopic].steps.length - 1) stepIndex = 0;
+        render();
+        icon.textContent = 'pause';
+        const speed = Number(document.getElementById('speed-select').value);
+        timer = setInterval(() => {
+          if (stepIndex < TOPICS[currentTopic].steps.length - 1) {
+            stepIndex++;
+            render();
+          } else {
+            clearInterval(timer);
+            timer = null;
+            icon.textContent = 'play_arrow';
+          }
+        }, speed);
+      }
+    });
+
+    render();
+  </script>
+
+
+</body></html>

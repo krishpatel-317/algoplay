@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlgoPlay — Quiz Arena</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-active': '#2563EB',
+        'on-cobalt-active': '#FFFFFF',
+        'cobalt-tint': '#DBEAFE',
+        'on-cobalt-tint': '#1E3A8A',
+        'amber-compare': '#D97706',
+        'on-amber-compare': '#2A2A2A',
+        'amber-tint': '#FEF3C7',
+        'on-amber-tint': '#78350F',
+        'emerald-sorted': '#047857',
+        'on-emerald-sorted': '#FFFFFF',
+        'emerald-tint': '#D1FAE5',
+        'on-emerald-tint': '#064E3B',
+        'rose-swap': '#BE123C',
+        'on-rose-swap': '#FFFFFF',
+        'rose-tint': '#FFE4E6',
+        'on-rose-tint': '#881337',
+        'node-sand': '#EDE7D9',
+        'on-node-sand': '#0F172A',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#047857',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#064E3B',
+        'light-tertiary': '#D97706',
+        'light-on-tertiary': '#2A2A2A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#BE123C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE4E6',
+        'light-on-error-container': '#881337',
+        'light-background': '#FAF6EE',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FAF6EE',
+        'light-surface-dim': '#F4EFE4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F4EC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#F4EFE4',
+        'light-surface-container-highest': '#EDE7D9',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E8E1D3',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#D6CFC0',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#FAF6EE',
+        'light-inverse-primary': '#93C5FD',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'code-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'node-swap': '280ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'node-swap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'node-swap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .graph-paper-bg {
+      background-color: #FAF6EE;
+      background-image:
+        linear-gradient(to right, rgba(214, 207, 192, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 207, 192, 0.45) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col graph-paper-bg text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-dim border-b border-light-outline-variant px-page-margin">
+      <div class="max-w-7xl mx-auto h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-active rounded">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.75"></rect>
+            <rect x="7" y="15" width="4" height="7" rx="1" fill="#2563EB"></rect>
+            <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706"></rect>
+            <rect x="17" y="6" width="4" height="16" rx="1" fill="#047857"></rect>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">AlgoPlay</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <a href="../dashboard-home/DashboardHome.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Topics</span>
+          </a>
+          <a href="../visualization-workspace/VisualizationWorkspace.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Visualizer</span>
+          </a>
+          <a href="../quiz-arena/QuizArena.html" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container text-cobalt-active border border-light-outline-variant shadow-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Quiz Arena</span>
+          </a>
+          <a href="../admin-portal/AdminPortal.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Admin Portal</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Quiz Arena Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Header & Live Metrics -->
+      <section class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Quiz Arena</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+            Test pointer logic, edge cases, and Big-O complexity under timed or practice conditions.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-amber-compare" aria-hidden="true">bolt</span>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-light-on-surface tabular-nums">Streak: <strong>4</strong></span>
+          </div>
+          <div class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-emerald-sorted" aria-hidden="true">workspace_premium</span>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-light-on-surface tabular-nums">Score: <strong>1,250</strong></span>
+          </div>
+          <div class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-cobalt-active" aria-hidden="true">schedule</span>
+            <span data-design-text-token="code-sm" class="font-code text-code-sm text-light-on-surface tabular-nums">00:42</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiz Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-cobalt-tint text-on-cobalt-tint font-code text-code-sm tabular-nums">Question 3 of 10</span>
+                <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-amber-tint text-on-amber-tint font-code text-code-sm">MEDIUM</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Topic: Circular Queue</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">
+                Given a Circular Queue of capacity N = 5 implemented with one empty sentinel slot, which condition confirms the queue is full?
+              </h2>
+
+              <pre class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md font-code text-code-md text-light-on-surface overflow-x-auto">front = 2, rear = 1, capacity = 5
+// Next enqueue attempts to advance rear</pre>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm" id="quiz-options">
+                <button type="button" data-option="A" class="text-left p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant hover:border-cobalt-active transition-colors duration-state-change flex items-start gap-gutter-sm">
+                  <span class="font-code text-code-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface">A</span>
+                  <span class="font-code text-code-md text-light-on-surface">rear == front</span>
+                </button>
+                <button type="button" data-option="B" data-correct="true" class="text-left p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant hover:border-cobalt-active transition-colors duration-state-change flex items-start gap-gutter-sm">
+                  <span class="font-code text-code-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface">B</span>
+                  <span class="font-code text-code-md text-light-on-surface">(rear + 1) % N == front</span>
+                </button>
+                <button type="button" data-option="C" class="text-left p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant hover:border-cobalt-active transition-colors duration-state-change flex items-start gap-gutter-sm">
+                  <span class="font-code text-code-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface">C</span>
+                  <span class="font-code text-code-md text-light-on-surface">rear == N - 1</span>
+                </button>
+                <button type="button" data-option="D" class="text-left p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant hover:border-cobalt-active transition-colors duration-state-change flex items-start gap-gutter-sm">
+                  <span class="font-code text-code-sm px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container border border-light-outline-variant text-light-on-surface">D</span>
+                  <span class="font-code text-code-md text-light-on-surface">(front + 1) % N == rear</span>
+                </button>
+              </div>
+
+              <div id="quiz-feedback" hidden class="p-gutter-md rounded bg-emerald-tint border border-emerald-sorted flex items-start gap-gutter-sm">
+                <span class="material-symbols-outlined text-on-emerald-tint" aria-hidden="true">check_circle</span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <strong data-design-text-token="label-lg" class="font-label text-label-lg text-on-emerald-tint">Correct! +150 pts</strong>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-emerald-tint">
+                    Keeping one slot empty distinguishes full from empty (rear == front). Advancing rear modulo N checks whether the next slot collides with front.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+              <a href="../visualization-workspace/VisualizationWorkspace.html?topic=stack" class="inline-flex items-center gap-gutter-xs text-cobalt-active hover:underline font-label text-label-md">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">hub</span>
+                <span>Open in Visualizer</span>
+              </a>
+              <button id="btn-submit-quiz" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-cobalt-active text-on-cobalt-active hover:opacity-90 transition-opacity duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Submit Answer</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Right Sidebar: Topic Mastery -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <article class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-md flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Topic Mastery</h2>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface">Linear Structures</span>
+                  <span class="font-code text-emerald-sorted tabular-nums">92%</span>
+                </div>
+                <div class="h-2 rounded-full bg-light-surface-dim overflow-hidden">
+                  <div class="h-full bg-emerald-sorted w-11/12"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface">Searching &amp; Sorting</span>
+                  <span class="font-code text-cobalt-active tabular-nums">78%</span>
+                </div>
+                <div class="h-2 rounded-full bg-light-surface-dim overflow-hidden">
+                  <div class="h-full bg-cobalt-active w-3/4"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-light-on-surface">Trees &amp; Graphs</span>
+                  <span class="font-code text-on-amber-tint tabular-nums">64%</span>
+                </div>
+                <div class="h-2 rounded-full bg-light-surface-dim overflow-hidden">
+                  <div class="h-full bg-amber-compare w-2/3"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Filter Practice Set</h2>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-cobalt-active text-on-cobalt-active font-label text-label-sm">All Topics</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">Stacks &amp; Queues</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">Sorting</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm">Trees</span>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let selectedOption = null;
+    const options = document.querySelectorAll('#quiz-options button');
+    options.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedOption = btn;
+        options.forEach((o) => o.classList.remove('border-cobalt-active', 'bg-cobalt-tint'));
+        btn.classList.add('border-cobalt-active', 'bg-cobalt-tint');
+      });
+    });
+
+    document.getElementById('btn-submit-quiz').addEventListener('click', () => {
+      if (!selectedOption) return;
+      const isCorrect = selectedOption.dataset.correct === 'true';
+      const fb = document.getElementById('quiz-feedback');
+      fb.hidden = false;
+      if (isCorrect) {
+        selectedOption.classList.add('border-emerald-sorted');
+      } else {
+        selectedOption.classList.add('border-rose-swap');
+      }
+    });
+  </script>
+
+
+</body></html>

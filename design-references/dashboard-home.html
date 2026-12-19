@@ -1,0 +1,448 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlgoPlay — Interactive DSA Visualization Lab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-active': '#2563EB',
+        'on-cobalt-active': '#FFFFFF',
+        'cobalt-tint': '#DBEAFE',
+        'on-cobalt-tint': '#1E3A8A',
+        'amber-compare': '#D97706',
+        'on-amber-compare': '#2A2A2A',
+        'amber-tint': '#FEF3C7',
+        'on-amber-tint': '#78350F',
+        'emerald-sorted': '#047857',
+        'on-emerald-sorted': '#FFFFFF',
+        'emerald-tint': '#D1FAE5',
+        'on-emerald-tint': '#064E3B',
+        'rose-swap': '#BE123C',
+        'on-rose-swap': '#FFFFFF',
+        'rose-tint': '#FFE4E6',
+        'on-rose-tint': '#881337',
+        'node-sand': '#EDE7D9',
+        'on-node-sand': '#0F172A',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#047857',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAE5',
+        'light-on-secondary-container': '#064E3B',
+        'light-tertiary': '#D97706',
+        'light-on-tertiary': '#2A2A2A',
+        'light-tertiary-container': '#FEF3C7',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#BE123C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFE4E6',
+        'light-on-error-container': '#881337',
+        'light-background': '#FAF6EE',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FAF6EE',
+        'light-surface-dim': '#F4EFE4',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F8F4EC',
+        'light-surface-container': '#FFFFFF',
+        'light-surface-container-high': '#F4EFE4',
+        'light-surface-container-highest': '#EDE7D9',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E8E1D3',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#D6CFC0',
+        'light-inverse-surface': '#0F172A',
+        'light-inverse-on-surface': '#FAF6EE',
+        'light-inverse-primary': '#93C5FD',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'code-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'node-swap': '280ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'node-swap': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'node-swap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .graph-paper-bg {
+      background-color: #FAF6EE;
+      background-image:
+        linear-gradient(to right, rgba(214, 207, 192, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 207, 192, 0.45) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col graph-paper-bg text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-dim border-b border-light-outline-variant px-page-margin">
+      <div class="max-w-7xl mx-auto h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../dashboard-home/DashboardHome.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-active rounded">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.75"></rect>
+            <rect x="7" y="15" width="4" height="7" rx="1" fill="#2563EB"></rect>
+            <rect x="12" y="10" width="4" height="12" rx="1" fill="#D97706"></rect>
+            <rect x="17" y="6" width="4" height="16" rx="1" fill="#047857"></rect>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">AlgoPlay</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <a href="../dashboard-home/DashboardHome.html" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container text-cobalt-active border border-light-outline-variant shadow-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Topics</span>
+          </a>
+          <a href="../visualization-workspace/VisualizationWorkspace.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Visualizer</span>
+          </a>
+          <a href="../quiz-arena/QuizArena.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Quiz Arena</span>
+          </a>
+          <a href="../admin-portal/AdminPortal.html" class="px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Admin Portal</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Airy Gallery Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-section flex flex-col gap-section">
+      <!-- Clean Hero with Live Visual Teaser -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface text-balance">
+            Learn Algorithms by Seeing Every Step
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            An interactive graph-paper lab for stepping through data structures, inspecting live Java, Python, and C++ code, and testing your Big-O intuition.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <!-- COMPONENT: input-field-icon -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col w-full sm:w-64">
+              <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Search Topics</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+                <input id="topic-search" type="search" placeholder="Find a data structure..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container border border-light-outline-variant text-light-on-surface placeholder-light-on-surface-variant font-body text-body-md shadow-sm focus:border-cobalt-active focus:ring-1 focus:ring-cobalt-active focus:outline-none">
+              </div>
+            </label>
+
+            <a href="../visualization-workspace/VisualizationWorkspace.html" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-cobalt-active text-on-cobalt-active hover:opacity-90 shadow-sm transition-opacity duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Open Visualizer</span>
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Tactile Lab Preview Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-light-surface-container border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Live Lab Preview: Stack</span>
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">Push O(1)</span>
+            </div>
+
+            <div class="flex items-center justify-center py-gutter-md">
+              <div class="flex flex-col items-center gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-24 h-11 rounded bg-node-sand border-2 border-light-on-surface flex items-center justify-center font-code text-headline-sm text-light-on-surface tabular-nums">18</div>
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-cobalt-active text-on-cobalt-active font-code text-code-sm">TOP</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-24 h-11 rounded bg-node-sand border-2 border-light-on-surface flex items-center justify-center font-code text-headline-sm text-light-on-surface tabular-nums">12</div>
+                  <span class="w-11"></span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-24 h-11 rounded bg-node-sand border-2 border-light-on-surface flex items-center justify-center font-code text-headline-sm text-light-on-surface tabular-nums">7</div>
+                  <span class="w-11"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-cobalt-tint text-on-cobalt-tint rounded-sm px-gutter-md py-gutter-xs font-code text-code-sm">
+              -&gt; stack.push(18);
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Curated, Uncluttered Topic Explorer -->
+      <section class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Explore Topics</h2>
+
+          <div role="tablist" aria-label="Topic categories" id="category-tabs" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-dim border border-light-outline-variant">
+            <button type="button" role="tab" aria-selected="true" data-cat="all" class="px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container text-cobalt-active shadow-sm font-label text-label-md">All</button>
+            <button type="button" role="tab" aria-selected="false" data-cat="linear" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Linear</button>
+            <button type="button" role="tab" aria-selected="false" data-cat="trees" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Trees &amp; Graphs</button>
+            <button type="button" role="tab" aria-selected="false" data-cat="sorting" class="px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">Sorting &amp; Search</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch" id="topic-grid">
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=stack" data-topic-card data-category="linear" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Stack (LIFO)</h3>
+                <span class="material-symbols-outlined text-cobalt-active" aria-hidden="true">layers</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Push, Pop, and Peek simulations with live TOP pointer tracking.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">O(1)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=queue" data-topic-card data-category="linear" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Circular Queue</h3>
+                <span class="material-symbols-outlined text-cobalt-active" aria-hidden="true">sync</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Ring-buffer wrap-around with FRONT and REAR modulo pointers.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">O(1)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=linked-list" data-topic-card data-category="linear" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Linked List</h3>
+                <span class="material-symbols-outlined text-cobalt-active" aria-hidden="true">link</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Pointer-chained nodes with HEAD, TAIL, and traversal badges.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-cobalt-tint text-on-cobalt-tint font-code text-code-sm">Insert O(1)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=bst" data-topic-card data-category="trees" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Binary Search Tree</h3>
+                <span class="material-symbols-outlined text-emerald-sorted" aria-hidden="true">account_tree</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Insertions, deletions, and inorder traversal branch highlights.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">Avg O(log n)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=graph" data-topic-card data-category="trees" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Graph BFS &amp; DFS</h3>
+                <span class="material-symbols-outlined text-emerald-sorted" aria-hidden="true">hub</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Level-order and depth-first traversals with frontier queue state.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-cobalt-tint text-on-cobalt-tint font-code text-code-sm">O(V + E)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=avl" data-topic-card data-category="trees" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">AVL Balanced Tree</h3>
+                <span class="material-symbols-outlined text-emerald-sorted" aria-hidden="true">balance</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Self-balancing rotations with live node balance factors.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">O(log n)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=binary-search" data-topic-card data-category="sorting" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Binary Search</h3>
+                <span class="material-symbols-outlined text-amber-compare" aria-hidden="true">manage_search</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Track LOW, MID, and HIGH pointers halving sorted arrays.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">O(log n)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=bubble-sort" data-topic-card data-category="sorting" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Bubble Sort</h3>
+                <span class="material-symbols-outlined text-amber-compare" aria-hidden="true">bar_chart</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Adjacent comparisons and swaps with live comparison counters.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-amber-tint text-on-amber-tint font-code text-code-sm">O(n^2)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+
+          <a href="../visualization-workspace/VisualizationWorkspace.html?topic=quick-sort" data-topic-card data-category="sorting" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container border border-light-outline-variant shadow-sm hover:border-cobalt-active rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
+            <div class="flex flex-col gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Quick Sort</h3>
+                <span class="material-symbols-outlined text-amber-compare" aria-hidden="true">bolt</span>
+              </header>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                In-place partitioning with pivot selection and sub-range highlights.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="code-sm" class="px-gutter-sm py-gutter-xs rounded-sm bg-emerald-tint text-on-emerald-tint font-code text-code-sm">O(n log n)</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-cobalt-active">Launch -&gt;</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Clean Quiz Arena Invitation Strip -->
+      <section class="bg-light-surface-container border border-light-outline-variant shadow-sm rounded-md p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded bg-amber-tint text-on-amber-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">quiz</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Ready to test your Big-O &amp; pointer intuition?</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              148 interactive questions with step traces and instant explanations.
+            </p>
+          </div>
+        </div>
+
+        <a href="../quiz-arena/QuizArena.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-surface-container text-light-on-surface border border-light-on-surface hover:bg-light-surface-dim transition-colors duration-state-change shrink-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Enter Quiz Arena</span>
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let activeCat = 'all';
+    const searchInput = document.getElementById('topic-search');
+    const cards = document.querySelectorAll('[data-topic-card]');
+
+    function filterCards() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      cards.forEach((card) => {
+        const matchesCat = activeCat === 'all' || card.dataset.category === activeCat;
+        const matchesQuery = q.length === 0 || card.textContent.toLowerCase().includes(q);
+        card.hidden = !(matchesCat && matchesQuery);
+      });
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterCards);
+
+    document.querySelectorAll('#category-tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.cat;
+        document.querySelectorAll('#category-tabs button').forEach((b) => {
+          const isSelected = b.dataset.cat === activeCat;
+          b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          b.className = isSelected
+            ? 'px-gutter-md py-gutter-xs rounded-sm bg-light-surface-container text-cobalt-active shadow-sm font-label text-label-md'
+            : 'px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md';
+        });
+        filterCards();
+      });
+    });
+  </script>
+
+
+</body></html>
