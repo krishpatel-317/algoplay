@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Step 5 — Topic preview page at /visualize/:topic).
+Last updated: 2026-12-19 (Step 6 — PageHeader, Quiz, Admin, and 404 pages).
 
 ## 1. File Trees
 
@@ -155,14 +155,15 @@ nothing to commit, working tree clean
 - `HomePage.jsx` (asymmetric hero with `LiveStackPreview`, Section `01 Browse by category`, Section `02 Explore topics` with `SegmentedTabs` + search + `TopicCard` grid + empty state, Section `03 Test yourself` using `getQuizStats()`).
 - `CategoryPage.jsx` (fake-glass header with breadcrumb, section number, serif title, description, topic count, `TopicCard` grid, 404 fallback for unknown category).
 - `TopicPage.jsx` (breadcrumb, serif title, complexity glass panel, grid-paper stage panel, coming-soon/404 handling, `getNeighbors` prev/next links, and more-in-category `TopicCard` row).
-- `QuizPage.jsx` (stub).
-- `AdminPage.jsx` (stub).
+- `QuizPage.jsx` (`PageHeader` + fake-glass placeholder panel using `getQuizStats()`).
+- `AdminPage.jsx` (`PageHeader` + fake-glass placeholder panel).
 - `StyleguidePage.jsx`.
-- `NotFoundPage.jsx` (stub).
+- `NotFoundPage.jsx` (`PageHeader` + fake-glass 404 panel with link back to `/`).
 
 ### Shared Components (`src/components/`)
 - `AppBackground.jsx` (single static paper + radial gradient + faint grid layer).
 - `LiveStackPreview.jsx` (looping stack push 7/12/18 preview; static under `prefers-reduced-motion`).
+- `PageHeader.jsx` (shared section number, serif title, and description header).
 - `TopicCard.jsx` (reusable fake-glass link card for available topics; muted non-clickable `Soon` card for coming-soon topics).
 
 ### Routes (`src/App.jsx`, nested under `AppShell`)
