@@ -1,0 +1,204 @@
+# AlgoPlay Project State
+
+Last updated: 2026-12-19 (read-only audit; no code modified).
+
+## 1. File Trees
+
+### `src/`
+```text
+src/
+├── App.css
+├── App.jsx
+├── index.css
+├── main.jsx
+├── assets/
+│   ├── hero.png
+│   ├── react.svg
+│   └── vite.svg
+├── components/
+│   ├── .gitkeep
+│   ├── AppBackground.jsx
+│   └── ui/
+│       ├── Button.jsx
+│       ├── GlassCard.jsx
+│       ├── GlassFilterDefs.jsx
+│       ├── IconButton.jsx
+│       ├── IconTile.jsx
+│       ├── LiquidGlass.jsx
+│       ├── NavPill.jsx
+│       ├── SegmentedTabs.jsx
+│       ├── Tag.jsx
+│       ├── TextInput.jsx
+│       └── index.js
+├── data/
+│   └── .gitkeep
+├── engine/
+│   └── .gitkeep
+├── hooks/
+│   └── .gitkeep
+├── pages/
+│   ├── .gitkeep
+│   └── StyleguidePage.jsx
+├── services/
+│   └── .gitkeep
+├── styles/
+│   ├── .gitkeep
+│   └── glass.css
+├── utils/
+│   └── glassMode.js
+└── visualizers/
+    └── .gitkeep
+```
+
+### `.agents/skills/` (depth 2)
+```text
+.agents/skills/
+├── algoplay-conventions/
+│   └── SKILL.md
+├── algoplay-glass-design/
+│   └── SKILL.md
+└── impeccable/
+    ├── SKILL.md
+    ├── agents/
+    │   ├── impeccable_asset_producer.toml
+    │   ├── impeccable_documenter.toml
+    │   ├── impeccable_finish_reviewer.toml
+    │   ├── impeccable_manual_edit_applier.toml
+    │   ├── impeccable_motion_reviewer.toml
+    │   └── openai.yaml
+    ├── reference/
+    │   ├── degraded/
+    │   └── (40+ playbook/reference .md files: adapt, audit, craft, critique, polish, etc.)
+    └── scripts/
+        ├── data/
+        ├── VERSION
+        ├── command-metadata.json
+        ├── engine-checksums.txt
+        ├── impeccable
+        ├── impeccable.cmd
+        ├── live-browser-dom.js
+        ├── live-browser-ignores.js
+        ├── live-browser-session.js
+        ├── live-browser.js
+        └── modern-screenshot.umd.js
+```
+
+### `design-reference/`
+- **`design-reference/` (singular): MISSING.**
+- **`design-references/` (plural): EXISTS**, containing:
+  - `admin-portal.html`
+  - `dashboard-home.html`
+  - `quiz-arena.html`
+  - `visualization-workspace.html`
+  - `workspace-layout.png`
+
+## 2. Git History & Status
+
+### `git log --oneline -n 20`
+```text
+cbe4eab checkpoint before continuing
+133216b Polish navbar sliding liquid-glass lens with hover pill and glint sweep
+9c79ea6 Redesign navbar as floating liquid-glass capsule with sliding active pill
+e9adab2 Add SVG liquid glass refraction for navbar and dock with dev tuning panel
+49e6606 Rework glass design system, swap fonts, install Impeccable skill, fix audit issues
+615930a Add design tokens, glass styles, UI primitives, and /styleguide
+3be7bf3 Initial AlgoPlay project setup and agent skills
+```
+
+### `git status`
+```text
+On branch main
+nothing to commit, working tree clean
+```
+*(Note: after this audit creates `STATE.md` and updates `.agents/skills/algoplay-conventions/SKILL.md`, those two files will be untracked/modified until committed.)*
+
+## 3. Installed Dependencies (`package.json`, names only)
+
+### `dependencies`
+- `@fontsource/fraunces`
+- `@fontsource/instrument-sans`
+- `@fontsource/jetbrains-mono`
+- `@tailwindcss/vite`
+- `lucide-react`
+- `motion`
+- `react`
+- `react-dom`
+- `react-router-dom`
+- `tailwindcss`
+
+### `devDependencies`
+- `@types/react`
+- `@types/react-dom`
+- `@vitejs/plugin-react`
+- `oxlint`
+- `vite`
+- `vitest`
+
+## 4. Skills in `.agents/skills/`
+
+| Skill | One-line description | Version status |
+| --- | --- | --- |
+| `algoplay-conventions` | Project rules for AlgoPlay: stack, layer separation, semantic colors, data rules, and beginner working style. | **Changed** — initial Prompt 1 file, plus this audit adds the `STATE.md` rule to `Working style:`. |
+| `algoplay-glass-design` | Visual design system: cream paper, ink linework, restrained frosted glass, performance rules, and SVG liquid glass for navbar/dock. | **Changed** — overwritten in Prompt 2B (performance rework) and appended in Prompt 2C (liquid glass section + tuned defaults). |
+| `impeccable` | Frontend design, critique, audit, polish, typography, color, motion, and accessibility skill (`v4.13.16`). | **Installed external bundle** — copied unmodified from `github.com/pbakaus/impeccable` (`.agents/skills/impeccable/`) in Prompt 2B. |
+
+## 5. Routes, Pages & UI Components
+
+### Routes (`src/App.jsx`)
+- `/` → inline placeholder `SetupHome` (inside `src/App.jsx`, links to `/styleguide`).
+- `/styleguide` → `src/pages/StyleguidePage.jsx`.
+
+### Pages (`src/pages/`)
+- `StyleguidePage.jsx` (no real app pages built yet).
+
+### UI Components (`src/components/ui/`)
+- `Button.jsx`
+- `GlassCard.jsx` (renders fake-glass `.panel`, zero `backdrop-filter`)
+- `GlassFilterDefs.jsx` (single hidden root `<svg>` defining `#algoplay-glass` and `#algoplay-grad-*`)
+- `IconButton.jsx`
+- `IconTile.jsx` (gradient glyph stroke + top-left specular highlight, zero `backdrop-filter`)
+- `LiquidGlass.jsx` (4-layer SVG refraction / blur-fallback wrapper for navbar and dock only)
+- `NavPill.jsx`
+- `SegmentedTabs.jsx`
+- `Tag.jsx`
+- `TextInput.jsx`
+- `index.js` (barrel export)
+
+## 6. Prompt Progress Table
+
+| Step | Status | Evidence (files) |
+| --- | --- | --- |
+| Prompt 1 — Setup and skills | **Done** | `package.json`, `vite.config.js`, `index.html`, `src/{pages,components,engine,visualizers,hooks,data,services,styles}/.gitkeep`, `.agents/skills/algoplay-conventions/SKILL.md`, `.agents/skills/algoplay-glass-design/SKILL.md`, commit `3be7bf3`. |
+| Prompt 2 — Design tokens, `glass.css`, `AppBackground`, UI components, `/styleguide` with contrast table | **Done** | `src/index.css`, `src/styles/glass.css`, `src/components/AppBackground.jsx`, `src/components/ui/*.jsx`, `src/pages/StyleguidePage.jsx`, commit `615930a`. |
+| Prompt 2B — Performance rework, Impeccable installed, font swap, icon tiles | **Done** | `.agents/skills/algoplay-glass-design/SKILL.md`, `.agents/skills/impeccable/`, `src/components/AppBackground.jsx`, `src/styles/glass.css`, `src/main.jsx`, `src/index.css`, `src/components/ui/IconTile.jsx`, `src/components/ui/GlassCard.jsx`, `src/pages/StyleguidePage.jsx`, `package.json` (`fraunces`, `instrument-sans`, `jetbrains-mono`), commit `49e6606`. |
+| Prompt 2C — SVG liquid glass navbar and dock, filter defs, Chromium detection, slider panel | **Done** | `src/components/ui/GlassFilterDefs.jsx`, `src/components/ui/LiquidGlass.jsx`, `src/utils/glassMode.js`, `src/components/ui/IconTile.jsx`, `src/styles/glass.css`, `src/App.jsx`, `src/pages/StyleguidePage.jsx`, `.agents/skills/algoplay-glass-design/SKILL.md`, commit `e9adab2`. *(Scroll smoothness & slider values were not visually benchmarked in live Chrome during the session because Chrome remote debugging was unavailable.)* |
+
+## 7. Extras Not in Prompts 1–2C
+
+- **Floating capsule navbar redesign & sliding glass lens polish** (commits `9c79ea6`, `133216b`): pill-shaped navbar with `motion` `layoutId` sliding translucent droplet, cursor-following hover pill, diagonal light glint sweep, sculpted logo badge, and dark obsidian `Open Lab` CTA button in `src/pages/StyleguidePage.jsx` and `src/styles/glass.css`.
+- **Extra checkpoint commit**: `cbe4eab checkpoint before continuing`.
+- **Extra folder**: `src/utils/` (created to hold `glassMode.js` and `DEFAULT_GLASS_FILTER`).
+- **Package rename**: installed `motion` (current official package for Framer Motion; import from `motion/react`) rather than legacy `framer-motion`.
+- **Lint config update**: `.oxlintrc.json` adds `"ignorePatterns": [".agents/**"]` so vendored Impeccable scripts do not trigger lint warnings.
+- **Unmodified Vite template files still present**: `src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`, `public/icons.svg`, `public/favicon.svg`.
+
+## 8. Build & Test Results
+
+- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 932ms`; `index.css` 44.68 kB / 8.72 kB gzip, `index.js` 398.07 kB / 130.23 kB gzip).
+- **`npm run test` (`npx vitest run`):** **FAIL** (exit code `1`). First error:
+  ```text
+  No test files found, exiting with code 1
+  ```
+  *(Note: `package.json` maps `"test": "vitest"`, which defaults to watch mode unless run as `npx vitest run`.)*
+
+## 9. Problems & Unfinished Items Noticed
+
+1. **Folder name mismatch:** `algoplay-conventions/SKILL.md` references `design-reference/*.html`, but the folder on disk is `design-references/` (plural).
+2. **Unused Vite template files:** `src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg` have zero references in `src/`.
+3. **No tests exist yet:** `vitest` is installed, so `npx vitest run` exits with code `1` (`No test files found`).
+4. **Demo-only navbar & dock live inside `StyleguidePage.jsx`:** the reusable floating capsule navbar and playback dock are not extracted into standalone shared components yet, and navbar links only toggle local `activeNav` state instead of routing.
+5. **Real app layers are still empty:** `src/data/`, `src/engine/`, `src/hooks/`, `src/services/`, and `src/visualizers/` only contain `.gitkeep`.
+6. **`NavPill.jsx` barely used:** only used once on the placeholder `SetupHome` screen in `src/App.jsx`, because the capsule navbar in `StyleguidePage.jsx` uses custom `<button>` elements with `motion.span`.
+7. **Live Chrome visual check pending:** SVG `feTurbulence` scroll FPS, `refraction` edge warping, and the final baseline slider values have not been visually verified in Chrome yet (`feImage` fallback can be swapped in if needed).
+8. **Git commit pending after audit:** `STATE.md` and the updated `.agents/skills/algoplay-conventions/SKILL.md` line will remain uncommitted until you ask to commit them.
+9. **Broken imports:** None found (`npm run build` succeeds cleanly).
