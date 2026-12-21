@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Step 5: Added TopicPill and CategoryPopover with desktop anchored popover and mobile bottom sheet).
+Last updated: 2026-12-21 (Step 6: Rebuilt CategoryPage and TopicPage for 3-level catalog with TopicPill groups, dash fallback for null complexity, and fixed HomePage ref lint warning).
 
 ## 1. File Trees
 
@@ -152,8 +152,8 @@ nothing to commit, working tree clean
 
 ### Pages (`src/pages/`)
 - `HomePage.jsx` (asymmetric hero with `CatalogSearch` dropdown and `LiveStackPreview`, Section `01 Pick a structure` with 6 category cards using `countAvailable`, Section `02 Test yourself` using `getQuizStats()`).
-- `CategoryPage.jsx` (fake-glass header with breadcrumb, section number, serif title, description, topic count, `TopicCard` grid, 404 fallback for unknown category).
-- `TopicPage.jsx` (breadcrumb, serif title, complexity glass panel, grid-paper stage panel, coming-soon/404 handling, `getNeighbors` prev/next links, and more-in-category `TopicCard` row).
+- `CategoryPage.jsx` (breadcrumb `Home / Category`, section number, serif title, description, grouped sections with `TopicPill` links and Soon pills, 404 fallback for unknown category).
+- `TopicPage.jsx` (breadcrumb `Home / Category / Group / Topic`, serif title, description, complexity panel with `—` fallback for null, grid-paper stage panel checking `built`, coming-soon state, `getNeighbors` prev/next available links inside group, and `More in this group` `TopicPill` row).
 - `QuizPage.jsx` (`PageHeader` + fake-glass placeholder panel using `getQuizStats()`).
 - `AdminPage.jsx` (`PageHeader` + fake-glass placeholder panel).
 - `StyleguidePage.jsx`.

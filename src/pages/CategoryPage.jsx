@@ -1,10 +1,14 @@
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { CATEGORIES } from '../data/catalog.js'
-import { flattenItems, getCategory } from '../utils/catalogUtils.js'
+import {
+  countAvailable,
+  getCategory,
+  getItemPath,
+} from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
-import { TopicCard } from '../components/TopicCard.jsx'
+import { TopicPill } from '../components/TopicPill.jsx'
 import { GlassCard, IconTile } from '../components/ui'
 import { NotFoundPage } from './NotFoundPage.jsx'
 
@@ -17,17 +21,11 @@ export function CategoryPage() {
     return <NotFoundPage />
   }
 
-  const topics = flattenItems()
-    .filter((item) => item.categoryId === category.id)
-    .map((item) => ({
-      ...item,
-      category: item.categoryId,
-      group: item.groupId,
-      icon: item.categoryIcon,
-      timeLabel: item.time ?? '—',
-      spaceLabel: item.space ?? '—',
-    }))
-  const availableCount = topics.filter((t) => t.status === 'available').length
+  const totalCount = category.groups.reduce(
+    (sum, group) => sum + group.items.length,
+    0,
+  )
+  const availableCount = countAvailable(category)
   const sectionIndex = CATEGORIES.findIndex((item) => item.id === category.id)
   const sectionNumber = String(sectionIndex + 1).padStart(2, '0')
   const Icon = category.icon
@@ -38,8 +36,14 @@ export function CategoryPage() {
       id="main-content"
       className="flex-1 pt-12 md:pt-14 pb-[var(--section-gap)] section-stack scroll-mt-24"
     >
-      <GlassCard as="header" className="p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 font-code text-code-sm text-muted">
+      <GlassCard
+        as="header"
+        className="p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-md"
+      >
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-1.5 font-code text-code-sm text-muted"
+        >
           <Link to="/" className="hover:text-ink transition-colors duration-150">
             Home
           </Link>
@@ -71,22 +75,44 @@ export function CategoryPage() {
 
           <div className="sm:text-right font-code text-code-sm tabular-nums shrink-0 border-t sm:border-t-0 sm:border-l border-ink/12 pt-gutter-sm sm:pt-0 sm:pl-gutter-lg">
             <div className="text-ink font-medium">
-              {topics.length} {topics.length === 1 ? 'topic' : 'topics'}
+              {totalCount} {totalCount === 1 ? 'topic' : 'topics'}
             </div>
-            <div className="text-muted">
-              {availableCount} available
-            </div>
+            <div className="text-muted">{availableCount} available</div>
           </div>
         </div>
       </GlassCard>
 
-      <section aria-label={`${category.title} topics`} className="notebook-rule pt-gutter-lg">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          {topics.map((topic) => (
-            <TopicCard key={topic.id} topic={topic} />
-          ))}
-        </div>
-      </section>
+      <div className="flex flex-col gap-gutter-xl">
+        {category.groups.map((group) => (
+          <section
+            key={group.id}
+            aria-labelledby={`group-${group.id}`}
+            className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-md"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2
+                id={`group-${group.id}`}
+                className="font-headline text-headline-md text-ink"
+              >
+                {group.title}
+              </h2>
+              <span className="font-code text-code-sm text-muted tabular-nums">
+                {group.items.length} {group.items.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              {group.items.map((item) => (
+                <TopicPill
+                  key={item.id}
+                  item={item}
+                  to={getItemPath(category.id, group.id, item.id)}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
     </PageContainer>
   )
 }

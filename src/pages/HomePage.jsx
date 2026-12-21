@@ -14,28 +14,34 @@ import { GlassCard, IconTile } from '../components/ui'
 export function HomePage() {
   useDocumentTitle('Learn algorithms by seeing every step')
   const quizStats = useMemo(() => getQuizStats(), [])
-  const [openCategoryId, setOpenCategoryId] = useState(null)
+  const [popoverState, setPopoverState] = useState({ id: null, anchorEl: null })
   const cardRefs = useRef({})
 
+  const openCategoryId = popoverState.id
   const openCategory = openCategoryId ? getCategory(openCategoryId) : null
-  const openAnchorEl = openCategoryId ? cardRefs.current[openCategoryId] ?? null : null
+  const openAnchorEl = popoverState.anchorEl
 
   const handleClosePopover = useCallback(
     ({ restoreFocus = false } = {}) => {
-      setOpenCategoryId((current) => {
-        if (restoreFocus && current) {
+      setPopoverState((current) => {
+        if (restoreFocus && current.id) {
+          const targetId = current.id
           requestAnimationFrame(() => {
-            cardRefs.current[current]?.focus({ preventScroll: true })
+            cardRefs.current[targetId]?.focus({ preventScroll: true })
           })
         }
-        return null
+        return { id: null, anchorEl: null }
       })
     },
     [],
   )
 
-  const handleToggleCategory = (categoryId) => {
-    setOpenCategoryId((current) => (current === categoryId ? null : categoryId))
+  const handleToggleCategory = (categoryId, anchorEl) => {
+    setPopoverState((current) =>
+      current.id === categoryId
+        ? { id: null, anchorEl: null }
+        : { id: categoryId, anchorEl },
+    )
   }
 
   return (
@@ -107,7 +113,7 @@ export function HomePage() {
                 type="button"
                 aria-haspopup="dialog"
                 aria-expanded={isOpen}
-                onClick={() => handleToggleCategory(category.id)}
+                onClick={(event) => handleToggleCategory(category.id, event.currentTarget)}
                 className={`group block w-full h-full text-left rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2 ${
                   isOpen ? 'outline-2 outline-cobalt outline-offset-2' : ''
                 }`}

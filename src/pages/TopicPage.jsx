@@ -1,15 +1,15 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Clock, Wrench } from 'lucide-react'
 import {
-  flattenItems,
   getCategory,
   getGroup,
   getItem,
+  getItemPath,
   getNeighbors,
 } from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
-import { TopicCard } from '../components/TopicCard.jsx'
+import { TopicPill } from '../components/TopicPill.jsx'
 import { GlassCard, IconTile, Tag } from '../components/ui'
 import { NotFoundPage } from './NotFoundPage.jsx'
 
@@ -17,37 +17,19 @@ export function TopicPage() {
   const { category: categoryId, group: groupId, item: itemId } = useParams()
   const category = getCategory(categoryId)
   const group = getGroup(categoryId, groupId)
-  const rawItem = getItem(categoryId, groupId, itemId)
-  const topic =
-    rawItem && category && group
-      ? {
-          ...rawItem,
-          category: category.id,
-          group: group.id,
-          icon: category.icon,
-          timeLabel: rawItem.time ?? '—',
-          spaceLabel: rawItem.space ?? '—',
-        }
-      : null
-  useDocumentTitle(topic ? `${topic.title} Visualizer` : 'Topic Not Found')
+  const item = getItem(categoryId, groupId, itemId)
 
-  if (!topic || !category || !group) {
+  useDocumentTitle(item ? `${item.title} Visualizer` : 'Topic Not Found')
+
+  if (!category || !group || !item) {
     return <NotFoundPage />
   }
 
-  const { prev, next } = getNeighbors(category.id, group.id, topic.id)
-  const moreInCategory = flattenItems()
-    .filter((entry) => entry.categoryId === category.id && entry.id !== topic.id)
-    .map((entry) => ({
-      ...entry,
-      category: entry.categoryId,
-      group: entry.groupId,
-      icon: entry.categoryIcon,
-      timeLabel: entry.time ?? '—',
-      spaceLabel: entry.space ?? '—',
-    }))
-  const Icon = topic.icon
-  const isComingSoon = topic.status !== 'available'
+  const { prev, next } = getNeighbors(category.id, group.id, item.id)
+  const moreInGroup = group.items.filter((entry) => entry.id !== item.id)
+  const Icon = category.icon
+  const isSoon = item.status !== 'available'
+  const isUnderConstruction = !isSoon && !item.built
 
   return (
     <PageContainer
@@ -73,28 +55,35 @@ export function TopicPage() {
               {category.title}
             </Link>
             <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
+            <Link
+              to={`/topics/${category.id}`}
+              className="hover:text-ink transition-colors duration-150"
+            >
+              {group.title}
+            </Link>
+            <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
             <span aria-current="page" className="text-ink">
-              {topic.title}
+              {item.title}
             </span>
           </nav>
 
           <div className="flex items-start gap-gutter-md">
-            <IconTile tone={isComingSoon ? 'ink' : category.tone} className="mt-1">
+            <IconTile tone={isSoon ? 'ink' : category.tone} className="mt-1">
               <Icon />
             </IconTile>
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-gutter-sm">
                 <h1 className="font-display text-display-lg-mobile sm:text-display-lg text-ink text-balance">
-                  {topic.title}
+                  {item.title}
                 </h1>
-                {isComingSoon ? (
+                {isSoon ? (
                   <Tag tone="amber" size="md">
                     Coming soon
                   </Tag>
                 ) : null}
               </div>
               <p className="font-body text-body-lg text-muted max-w-[58ch]">
-                {topic.description}
+                {item.description}
               </p>
             </div>
           </div>
@@ -108,13 +97,13 @@ export function TopicPage() {
           <div className="flex flex-col gap-1">
             <span className="text-code-sm text-muted">Time complexity</span>
             <span className="text-code-md font-medium text-ink">
-              {topic.timeLabel}
+              {item.time ?? '—'}
             </span>
           </div>
           <div className="flex flex-col gap-1 border-l border-ink/12 pl-gutter-md">
             <span className="text-code-sm text-muted">Space complexity</span>
             <span className="text-code-md font-medium text-ink">
-              {topic.spaceLabel}
+              {item.space ?? '—'}
             </span>
           </div>
         </GlassCard>
@@ -124,26 +113,30 @@ export function TopicPage() {
       <GlassCard className="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
         <div className="flex items-center justify-between gap-2 font-code text-code-sm text-muted">
           <span className="text-ink">visualization stage</span>
-          <span className="tabular-nums">
-            {category.title.toLowerCase()} / {topic.id}
+          <span className="tabular-nums truncate">
+            {category.title.toLowerCase()} / {group.title.toLowerCase()} / {item.id}
           </span>
         </div>
 
         <div className="stage-grid-paper min-h-[300px] sm:min-h-[360px] px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">
-          <IconTile tone={isComingSoon ? 'amber' : 'cobalt'}>
-            {isComingSoon ? <Clock /> : <Wrench />}
+          <IconTile tone={isSoon ? 'amber' : 'cobalt'}>
+            {isSoon ? <Clock /> : <Wrench />}
           </IconTile>
 
           <div className="flex flex-col gap-1.5 max-w-[46ch]">
             <h2 className="font-headline text-headline-md text-ink">
-              {isComingSoon
-                ? `${topic.title} is planned next`
-                : `The ${topic.title} visualizer is being built`}
+              {isSoon
+                ? `${item.title} is coming soon`
+                : isUnderConstruction
+                  ? `The ${item.title} visualizer is under construction`
+                  : `${item.title} visualizer ready`}
             </h2>
             <p className="font-body text-body-md text-muted">
-              {isComingSoon
-                ? `This topic is queued after the core ${category.title.toLowerCase()} visualizers land. Browse the available topics in this category in the meantime.`
-                : 'Step-by-step animation frames, Java/Python/C++ trace lines, and the playback dock will mount right on this grid canvas.'}
+              {isSoon
+                ? `This topic is queued after the core ${category.title.toLowerCase()} visualizers land. Head back to explore available topics in ${category.title}.`
+                : isUnderConstruction
+                  ? 'Step-by-step animation frames, Java/Python/C++ trace lines, and the playback dock will mount right on this grid canvas.'
+                  : `Engine ${item.engine} (${item.preset}) is ready to mount.`}
             </p>
           </div>
 
@@ -157,15 +150,15 @@ export function TopicPage() {
         </div>
       </GlassCard>
 
-      {/* Previous / Next within category */}
+      {/* Previous / Next available items within this group */}
       {prev || next ? (
         <nav
-          aria-label="Adjacent topics in category"
+          aria-label={`Adjacent topics in ${group.title}`}
           className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md"
         >
           {prev ? (
             <Link
-              to={`/visualize/${prev.id}`}
+              to={prev.path}
               className="group ui-lift rounded-md border border-ink/15 bg-white/60 hover:bg-white/85 hover:border-control-border p-gutter-md flex items-center gap-gutter-md transition-colors duration-150"
             >
               <ArrowLeft
@@ -187,7 +180,7 @@ export function TopicPage() {
 
           {next ? (
             <Link
-              to={`/visualize/${next.id}`}
+              to={next.path}
               className="group ui-lift rounded-md border border-ink/15 bg-white/60 hover:bg-white/85 hover:border-control-border p-gutter-md flex items-center justify-end gap-gutter-md text-right transition-colors duration-150"
             >
               <div className="flex flex-col min-w-0">
@@ -207,25 +200,29 @@ export function TopicPage() {
         </nav>
       ) : null}
 
-      {/* More in this category */}
-      {moreInCategory.length > 0 ? (
-        <section className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg">
+      {/* More in this group */}
+      {moreInGroup.length > 0 ? (
+        <section className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-md">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <h2 className="font-headline text-headline-md text-ink">
-              More in {category.title}
+              More in this group
             </h2>
             <Link
               to={`/topics/${category.id}`}
               className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text hover:underline"
             >
-              <span>View all</span>
+              <span>All {category.title}</span>
               <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {moreInCategory.slice(0, 3).map((item) => (
-              <TopicCard key={item.id} topic={item} />
+          <div className="flex flex-wrap gap-2.5">
+            {moreInGroup.map((entry) => (
+              <TopicPill
+                key={entry.id}
+                item={entry}
+                to={getItemPath(category.id, group.id, entry.id)}
+              />
             ))}
           </div>
         </section>
