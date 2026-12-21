@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Interaction Step 3: Added Section 07 Interaction states forced-state matrix to /styleguide).
+Last updated: 2026-12-21 (Interaction Step 4: Fixed Layers import in StyleguidePage, verified untouched navbar/tabs, ran lint/tests/build).
 
 ## 1. File Trees
 
@@ -240,12 +240,20 @@ nothing to commit, working tree clean
 
 ## 9. Build & Test Results
 
-- **`npm run build`:** **PASS** (after Step 7 P1 fixes).
+- **`npm run lint`:** **PASS** (0 warnings, 0 errors after adding missing `Layers` import in `StyleguidePage.jsx`).
 - **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 21 passed).
-- **`npm run lint`:** **PASS** (0 warnings, 0 errors).
-- **Impeccable detect (`--json`):** `[]` (0 findings across Home, CatalogSearch, CategoryPopover, TopicPill, CategoryPage, TopicPage).
-- **Impeccable critique (Assessment A, `26/40` baseline):** fixed all 4 high-severity (`P1`) issues (`F1` desktop popover `aria-modal` + Close `X`, `F2` `CatalogSearch` `onBlur` close, `F3` valid card `<article>` + stretched `<button>` and `<li role="option">` without nested `<button>`, `F4` removed `opacity-75`/`opacity-70` from Soon labels for AA contrast).
-- **Live browser QA (390px / 768px / 1440px & keyboard walkthrough):** **Pending manual check** — Chrome remote debugging (`DevToolsActivePort`) was unavailable in this session.
+- **`npm run build`:** **PASS** (clean Vite production build).
+- **`AppNavbar.jsx`, `SegmentedTabs.jsx`, `GlassPillContent.jsx`:** **UNCHANGED** (`git diff df0810f` returned empty).
+- **Elements that could not take `.glass-interactive` directly:**
+  - Native `<input>` in `TextInput.jsx` (void element cannot render `::before`/`::after` pseudo-elements) → wrapped in a `.glass-interactive` container with a transparent `<input>` and `has-[input:focus-visible]` cobalt outline.
+  - Native `<input type="range">` scrubber in `StyleguidePage.jsx` demo playback dock (replaced range track/thumb control) → left as native `accent-cobalt` range input.
+  - Stretched overlay `<button>` inside `HomePage.jsx` category cards → visual `.glass-interactive` lives on `<GlassCard>` driven by `.glass-interactive-group` on `<article>`, and focus ring uses `:has(button:focus-visible)`.
+  - Plain text links inside paragraphs: none currently exist outside UI controls/nav; global `a:focus-visible` uses `2px solid #2563EB` with `3px` offset.
+- **Hover/press contrast verification (Node calculation):**
+  - White surface pressed (`rgba(15,23,42,0.06)`): `#0F172A` **15.82:1**, `#475569` **6.71:1**, `#1D4ED8` **5.94:1**.
+  - Cobalt-text primary button (`#1D4ED8`): rest **6.70:1**, hover (`16% white`) **4.84:1**, press (`20% black`) **9.02:1** *(changed from `#2563EB` which dropped to 3.89:1 under 16% white veil)*.
+  - Dark button (`#0F172A`): hover (`16% white`) **11.04:1**, press (`20% black`) **18.66:1**.
+- **Live Chrome DevTools check (device-mode tap, reduced-motion, keyboard focus):** **Pending manual check** — Chrome remote debugging (`DevToolsActivePort`) was unavailable in this session.
 
 ## 9. Problems & Unfinished Items / What Is Next
 

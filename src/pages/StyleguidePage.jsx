@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   GitCompareArrows,
+  Layers,
   LayoutGrid,
   Pause,
   Play,
