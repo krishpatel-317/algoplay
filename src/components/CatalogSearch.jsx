@@ -113,6 +113,7 @@ export function CatalogSearch({ className = '' }) {
         id="home-topic-search"
         label="Search topics"
         hideLabel
+        pill
         type="search"
         role="combobox"
         autoComplete="off"
@@ -130,7 +131,7 @@ export function CatalogSearch({ className = '' }) {
           if (trimmed) setIsOpen(true)
         }}
         onKeyDown={handleKeyDown}
-        placeholder="Search binary search, push, BFS..."
+        placeholder="Find a data structure..."
         icon={<Search size={16} strokeWidth={1.75} />}
         className="w-full"
       />

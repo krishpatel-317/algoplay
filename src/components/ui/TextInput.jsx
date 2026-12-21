@@ -9,6 +9,7 @@ export function TextInput({
   error,
   announceError = true,
   helperText,
+  pill = false,
   className = '',
   inputClassName = '',
   ...props
@@ -32,8 +33,16 @@ export function TextInput({
 
       <div
         aria-disabled={props.disabled ? 'true' : undefined}
-        className={`glass-interactive relative flex items-center rounded bg-white border ${
-          error ? 'border-2 border-rose' : 'border-control-border'
+        className={`glass-interactive relative flex items-center bg-white border ${
+          pill
+            ? 'rounded-full shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)]'
+            : 'rounded'
+        } ${
+          error
+            ? 'border-2 border-rose'
+            : pill
+              ? 'border-ink/12'
+              : 'border-control-border'
         } ${
           props.disabled ? 'opacity-50 cursor-not-allowed' : ''
         } has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-cobalt has-[input:focus-visible]:outline-offset-[3px]`.trim()}
@@ -41,7 +50,7 @@ export function TextInput({
         {icon ? (
           <span
             aria-hidden="true"
-            className="absolute left-3 inline-flex items-center text-muted pointer-events-none z-10"
+            className={`absolute ${pill ? 'left-4' : 'left-3'} inline-flex items-center text-muted pointer-events-none z-10`}
           >
             {icon}
           </span>
@@ -51,8 +60,8 @@ export function TextInput({
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={messageId}
-          className={`w-full min-h-[40px] rounded bg-transparent text-ink placeholder:text-muted font-body text-body-md py-gutter-sm focus:outline-none disabled:cursor-not-allowed ${
-            icon ? 'pl-9 pr-gutter-md' : 'px-gutter-md'
+          className={`w-full ${pill ? 'min-h-[44px] rounded-full' : 'min-h-[40px] rounded'} bg-transparent text-ink placeholder:text-muted font-body text-body-md py-gutter-sm focus:outline-none disabled:cursor-not-allowed ${
+            icon ? (pill ? 'pl-11 pr-5' : 'pl-9 pr-gutter-md') : pill ? 'px-5' : 'px-gutter-md'
           } ${inputClassName}`.trim()}
           {...props}
         />

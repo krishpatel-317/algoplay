@@ -67,10 +67,9 @@ export function HomePage() {
 
             <Link
               to="/visualize/stack/operations/push-pop"
-              className="glass-interactive glass-interactive-strong inline-flex items-center justify-center gap-gutter-sm min-h-[42px] px-gutter-lg py-gutter-sm rounded bg-cobalt-text text-white border border-cobalt-text font-label text-label-lg whitespace-nowrap"
+              className="glass-interactive glass-interactive-strong inline-flex items-center justify-center min-h-[44px] px-7 py-gutter-sm rounded-full bg-cobalt-text text-white border border-cobalt-text font-label text-label-lg whitespace-nowrap"
             >
               <span>Open Visualizer</span>
-              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </div>
         </div>
