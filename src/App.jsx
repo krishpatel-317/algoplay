@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell.jsx'
+import { ScrollToTop } from './components/layout/ScrollToTop.jsx'
 import { DEFAULT_GLASS_FILTER } from './utils/glassMode.js'
 import { HomePage } from './pages/HomePage.jsx'
 import { CategoryPage } from './pages/CategoryPage.jsx'
@@ -15,6 +16,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route element={<AppShell filterConfig={filterConfig} />}>
           <Route path="/" element={<HomePage />} />

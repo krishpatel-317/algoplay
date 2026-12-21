@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-19 (Shared PageContainer width, vertical rhythm, and full-width category tabs alignment).
+Last updated: 2026-12-21 (Reset scroll position to top on route navigation via ScrollToTop).
 
 ## 1. File Trees
 
@@ -182,6 +182,7 @@ nothing to commit, working tree clean
 - `PageContainer.jsx` (shared centered container: `max-width: var(--content-max)` = `1280px`, `padding-inline: var(--page-gutter)` = `16px` mobile / `24px` desktop; vertical rhythm `--section-gap` = `48px` mobile / `72px` desktop via `.section-stack`).
 - `AppShell.jsx` (skip link, single root `GlassFilterDefs`, `AppBackground`, `AppNavbar`, `Outlet`, quiet footer inside `PageContainer`).
 - `AppNavbar.jsx` (floating liquid-glass capsule navbar matching `PageContainer` content box width; Topics also active on `/topics/*`, Visualizer also active on `/visualize/*`).
+- `ScrollToTop.jsx` (scrolls window to top before paint on route pathname changes unless navigating to a URL hash).
 
 ### UI Components (`src/components/ui/`)
 - `Button.jsx`
