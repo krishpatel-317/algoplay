@@ -387,6 +387,7 @@ export function CategoryPopover({ category, anchorEl, onClose }) {
               key={`popover-${category.id}`}
               ref={popoverRef}
               role="dialog"
+              aria-modal="true"
               aria-labelledby={titleId}
               tabIndex={-1}
               {...desktopMotion}
@@ -451,14 +452,24 @@ export function CategoryPopover({ category, anchorEl, onClose }) {
                     </h3>
                   </div>
 
-                  <Link
-                    to={`/topics/${category.id}`}
-                    onClick={() => onClose({ restoreFocus: false })}
-                    className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text hover:underline whitespace-nowrap shrink-0"
-                  >
-                    <span>View all</span>
-                    <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                  </Link>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      to={`/topics/${category.id}`}
+                      onClick={() => onClose({ restoreFocus: false })}
+                      className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text hover:underline whitespace-nowrap"
+                    >
+                      <span>View all</span>
+                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                    <IconButton
+                      label="Close category menu"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => onClose({ restoreFocus: true })}
+                    >
+                      <X size={16} strokeWidth={1.75} />
+                    </IconButton>
+                  </div>
                 </div>
 
                 <div className="relative flex-1 min-h-0 flex flex-col">

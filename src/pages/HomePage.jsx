@@ -104,24 +104,18 @@ export function HomePage() {
             const Icon = category.icon
             const availableCount = countAvailable(category)
             const isOpen = openCategoryId === category.id
+            const headingId = `category-card-${category.id}`
             return (
-              <button
+              <article
                 key={category.id}
-                ref={(el) => {
-                  if (el) cardRefs.current[category.id] = el
-                }}
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded={isOpen}
-                onClick={(event) => handleToggleCategory(category.id, event.currentTarget)}
-                className={`group block w-full h-full text-left rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2 ${
-                  isOpen ? 'outline-2 outline-cobalt outline-offset-2' : ''
-                }`}
+                className="group relative h-full rounded-md"
               >
                 <GlassCard
                   interactive
-                  className={`h-full p-gutter-lg flex flex-col justify-between gap-gutter-md ${
-                    isOpen ? '-translate-y-0.5' : ''
+                  className={`h-full p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-150 ${
+                    isOpen
+                      ? '-translate-y-0.5 outline-2 outline-cobalt outline-offset-2'
+                      : 'group-hover:-translate-y-0.5'
                   }`}
                 >
                   <div className="flex flex-col gap-gutter-sm">
@@ -130,6 +124,7 @@ export function HomePage() {
                         <Icon />
                       </IconTile>
                       <h3
+                        id={headingId}
                         className={`font-headline text-headline-sm transition-colors duration-150 ${
                           isOpen
                             ? 'text-cobalt-text'
@@ -163,7 +158,25 @@ export function HomePage() {
                     </span>
                   </div>
                 </GlassCard>
-              </button>
+
+                <button
+                  ref={(el) => {
+                    if (el) cardRefs.current[category.id] = el
+                  }}
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={isOpen}
+                  aria-labelledby={headingId}
+                  onClick={(event) =>
+                    handleToggleCategory(category.id, event.currentTarget)
+                  }
+                  className="absolute inset-0 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2"
+                >
+                  <span className="sr-only">
+                    {isOpen ? 'Close' : 'Open'} {category.title}
+                  </span>
+                </button>
+              </article>
             )
           })}
         </div>

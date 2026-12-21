@@ -9,7 +9,7 @@ export function TopicPill({ item, to, onSelect, className = '' }) {
     return (
       <span
         aria-disabled="true"
-        className={`min-h-[36px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-2 border border-dashed border-ink/20 bg-white/35 text-muted font-label text-label-md opacity-75 select-none cursor-not-allowed ${className}`.trim()}
+        className={`min-h-[36px] px-3.5 py-1.5 rounded-full inline-flex items-center gap-2 border border-dashed border-ink/30 bg-white/45 text-muted font-label text-label-md select-none cursor-not-allowed ${className}`.trim()}
       >
         <span>{item.title}</span>
         <Tag tone="neutral" size="sm" className="text-[10px] px-1.5 py-0.5">

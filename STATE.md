@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Step 6: Rebuilt CategoryPage and TopicPage for 3-level catalog with TopicPill groups, dash fallback for null complexity, and fixed HomePage ref lint warning).
+Last updated: 2026-12-21 (Step 7: Ran Impeccable critique on Home, fixed all 4 P1 issues, verified lint/tests/build).
 
 ## 1. File Trees
 
@@ -221,9 +221,12 @@ nothing to commit, working tree clean
 
 ## 8. Build & Test Results
 
-- **`npm run build`:** **PASS** (exit code `0`, `✓ built in 2.91s`).
-- **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 14 passed).
-- **`npm run lint`:** **PASS** (`Found 0 warnings and 0 errors.`).
+- **`npm run build`:** **PASS** (after Step 7 P1 fixes).
+- **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 21 passed).
+- **`npm run lint`:** **PASS** (0 warnings, 0 errors).
+- **Impeccable detect (`--json`):** `[]` (0 findings across Home, CatalogSearch, CategoryPopover, TopicPill, CategoryPage, TopicPage).
+- **Impeccable critique (Assessment A, `26/40` baseline):** fixed all 4 high-severity (`P1`) issues (`F1` desktop popover `aria-modal` + Close `X`, `F2` `CatalogSearch` `onBlur` close, `F3` valid card `<article>` + stretched `<button>` and `<li role="option">` without nested `<button>`, `F4` removed `opacity-75`/`opacity-70` from Soon labels for AA contrast).
+- **Live browser QA (390px / 768px / 1440px & keyboard walkthrough):** **Pending manual check** — Chrome remote debugging (`DevToolsActivePort`) was unavailable in this session.
 
 ## 9. Problems & Unfinished Items / What Is Next
 
@@ -234,4 +237,4 @@ nothing to commit, working tree clean
 5. **Real app layers are still empty:** `src/data/`, `src/engine/`, `src/hooks/`, `src/services/`, and `src/visualizers/` only contain `.gitkeep`.
 6. **`NavPill.jsx` barely used:** only used once on the placeholder `SetupHome` screen in `src/App.jsx`, because `AppNavbar.jsx` uses React Router `NavLink` with `motion.span`.
 7. **Live Chrome visual check pending:** SVG `feTurbulence` scroll FPS, `refraction` edge warping, and final baseline slider values have not been visually verified in Chrome yet (`feImage` fallback can be swapped in if needed).
-8. **Broken imports:** None found (`npm run build` and `npm run lint` succeed cleanly).
+9. **Impeccable critique follow-up (`P2`/`P3`, optional):** non-blocking polish items from Assessment A remain open (e.g., ready-vs-planned count & collapsing dense Soon groups in Tree/Graph popovers, `scrollIntoView` + `aria-live` on `CatalogSearch`, description indexing in `searchItems`, per-popover frozen exit position, `min-h-[44px]` mobile pills, token cleanup on `rounded-t-[16px]`/`text-[10px]`, and manual live browser check at 390px/768px/1440px + keyboard walkthrough).

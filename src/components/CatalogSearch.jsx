@@ -99,7 +99,16 @@ export function CatalogSearch({ className = '' }) {
     showDropdown && activeIndex >= 0 ? `${listboxId}-${activeIndex}` : undefined
 
   return (
-    <div ref={containerRef} className={`relative ${className}`.trim()}>
+    <div
+      ref={containerRef}
+      onBlur={(event) => {
+        if (!containerRef.current?.contains(event.relatedTarget)) {
+          setIsOpen(false)
+          setActiveIndex(-1)
+        }
+      }}
+      className={`relative ${className}`.trim()}
+    >
       <TextInput
         id="home-topic-search"
         label="Search topics"
@@ -146,49 +155,50 @@ export function CatalogSearch({ className = '' }) {
                     role="option"
                     aria-selected={isActive}
                     aria-disabled={!isAvailable}
+                    onMouseDown={(event) => {
+                      event.preventDefault()
+                    }}
+                    onMouseEnter={() => {
+                      if (isAvailable) setActiveIndex(index)
+                    }}
+                    onClick={() => {
+                      if (isAvailable) selectItem(item)
+                    }}
+                    className={
+                      isAvailable
+                        ? `w-full rounded px-3 py-2 flex items-center justify-between gap-3 text-left transition-colors duration-150 cursor-pointer ${
+                            isActive
+                              ? 'bg-cobalt-tint/70 text-ink'
+                              : 'text-ink hover:bg-white/90'
+                          }`
+                        : 'w-full rounded px-3 py-2 flex items-center justify-between gap-3 bg-white/40 border border-dashed border-ink/20 cursor-not-allowed'
+                    }
                   >
-                    {isAvailable ? (
-                      <button
-                        type="button"
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onClick={() => selectItem(item)}
-                        className={`w-full rounded px-3 py-2 flex items-center justify-between gap-3 text-left transition-colors duration-150 cursor-pointer ${
-                          isActive
-                            ? 'bg-cobalt-tint/70 text-ink'
-                            : 'text-ink hover:bg-white/90'
+                    <div className="min-w-0 flex flex-col">
+                      <span
+                        className={`font-label text-label-md truncate ${
+                          isAvailable ? 'text-ink' : 'text-muted'
                         }`}
                       >
-                        <div className="min-w-0 flex flex-col">
-                          <span className="font-label text-label-md text-ink truncate">
-                            {item.title}
-                          </span>
-                          <span className="font-code text-code-sm text-muted truncate">
-                            {item.categoryTitle} / {item.groupTitle}
-                          </span>
-                        </div>
-                        <ArrowRight
-                          size={14}
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                          className={`shrink-0 transition-transform duration-150 ${
-                            isActive ? 'text-cobalt-text translate-x-0.5' : 'text-muted'
-                          }`}
-                        />
-                      </button>
+                        {item.title}
+                      </span>
+                      <span className="font-code text-code-sm text-muted truncate">
+                        {item.categoryTitle} / {item.groupTitle}
+                      </span>
+                    </div>
+                    {isAvailable ? (
+                      <ArrowRight
+                        size={14}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                        className={`shrink-0 transition-transform duration-150 ${
+                          isActive ? 'text-cobalt-text translate-x-0.5' : 'text-muted'
+                        }`}
+                      />
                     ) : (
-                      <div className="w-full rounded px-3 py-2 flex items-center justify-between gap-3 opacity-70 cursor-not-allowed">
-                        <div className="min-w-0 flex flex-col">
-                          <span className="font-label text-label-md text-muted truncate">
-                            {item.title}
-                          </span>
-                          <span className="font-code text-code-sm text-muted truncate">
-                            {item.categoryTitle} / {item.groupTitle}
-                          </span>
-                        </div>
-                        <Tag tone="neutral" size="sm" className="shrink-0">
-                          Soon
-                        </Tag>
-                      </div>
+                      <Tag tone="neutral" size="sm" className="shrink-0">
+                        Soon
+                      </Tag>
                     )}
                   </li>
                 )
