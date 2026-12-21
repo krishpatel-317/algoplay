@@ -662,7 +662,7 @@ export function StyleguidePage({
           <SectionMargin
             num="05"
             title="Controls"
-            note="Every control border uses #64748B or ink 60% for 3:1+ contrast. Hover lifts 2px; press scales 0.98."
+            note="Every control border uses #64748B or ink 60% for 3:1+ contrast. Neutral white flare on hover, scale(0.97) on press with bounce release, cobalt ring on focus-visible."
           />
 
           <GlassCard className="lg:col-span-9 p-gutter-lg flex flex-col gap-gutter-lg">
@@ -926,11 +926,139 @@ export function StyleguidePage({
           </div>
         </section>
 
-        {/* 07 — Dev-only WCAG Contrast Verification */}
+        {/* 07 — Interaction States Matrix (forced-state showcase) */}
+        <section
+          id="interaction-states"
+          className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg scroll-mt-24"
+        >
+          <SectionMargin
+            num="07"
+            title="Interaction states"
+            note="Forced states for .glass-interactive and .glass-interactive-strong. Zero lift, zero blue glow on hover, 2px cobalt focus ring only for keyboard users."
+          />
+
+          <GlassCard className="lg:col-span-9 p-gutter-md sm:p-gutter-lg overflow-x-auto">
+            <table className="w-full min-w-[680px] border-separate border-spacing-y-3 border-spacing-x-2">
+              <thead>
+                <tr className="font-code text-code-sm text-muted text-left">
+                  <th className="py-1 pr-2 font-medium w-32">Control</th>
+                  <th className="py-1 px-2 font-medium">Rest</th>
+                  <th className="py-1 px-2 font-medium">Hover</th>
+                  <th className="py-1 px-2 font-medium">Pressed</th>
+                  <th className="py-1 px-2 font-medium">Focus</th>
+                  <th className="py-1 px-2 font-medium">Disabled</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { id: 'card', label: 'Card' },
+                  { id: 'pill', label: 'Pill' },
+                  { id: 'primary', label: 'Primary button' },
+                  { id: 'dark', label: 'Dark button' },
+                  { id: 'tile', label: 'Icon tile' },
+                  { id: 'input', label: 'Input' },
+                ].map((row) => (
+                  <tr key={row.id}>
+                    <th
+                      scope="row"
+                      className="text-left font-code text-code-sm text-ink pr-2 align-middle whitespace-nowrap"
+                    >
+                      {row.label}
+                    </th>
+                    {[
+                      { key: 'rest', cls: '', disabled: false },
+                      { key: 'hover', cls: 'is-hover', disabled: false },
+                      { key: 'pressed', cls: 'is-pressed', disabled: false },
+                      { key: 'focus', cls: 'is-focus', disabled: false },
+                      { key: 'disabled', cls: 'is-disabled', disabled: true },
+                    ].map((state) => (
+                      <td key={state.key} className="px-2 py-1 align-middle">
+                        {row.id === 'card' ? (
+                          <GlassCard
+                            aria-disabled={state.disabled ? 'true' : undefined}
+                            className={`glass-interactive px-3 py-2.5 text-center font-label text-label-md text-ink whitespace-nowrap ${state.cls} ${
+                              state.disabled ? 'opacity-50' : ''
+                            }`.trim()}
+                          >
+                            <span>Card</span>
+                          </GlassCard>
+                        ) : null}
+
+                        {row.id === 'pill' ? (
+                          <span
+                            aria-disabled={state.disabled ? 'true' : undefined}
+                            className={`glass-interactive min-h-[36px] px-3.5 py-1.5 rounded-full inline-flex items-center justify-center font-label text-label-md whitespace-nowrap ${
+                              state.disabled
+                                ? 'border border-dashed border-ink/30 bg-white/45 text-muted'
+                                : 'bg-white/80 border border-ink/14 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_6px_-2px_rgba(15,23,42,0.08)]'
+                            } ${state.cls}`.trim()}
+                          >
+                            <span>Push &amp; Pop</span>
+                          </span>
+                        ) : null}
+
+                        {row.id === 'primary' ? (
+                          <button
+                            type="button"
+                            disabled={state.disabled}
+                            tabIndex={-1}
+                            className={`glass-interactive glass-interactive-strong min-h-[40px] px-3.5 py-1.5 rounded inline-flex items-center justify-center bg-cobalt-text text-white border border-cobalt-text font-label text-label-md whitespace-nowrap ${state.cls} ${
+                              state.disabled ? 'opacity-50' : ''
+                            }`.trim()}
+                          >
+                            <span>Run Step</span>
+                          </button>
+                        ) : null}
+
+                        {row.id === 'dark' ? (
+                          <button
+                            type="button"
+                            disabled={state.disabled}
+                            tabIndex={-1}
+                            className={`glass-interactive glass-interactive-strong min-h-[40px] px-3.5 py-1.5 rounded inline-flex items-center justify-center bg-ink text-white border border-ink font-label text-label-md whitespace-nowrap ${state.cls} ${
+                              state.disabled ? 'opacity-50' : ''
+                            }`.trim()}
+                          >
+                            <span>Open Lab</span>
+                          </button>
+                        ) : null}
+
+                        {row.id === 'tile' ? (
+                          <IconTile
+                            tone="cobalt"
+                            aria-disabled={state.disabled ? 'true' : undefined}
+                            className={`glass-interactive ${state.cls} ${
+                              state.disabled ? 'opacity-50' : ''
+                            }`.trim()}
+                          >
+                            <Layers />
+                          </IconTile>
+                        ) : null}
+
+                        {row.id === 'input' ? (
+                          <div
+                            aria-disabled={state.disabled ? 'true' : undefined}
+                            className={`glass-interactive relative flex items-center rounded bg-white border border-control-border min-h-[40px] px-3 font-body text-body-sm text-muted whitespace-nowrap ${state.cls} ${
+                              state.disabled ? 'opacity-50' : ''
+                            }`.trim()}
+                          >
+                            <span>Search...</span>
+                          </div>
+                        ) : null}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </GlassCard>
+        </section>
+
+        {/* 08 — Dev-only WCAG Contrast Verification */}
         {import.meta.env.DEV ? (
           <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
             <SectionMargin
-              num="07"
+              num="08"
               title="Contrast Audit"
               note="Computed live in JS (dev only). Translucent surfaces are alpha-blended over #F6F3EC cream paper and the cobalt radial peak."
             />
