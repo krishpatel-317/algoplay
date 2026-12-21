@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Step 2: Added catalogUtils.js with 21 Vitest tests; removed topicUtils).
+Last updated: 2026-12-21 (Step 3: Added 3-level visualize route, legacy redirect, and updated AppNavbar link targets).
 
 ## 1. File Trees
 
@@ -168,7 +168,8 @@ nothing to commit, working tree clean
 ### Routes (`src/App.jsx`, nested under `AppShell`)
 - `/` → `src/pages/HomePage.jsx` (stub).
 - `/topics/:category` → `src/pages/CategoryPage.jsx` (stub).
-- `/visualize/:topic` → `src/pages/TopicPage.jsx` (stub).
+- `/visualize/:category/:group/:item` → `src/pages/TopicPage.jsx`.
+- `/visualize/:topic` → `LegacyTopicRedirect` (redirects via `resolveLegacyTopic`, 404 when unknown).
 - `/quiz` → `src/pages/QuizPage.jsx` (stub).
 - `/admin` → `src/pages/AdminPage.jsx` (stub).
 - `/styleguide` → `src/pages/StyleguidePage.jsx`.

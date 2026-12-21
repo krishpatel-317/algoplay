@@ -19,7 +19,7 @@ const NAV_ITEMS = [
   {
     id: 'visualizer',
     label: 'Visualizer',
-    to: '/visualize/stack',
+    to: '/visualize/stack/operations/push-pop',
     end: false,
     matchPrefix: '/visualize',
     icon: <Layers size={14} />,
@@ -154,7 +154,7 @@ export function AppNavbar({ filterConfig = DEFAULT_GLASS_FILTER }) {
             {/* Right: sleek obsidian pill CTA + mobile menu toggle */}
             <div className="flex items-center gap-2 shrink-0">
               <Link
-                to="/visualize/stack"
+                to="/visualize/stack/operations/push-pop"
                 className="hidden sm:inline-flex ui-lift glass-cta-dark min-h-[40px] px-5 items-center justify-center rounded-full font-label text-label-md whitespace-nowrap"
               >
                 Open Lab
@@ -214,7 +214,7 @@ export function AppNavbar({ filterConfig = DEFAULT_GLASS_FILTER }) {
                 )
               })}
               <Link
-                to="/visualize/stack"
+                to="/visualize/stack/operations/push-pop"
                 onClick={() => setMenuOpenPath(null)}
                 className="sm:hidden ui-lift glass-cta-dark min-h-[40px] px-5 inline-flex items-center justify-center rounded-full font-label text-label-md whitespace-nowrap"
               >

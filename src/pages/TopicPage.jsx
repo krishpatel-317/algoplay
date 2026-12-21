@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, ChevronRight, Clock, Wrench } from 'lucide-react
 import {
   flattenItems,
   getCategory,
+  getGroup,
+  getItem,
   getNeighbors,
 } from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -12,27 +14,38 @@ import { GlassCard, IconTile, Tag } from '../components/ui'
 import { NotFoundPage } from './NotFoundPage.jsx'
 
 export function TopicPage() {
-  const { topic: topicId } = useParams()
-  const allTopics = flattenItems().map((item) => ({
-    ...item,
-    category: item.categoryId,
-    group: item.groupId,
-    icon: item.categoryIcon,
-    timeLabel: item.time ?? '—',
-    spaceLabel: item.space ?? '—',
-  }))
-  const topic = allTopics.find((item) => item.id === topicId) ?? null
-  const category = topic ? getCategory(topic.category) : null
+  const { category: categoryId, group: groupId, item: itemId } = useParams()
+  const category = getCategory(categoryId)
+  const group = getGroup(categoryId, groupId)
+  const rawItem = getItem(categoryId, groupId, itemId)
+  const topic =
+    rawItem && category && group
+      ? {
+          ...rawItem,
+          category: category.id,
+          group: group.id,
+          icon: category.icon,
+          timeLabel: rawItem.time ?? '—',
+          spaceLabel: rawItem.space ?? '—',
+        }
+      : null
   useDocumentTitle(topic ? `${topic.title} Visualizer` : 'Topic Not Found')
 
-  if (!topic || !category) {
+  if (!topic || !category || !group) {
     return <NotFoundPage />
   }
 
-  const { prev, next } = getNeighbors(topic.category, topic.group, topic.id)
-  const moreInCategory = allTopics.filter(
-    (item) => item.category === category.id && item.id !== topic.id,
-  )
+  const { prev, next } = getNeighbors(category.id, group.id, topic.id)
+  const moreInCategory = flattenItems()
+    .filter((entry) => entry.categoryId === category.id && entry.id !== topic.id)
+    .map((entry) => ({
+      ...entry,
+      category: entry.categoryId,
+      group: entry.groupId,
+      icon: entry.categoryIcon,
+      timeLabel: entry.time ?? '—',
+      spaceLabel: entry.space ?? '—',
+    }))
   const Icon = topic.icon
   const isComingSoon = topic.status !== 'available'
 
