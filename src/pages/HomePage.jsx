@@ -1,76 +1,19 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, LayoutGrid, Search } from 'lucide-react'
+import { useMemo } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { CATEGORIES } from '../data/catalog.js'
 import { getQuizStats } from '../services/mockApi.js'
-import { flattenItems } from '../utils/catalogUtils.js'
+import { countAvailable } from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
+import { CatalogSearch } from '../components/CatalogSearch.jsx'
 import { LiveStackPreview } from '../components/LiveStackPreview.jsx'
-import { TopicCard } from '../components/TopicCard.jsx'
-import { Button, IconTile, SegmentedTabs, TextInput } from '../components/ui'
-
-const SHORT_LABELS = {
-  linear: 'Linear',
-  trees: 'Trees',
-  graphs: 'Graphs',
-  sorting: 'Sorting',
-  searching: 'Searching',
-  hashing: 'Hashing',
-}
-
-const CATEGORY_TABS = [
-  { value: 'all', label: 'All', icon: <LayoutGrid size={14} />, tone: 'ink' },
-  ...CATEGORIES.map((category) => {
-    const Icon = category.icon
-    return {
-      value: category.id,
-      label: SHORT_LABELS[category.id] ?? category.title,
-      icon: <Icon size={14} />,
-      tone: category.tone,
-    }
-  }),
-]
-
-const TOPICS = flattenItems().map((item) => ({
-  ...item,
-  category: item.categoryId,
-  group: item.groupId,
-  icon: item.categoryIcon,
-  timeLabel: item.time ?? '—',
-  spaceLabel: item.space ?? '—',
-}))
-
-function filterTopics(topics, { query = '', category = 'all' } = {}) {
-  const normalizedQuery = query.trim().toLowerCase()
-  return topics.filter((topic) => {
-    if (category !== 'all' && topic.category !== category) return false
-    if (!normalizedQuery) return true
-    return (
-      topic.title.toLowerCase().includes(normalizedQuery) ||
-      topic.description.toLowerCase().includes(normalizedQuery)
-    )
-  })
-}
-
-function getTopicsByCategory(categoryId) {
-  return TOPICS.filter((topic) => topic.category === categoryId)
-}
+import { GlassCard, IconTile } from '../components/ui'
 
 export function HomePage() {
   useDocumentTitle('Learn algorithms by seeing every step')
-
-  const [query, setQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('all')
-
+  const navigate = useNavigate()
   const quizStats = useMemo(() => getQuizStats(), [])
-
-  const filteredTopics = useMemo(
-    () => filterTopics(TOPICS, { query, category: selectedCategory }),
-    [query, selectedCategory],
-  )
-
-  const hasFilters = query.trim().length > 0 || selectedCategory !== 'all'
 
   return (
     <PageContainer
@@ -91,20 +34,10 @@ export function HomePage() {
           </p>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-gutter-sm pt-gutter-xs">
-            <TextInput
-              id="home-topic-search"
-              label="Search topics"
-              hideLabel
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search stack, merge sort, BFS..."
-              icon={<Search size={16} strokeWidth={1.75} />}
-              className="w-full sm:w-72"
-            />
+            <CatalogSearch className="w-full sm:w-80" />
 
             <Link
-              to="/visualize/stack"
+              to="/visualize/stack/operations/push-pop"
               className="ui-lift inline-flex items-center justify-center gap-gutter-sm min-h-[42px] px-gutter-lg py-gutter-sm rounded bg-cobalt text-white border border-cobalt font-label text-label-lg whitespace-nowrap"
             >
               <span>Open Visualizer</span>
@@ -118,123 +51,81 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 01 — Browse by category (ruled grid directly on paper, no nested card sprawl) */}
-      <section className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg">
+      {/* 01 — Pick a structure (6 category cards in existing topic card grid & style) */}
+      <section
+        id="pick-a-structure"
+        className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg scroll-mt-24"
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-x-gutter-md gap-y-1">
           <div className="flex items-baseline gap-2.5">
             <span className="font-code text-code-sm text-cobalt-text tabular-nums">
               01
             </span>
             <h2 className="font-headline text-headline-lg text-ink">
-              Browse by category
+              Pick a structure
             </h2>
           </div>
           <p className="font-body text-body-sm text-muted max-w-[44ch]">
-            Jump into a focused shelf of structures and algorithms.
+            Choose a structure to browse its groups and launch a visualizer.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
           {CATEGORIES.map((category) => {
             const Icon = category.icon
-            const count = getTopicsByCategory(category.id).length
+            const availableCount = countAvailable(category)
             return (
-              <Link
+              <button
                 key={category.id}
-                to={`/topics/${category.id}`}
-                className="group ui-lift rounded-md border border-ink/15 bg-white/55 hover:bg-white/80 hover:border-control-border p-gutter-md flex items-start gap-gutter-md transition-colors duration-150"
+                type="button"
+                onClick={() => navigate(`/topics/${category.id}`)}
+                className="group block w-full h-full text-left rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2"
               >
-                <IconTile tone={category.tone}>
-                  <Icon />
-                </IconTile>
-                <div className="flex-1 min-w-0 flex flex-col gap-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-headline text-headline-sm text-ink group-hover:text-cobalt-text transition-colors duration-150">
-                      {category.title}
-                    </h3>
-                    <span className="font-code text-code-sm text-muted tabular-nums whitespace-nowrap shrink-0">
-                      {count} {count === 1 ? 'topic' : 'topics'}
+                <GlassCard
+                  interactive
+                  className="h-full p-gutter-lg flex flex-col justify-between gap-gutter-md"
+                >
+                  <div className="flex flex-col gap-gutter-sm">
+                    <div className="flex items-center gap-gutter-sm min-w-0">
+                      <IconTile tone={category.tone} size="sm">
+                        <Icon />
+                      </IconTile>
+                      <h3 className="font-headline text-headline-sm text-ink group-hover:text-cobalt-text transition-colors duration-150">
+                        {category.title}
+                      </h3>
+                    </div>
+                    <p className="font-body text-body-md text-muted">
+                      {category.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-auto pt-gutter-sm border-t border-ink/12 flex items-center justify-between gap-2 min-h-[28px]">
+                    <span className="font-code text-code-sm text-ink tabular-nums">
+                      {availableCount} {availableCount === 1 ? 'topic' : 'topics'}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text whitespace-nowrap">
+                      <span>Choose</span>
+                      <ArrowRight
+                        size={14}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                        className="transition-transform duration-150 group-hover:translate-x-0.5"
+                      />
                     </span>
                   </div>
-                  <p className="font-body text-body-sm text-muted">
-                    {category.description}
-                  </p>
-                </div>
-              </Link>
+                </GlassCard>
+              </button>
             )
           })}
         </div>
       </section>
 
-      {/* 02 — Explore topics (SegmentedTabs + hero search + TopicCard grid) */}
-      <section
-        id="explore-topics"
-        className="notebook-rule pt-gutter-lg flex flex-col gap-gutter-lg scroll-mt-24"
-      >
-        <div className="flex flex-col gap-gutter-md">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-gutter-md gap-y-1">
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-code text-code-sm text-cobalt-text tabular-nums">
-                02
-              </span>
-              <h2 className="font-headline text-headline-lg text-ink">
-                Explore topics
-              </h2>
-            </div>
-            <p className="font-code text-code-sm text-muted tabular-nums">
-              Showing {filteredTopics.length} of {TOPICS.length} topics
-              {query.trim() ? ` matching “${query.trim()}”` : ''}
-            </p>
-          </div>
-
-          <SegmentedTabs
-            idPrefix="home-cat"
-            label="Filter topics by category"
-            size="sm"
-            fullWidth
-            value={selectedCategory}
-            onChange={setSelectedCategory}
-            options={CATEGORY_TABS}
-          />
-        </div>
-
-        {filteredTopics.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {filteredTopics.map((topic) => (
-              <TopicCard key={topic.id} topic={topic} />
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-md border border-dashed border-ink/25 bg-white/45 px-gutter-lg py-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
-            <h3 className="font-headline text-headline-sm text-ink">
-              No matching topics
-            </h3>
-            <p className="font-body text-body-md text-muted max-w-[44ch]">
-              Nothing matched your current search and category filter. Try a broader term
-              or switch back to all categories.
-            </p>
-            {hasFilters ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setQuery('')
-                  setSelectedCategory('all')
-                }}
-              >
-                Reset filters
-              </Button>
-            ) : null}
-          </div>
-        )}
-      </section>
-
-      {/* 03 — Test yourself (editorial quiz strip using mockApi getQuizStats) */}
+      {/* 02 — Test yourself (editorial quiz strip using mockApi getQuizStats) */}
       <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
         <div className="lg:col-span-7 flex flex-col gap-gutter-sm">
           <div className="flex items-baseline gap-2.5">
             <span className="font-code text-code-sm text-cobalt-text tabular-nums">
-              03
+              02
             </span>
             <h2 className="font-headline text-headline-lg text-ink">
               Test yourself
