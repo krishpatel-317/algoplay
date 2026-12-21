@@ -348,7 +348,7 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.98);
   }
 
-  /* === INTERACTION: animate ONLY transform and opacity === */
+  /* === INTERACTION: animate ONLY transform and opacity (kept for AppNavbar Open Lab) === */
 
   .ui-lift {
     transition:
@@ -362,6 +362,145 @@
 
   .ui-lift:not(:disabled):not([aria-disabled="true"]):active {
     transform: scale(0.98);
+  }
+
+  /* === SHARED INTERACTION SYSTEM (.glass-interactive / .glass-interactive-strong) === */
+  /* Quiet iOS-style white flare, neutral shadow fade, press scale + bounce release. */
+  /* Animates ONLY transform and opacity. Zero backdrop-filter. */
+
+  .glass-interactive {
+    position: relative;
+    isolation: isolate;
+    --gi-hover-veil: radial-gradient(
+      260px 140px at 50% 0,
+      #fff,
+      rgba(255, 255, 255, 0.55) 70%
+    );
+    --gi-press-veil: rgba(15, 23, 42, 0.06);
+    --gi-hover-inset: inset 0 1px 0 #fff;
+    --gi-press-inset: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .glass-interactive-strong {
+    --gi-hover-veil: rgba(255, 255, 255, 0.16);
+    --gi-press-veil: rgba(0, 0, 0, 0.2);
+    --gi-hover-inset: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --gi-press-inset: inset 0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Keep element children above the ::before veil layer */
+  .glass-interactive > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Veil + inset highlight layer (clipped via border-radius: inherit) */
+  .glass-interactive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    background: var(--gi-hover-veil);
+    box-shadow: var(--gi-hover-inset);
+    transition: opacity 0.22s ease-out;
+  }
+
+  /* Pre-rendered outer neutral shadow layer (unclipped, fades opacity only) */
+  .glass-interactive::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.1),
+      0 12px 28px rgba(15, 23, 42, 0.11);
+    transition: opacity 0.22s ease-out;
+  }
+
+  @media (hover: hover) {
+    .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled):hover::before,
+    .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled):hover::after,
+    .glass-interactive-group:hover .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled)::before,
+    .glass-interactive-group:hover .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled)::after {
+      opacity: 1;
+    }
+  }
+
+  /* Forced hover state (for /styleguide showcase) */
+  .glass-interactive.is-hover::before,
+  .glass-interactive.is-hover::after {
+    opacity: 1;
+  }
+
+  /* Pressed state (desktop mouse, touch tap, and forced .is-pressed) */
+  .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled):active,
+  .glass-interactive-group:active .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled),
+  .glass-interactive.is-pressed {
+    transform: scale(0.97);
+    transition: transform 0.12s ease-out;
+  }
+
+  .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled):active::before,
+  .glass-interactive-group:active .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled)::before,
+  .glass-interactive.is-pressed::before {
+    opacity: 1;
+    background: var(--gi-press-veil);
+    box-shadow: var(--gi-press-inset);
+    transition-duration: 0.12s;
+  }
+
+  .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled):active::after,
+  .glass-interactive-group:active .glass-interactive:not(:disabled):not([aria-disabled="true"]):not(.is-disabled)::after,
+  .glass-interactive.is-pressed::after {
+    opacity: 1;
+    box-shadow:
+      0 0 0 1px rgba(15, 23, 42, 0.12),
+      0 2px 8px rgba(15, 23, 42, 0.1);
+    transition-duration: 0.12s;
+  }
+
+  /* Active/open card state (matches hover flare cleanly with zero blue glow) */
+  .glass-interactive.is-open::before,
+  .glass-interactive.is-open::after {
+    opacity: 1;
+  }
+
+  /* Keyboard focus ring — the ONLY blue allowed */
+  .glass-interactive:focus-visible,
+  .glass-interactive.is-focus,
+  .glass-interactive-group:has(button:focus-visible) .glass-interactive {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+  }
+
+  /* Disabled / Soon items — no veil, no scale, not-allowed cursor */
+  .glass-interactive:disabled,
+  .glass-interactive[aria-disabled="true"],
+  .glass-interactive.is-disabled {
+    cursor: not-allowed;
+  }
+
+  .glass-interactive:disabled::before,
+  .glass-interactive[aria-disabled="true"]::before,
+  .glass-interactive.is-disabled::before,
+  .glass-interactive:disabled::after,
+  .glass-interactive[aria-disabled="true"]::after,
+  .glass-interactive.is-disabled::after {
+    opacity: 0 !important;
+  }
+
+  .glass-interactive:disabled:active,
+  .glass-interactive[aria-disabled="true"]:active,
+  .glass-interactive.is-disabled:active {
+    transform: none !important;
   }
 
   /* === LAB NOTEBOOK DETAILS === */
@@ -456,5 +595,13 @@
   .ui-lift:hover,
   .ui-lift:active {
     transform: none !important;
+  }
+
+  .glass-interactive,
+  .glass-interactive-group:active .glass-interactive,
+  .glass-interactive.is-pressed,
+  .glass-interactive:active {
+    transform: none !important;
+    transition-property: opacity !important;
   }
 }

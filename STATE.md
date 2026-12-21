@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Step 7: Ran Impeccable critique on Home, fixed all 4 P1 issues, verified lint/tests/build).
+Last updated: 2026-12-21 (Interaction Step 1: Added .glass-interactive and .glass-interactive-strong utilities in glass.css; preserved .ui-lift for final AppNavbar Open Lab).
 
 ## 1. File Trees
 
