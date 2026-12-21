@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Interaction Step 4: Fixed Layers import in StyleguidePage, verified untouched navbar/tabs, ran lint/tests/build).
+Last updated: 2026-12-21 (Hero search/Open Visualizer pill match + luminous white flare glow on hover and touch for .glass-interactive cards and controls).
 
 ## 1. File Trees
 
