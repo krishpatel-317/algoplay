@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Interaction Step 1: Added .glass-interactive and .glass-interactive-strong utilities in glass.css; preserved .ui-lift for final AppNavbar Open Lab).
+Last updated: 2026-12-21 (Interaction Step 2: Audited and migrated all interactive elements outside AppNavbar/SegmentedTabs to .glass-interactive / .glass-interactive-strong).
 
 ## 1. File Trees
 
@@ -219,7 +219,26 @@ nothing to commit, working tree clean
 - **Lint config update**: `.oxlintrc.json` adds `"ignorePatterns": [".agents/**"]` so vendored Impeccable scripts do not trigger lint warnings.
 - **Extra cleanup (done):** removed unused Vite template files (`src/App.css`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`, `public/icons.svg`), changed `package.json` `test` script to `"vitest run"`, and added `.env` and `desktop.ini` to `.gitignore`. Kept `public/favicon.svg` (used in `index.html`).
 
-## 8. Build & Test Results
+## 8. Interactive Element Audit (Step 2 — BEFORE → AFTER)
+
+*Excluded (FINAL, untouched): `AppNavbar.jsx`, `SegmentedTabs.jsx`, `GlassPillContent.jsx`, and `.ui-lift` definition kept exclusively for `AppNavbar` `Open Lab`.*
+
+| Element type | File(s) | BEFORE | AFTER |
+| --- | --- | --- | --- |
+| Category cards | `HomePage.jsx` | `group-hover:-translate-y-0.5`, `group-hover:text-cobalt-text`, arrow slide `translate-x-0.5`, cobalt open outline | `.glass-interactive-group` + `.glass-interactive` on `GlassCard`, `.is-open` uses white flare + neutral shadow, cobalt focus ring only on `:focus-visible` |
+| Topic cards | `TopicCard.jsx` | `GlassCard interactive` (`ui-lift`), `group-hover:text-cobalt-text`, arrow slide | `.glass-interactive-group` + `.glass-interactive` on `GlassCard`; neutral hover flare, no lift/blue |
+| Topic / popover pills | `TopicPill.jsx` | `ui-lift`, `hover:bg-white`, `hover:border-cobalt/45`, `hover:text-cobalt-text`, arrow slide | `.glass-interactive` on available pills; `Soon` pills keep dashed border, `cursor-not-allowed`, no veil/scale |
+| Popover `View all` & `All {category}` links | `CategoryPopover.jsx`, `TopicPage.jsx` | `text-cobalt-text hover:underline` | `.glass-interactive rounded-full px-2.5 py-1.5 text-ink` |
+| Hero search box & inputs | `TextInput.jsx`, `CatalogSearch.jsx` | Plain white input border, `hover:bg-white/90` dropdown rows, cobalt tint active highlight, arrow slide | `.glass-interactive` wrapper around transparent `<input>` with `has-[input:focus-visible]` cobalt outline; `.glass-interactive` on available dropdown rows (`is-hover` for arrow-key selection); `Soon` rows unstyled/disabled |
+| Primary filled blue CTAs (`Open Visualizer`, `Go to Topics`, primary `Button`/`IconButton`) | `HomePage.jsx`, `NotFoundPage.jsx`, `Button.jsx`, `IconButton.jsx` | `ui-lift bg-cobalt text-white border-cobalt` (hover 16% white would drop contrast to 3.89:1) | `.glass-interactive .glass-interactive-strong bg-cobalt-text text-white border-cobalt-text` (hover 4.84:1, press 9.02:1) |
+| Secondary / ghost buttons, `Open Quiz Arena`, `Back to ...` links | `Button.jsx`, `IconButton.jsx`, `HomePage.jsx`, `AdminPage.jsx`, `QuizPage.jsx`, `TopicPage.jsx` | `ui-lift`, `hover:bg-white/60` (ghost) | `.glass-interactive` |
+| `NavPill` | `NavPill.jsx` | `ui-lift`, `hover:bg-white/60`, active cobalt text | `.glass-interactive`, active `text-ink` neutral border |
+| Previous / Next topic cards | `TopicPage.jsx` | `ui-lift`, `hover:bg-white/85`, `hover:border-control-border`, `group-hover:text-cobalt-text`, arrow slides | `.glass-interactive` |
+| Breadcrumb links | `CategoryPage.jsx`, `TopicPage.jsx` | `hover:text-ink transition-colors` | `.glass-interactive rounded px-1.5 py-0.5 -mx-1.5` |
+| Footer links | `AppShell.jsx` | `hover:text-ink transition-colors` | `.glass-interactive rounded px-2 py-1 -mx-2` |
+| Styleguide samples | `StyleguidePage.jsx` | Inherited `ui-lift` via `Button`, `IconButton`, `GlassCard`, `TextInput` | Automatically updated via shared primitives (Step 3 adds dedicated `Interaction states` section) |
+
+## 9. Build & Test Results
 
 - **`npm run build`:** **PASS** (after Step 7 P1 fixes).
 - **`npx vitest run` (`npm run test`):** **PASS** (1 test file, 21 passed).

@@ -317,10 +317,10 @@ export function CategoryPopover({ category, anchorEl, onClose }) {
                     <Link
                       to={`/topics/${category.id}`}
                       onClick={() => onClose({ restoreFocus: false })}
-                      className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text hover:underline whitespace-nowrap"
+                      className="glass-interactive rounded-full px-2.5 py-1.5 inline-flex items-center gap-1 font-label text-label-md text-ink whitespace-nowrap"
                     >
                       <span>View all</span>
-                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
                     </Link>
                     <IconButton
                       label="Close category menu"
@@ -456,10 +456,10 @@ export function CategoryPopover({ category, anchorEl, onClose }) {
                     <Link
                       to={`/topics/${category.id}`}
                       onClick={() => onClose({ restoreFocus: false })}
-                      className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text hover:underline whitespace-nowrap"
+                      className="glass-interactive rounded-full px-2.5 py-1.5 inline-flex items-center gap-1 font-label text-label-md text-ink whitespace-nowrap"
                     >
                       <span>View all</span>
-                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
                     </Link>
                     <IconButton
                       label="Close category menu"

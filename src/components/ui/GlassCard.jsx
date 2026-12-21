@@ -5,7 +5,7 @@ export function GlassCard({
   children,
   ...props
 }) {
-  const interactiveClass = interactive ? 'ui-lift' : ''
+  const interactiveClass = interactive ? 'glass-interactive' : ''
 
   return (
     <Tag

@@ -30,11 +30,18 @@ export function TextInput({
         </label>
       ) : null}
 
-      <div className="relative flex items-center">
+      <div
+        aria-disabled={props.disabled ? 'true' : undefined}
+        className={`glass-interactive relative flex items-center rounded bg-white border ${
+          error ? 'border-2 border-rose' : 'border-control-border'
+        } ${
+          props.disabled ? 'opacity-50 cursor-not-allowed' : ''
+        } has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-cobalt has-[input:focus-visible]:outline-offset-[3px]`.trim()}
+      >
         {icon ? (
           <span
             aria-hidden="true"
-            className="absolute left-3 inline-flex items-center text-muted pointer-events-none"
+            className="absolute left-3 inline-flex items-center text-muted pointer-events-none z-10"
           >
             {icon}
           </span>
@@ -44,10 +51,8 @@ export function TextInput({
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={messageId}
-          className={`w-full min-h-[40px] rounded bg-white text-ink placeholder:text-muted font-body text-body-md py-gutter-sm focus-ring ${
+          className={`w-full min-h-[40px] rounded bg-transparent text-ink placeholder:text-muted font-body text-body-md py-gutter-sm focus:outline-none disabled:cursor-not-allowed ${
             icon ? 'pl-9 pr-gutter-md' : 'px-gutter-md'
-          } ${
-            error ? 'border-2 border-rose' : 'border border-control-border'
           } ${inputClassName}`.trim()}
           {...props}
         />

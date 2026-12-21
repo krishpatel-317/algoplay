@@ -166,10 +166,8 @@ export function CatalogSearch({ className = '' }) {
                     }}
                     className={
                       isAvailable
-                        ? `w-full rounded px-3 py-2 flex items-center justify-between gap-3 text-left transition-colors duration-150 cursor-pointer ${
-                            isActive
-                              ? 'bg-cobalt-tint/70 text-ink'
-                              : 'text-ink hover:bg-white/90'
+                        ? `glass-interactive w-full rounded px-3 py-2 flex items-center justify-between gap-3 text-left cursor-pointer ${
+                            isActive ? 'is-hover bg-white text-ink' : 'text-ink'
                           }`
                         : 'w-full rounded px-3 py-2 flex items-center justify-between gap-3 bg-white/40 border border-dashed border-ink/20 cursor-not-allowed'
                     }
@@ -191,9 +189,7 @@ export function CatalogSearch({ className = '' }) {
                         size={14}
                         strokeWidth={1.75}
                         aria-hidden="true"
-                        className={`shrink-0 transition-transform duration-150 ${
-                          isActive ? 'text-cobalt-text translate-x-0.5' : 'text-muted'
-                        }`}
+                        className="shrink-0 text-muted"
                       />
                     ) : (
                       <Tag tone="neutral" size="sm" className="shrink-0">

@@ -45,7 +45,7 @@ export function TopicCard({ topic }) {
   return (
     <Link
       to={topic.path ?? getItemPath(topic.category, topic.group, topic.id)}
-      className="group block h-full rounded-md focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2"
+      className="glass-interactive-group block h-full rounded-md"
     >
       <GlassCard
         interactive
@@ -56,7 +56,7 @@ export function TopicCard({ topic }) {
             <IconTile tone={tone} size="sm">
               <Icon />
             </IconTile>
-            <h3 className="font-headline text-headline-sm text-ink group-hover:text-cobalt-text transition-colors duration-150">
+            <h3 className="font-headline text-headline-sm text-ink">
               {topic.title}
             </h3>
           </div>
@@ -69,13 +69,13 @@ export function TopicCard({ topic }) {
           <span className="font-code text-code-sm text-ink tabular-nums">
             {topic.timeLabel}
           </span>
-          <span className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 font-label text-label-md text-ink whitespace-nowrap">
             <span>Launch</span>
             <ArrowRight
               size={14}
               strokeWidth={1.75}
               aria-hidden="true"
-              className="transition-transform duration-150 group-hover:translate-x-0.5"
+              className="text-muted"
             />
           </span>
         </div>

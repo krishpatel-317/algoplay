@@ -1,7 +1,7 @@
 const VARIANT_CLASSES = {
-  primary: 'bg-cobalt text-white border border-cobalt',
+  primary: 'glass-interactive-strong bg-cobalt-text text-white border border-cobalt-text',
   secondary: 'bg-white text-ink border border-control-border',
-  ghost: 'bg-transparent text-ink border border-transparent hover:bg-white/60',
+  ghost: 'bg-transparent text-ink border border-transparent',
 }
 
 const SIZE_CLASSES = {
@@ -28,7 +28,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`ui-lift inline-flex items-center justify-center font-label cursor-pointer focus-ring disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none disabled:active:transform-none ${variantClass} ${sizeClass} ${className}`.trim()}
+      className={`glass-interactive inline-flex items-center justify-center font-label cursor-pointer disabled:opacity-50 ${variantClass} ${sizeClass} ${className}`.trim()}
       {...props}
     >
       {icon ? (

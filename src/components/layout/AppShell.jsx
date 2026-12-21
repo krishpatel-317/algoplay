@@ -38,17 +38,17 @@ export function AppShell({ filterConfig = DEFAULT_GLASS_FILTER }) {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-gutter-md font-code text-code-sm text-muted"
           >
-            <Link to="/" className="hover:text-ink transition-colors duration-150">
-              Topics
+            <Link to="/" className="glass-interactive rounded px-2 py-1 -mx-2 inline-flex items-center">
+              <span>Topics</span>
             </Link>
-            <Link to="/quiz" className="hover:text-ink transition-colors duration-150">
-              Quiz
+            <Link to="/quiz" className="glass-interactive rounded px-2 py-1 -mx-2 inline-flex items-center">
+              <span>Quiz</span>
             </Link>
-            <Link to="/admin" className="hover:text-ink transition-colors duration-150">
-              Admin
+            <Link to="/admin" className="glass-interactive rounded px-2 py-1 -mx-2 inline-flex items-center">
+              <span>Admin</span>
             </Link>
-            <Link to="/styleguide" className="hover:text-ink transition-colors duration-150">
-              Styleguide
+            <Link to="/styleguide" className="glass-interactive rounded px-2 py-1 -mx-2 inline-flex items-center">
+              <span>Styleguide</span>
             </Link>
           </nav>
         </PageContainer>

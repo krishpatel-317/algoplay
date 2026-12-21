@@ -67,7 +67,7 @@ export function HomePage() {
 
             <Link
               to="/visualize/stack/operations/push-pop"
-              className="ui-lift inline-flex items-center justify-center gap-gutter-sm min-h-[42px] px-gutter-lg py-gutter-sm rounded bg-cobalt text-white border border-cobalt font-label text-label-lg whitespace-nowrap"
+              className="glass-interactive glass-interactive-strong inline-flex items-center justify-center gap-gutter-sm min-h-[42px] px-gutter-lg py-gutter-sm rounded bg-cobalt-text text-white border border-cobalt-text font-label text-label-lg whitespace-nowrap"
             >
               <span>Open Visualizer</span>
               <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -108,14 +108,12 @@ export function HomePage() {
             return (
               <article
                 key={category.id}
-                className="group relative h-full rounded-md"
+                className="glass-interactive-group relative h-full rounded-md"
               >
                 <GlassCard
                   interactive
-                  className={`h-full p-gutter-lg flex flex-col justify-between gap-gutter-md transition-transform duration-150 ${
-                    isOpen
-                      ? '-translate-y-0.5 outline-2 outline-cobalt outline-offset-2'
-                      : 'group-hover:-translate-y-0.5'
+                  className={`h-full p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                    isOpen ? 'is-open' : ''
                   }`}
                 >
                   <div className="flex flex-col gap-gutter-sm">
@@ -125,11 +123,7 @@ export function HomePage() {
                       </IconTile>
                       <h3
                         id={headingId}
-                        className={`font-headline text-headline-sm transition-colors duration-150 ${
-                          isOpen
-                            ? 'text-cobalt-text'
-                            : 'text-ink group-hover:text-cobalt-text'
-                        }`}
+                        className="font-headline text-headline-sm text-ink"
                       >
                         {category.title}
                       </h3>
@@ -143,17 +137,13 @@ export function HomePage() {
                     <span className="font-code text-code-sm text-ink tabular-nums">
                       {availableCount} {availableCount === 1 ? 'topic' : 'topics'}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1 font-label text-label-md text-ink whitespace-nowrap">
                       <span>{isOpen ? 'Close' : 'Choose'}</span>
                       <ArrowRight
                         size={14}
                         strokeWidth={1.75}
                         aria-hidden="true"
-                        className={`transition-transform duration-150 ${
-                          isOpen
-                            ? 'translate-x-0.5'
-                            : 'group-hover:translate-x-0.5'
-                        }`}
+                        className="text-muted"
                       />
                     </span>
                   </div>
@@ -170,7 +160,7 @@ export function HomePage() {
                   onClick={(event) =>
                     handleToggleCategory(category.id, event.currentTarget)
                   }
-                  className="absolute inset-0 rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2"
+                  className="absolute inset-0 z-10 rounded-md cursor-pointer focus:outline-none"
                 >
                   <span className="sr-only">
                     {isOpen ? 'Close' : 'Open'} {category.title}
@@ -223,7 +213,7 @@ export function HomePage() {
 
           <Link
             to="/quiz"
-            className="ui-lift inline-flex items-center justify-center gap-gutter-sm min-h-[42px] px-gutter-lg py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-lg whitespace-nowrap"
+            className="glass-interactive inline-flex items-center justify-center gap-gutter-sm min-h-[42px] px-gutter-lg py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-lg whitespace-nowrap"
           >
             <span>Open Quiz Arena</span>
             <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />

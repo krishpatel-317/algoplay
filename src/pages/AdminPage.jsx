@@ -38,7 +38,7 @@ export function AdminPage() {
 
         <Link
           to="/"
-          className="ui-lift inline-flex items-center gap-gutter-sm min-h-[40px] px-gutter-md py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-md"
+          className="glass-interactive inline-flex items-center gap-gutter-sm min-h-[40px] px-gutter-md py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-md"
         >
           <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
           <span>Back to Topics</span>

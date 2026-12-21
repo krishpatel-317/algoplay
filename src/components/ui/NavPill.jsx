@@ -9,12 +9,12 @@ export function NavPill({
   ...props
 }) {
   const baseClass =
-    'ui-lift inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded font-label text-label-md whitespace-nowrap'
+    'glass-interactive inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded font-label text-label-md whitespace-nowrap'
 
   const getStateClass = (isActive) =>
     isActive
-      ? 'bg-white text-cobalt-text border border-control-border shadow-sm'
-      : 'text-ink border border-transparent hover:bg-white/60'
+      ? 'bg-white text-ink border border-control-border shadow-sm'
+      : 'text-ink border border-transparent'
 
   const content = (
     <>

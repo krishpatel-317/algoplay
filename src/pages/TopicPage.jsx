@@ -44,22 +44,22 @@ export function TopicPage() {
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-1.5 font-code text-code-sm text-muted"
           >
-            <Link to="/" className="hover:text-ink transition-colors duration-150">
-              Home
+            <Link to="/" className="glass-interactive rounded px-1.5 py-0.5 -mx-1.5 inline-flex items-center text-muted">
+              <span>Home</span>
             </Link>
             <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
             <Link
               to={`/topics/${category.id}`}
-              className="hover:text-ink transition-colors duration-150"
+              className="glass-interactive rounded px-1.5 py-0.5 -mx-1.5 inline-flex items-center text-muted"
             >
-              {category.title}
+              <span>{category.title}</span>
             </Link>
             <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
             <Link
               to={`/topics/${category.id}`}
-              className="hover:text-ink transition-colors duration-150"
+              className="glass-interactive rounded px-1.5 py-0.5 -mx-1.5 inline-flex items-center text-muted"
             >
-              {group.title}
+              <span>{group.title}</span>
             </Link>
             <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
             <span aria-current="page" className="text-ink">
@@ -142,7 +142,7 @@ export function TopicPage() {
 
           <Link
             to={`/topics/${category.id}`}
-            className="ui-lift inline-flex items-center gap-gutter-sm min-h-[40px] px-gutter-md py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-md"
+            className="glass-interactive inline-flex items-center gap-gutter-sm min-h-[40px] px-gutter-md py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-md"
           >
             <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>Back to {category.title}</span>
@@ -159,17 +159,17 @@ export function TopicPage() {
           {prev ? (
             <Link
               to={prev.path}
-              className="group ui-lift rounded-md border border-ink/15 bg-white/60 hover:bg-white/85 hover:border-control-border p-gutter-md flex items-center gap-gutter-md transition-colors duration-150"
+              className="glass-interactive rounded-md border border-ink/15 bg-white/60 p-gutter-md flex items-center gap-gutter-md"
             >
               <ArrowLeft
                 size={16}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="text-muted group-hover:text-cobalt-text shrink-0 transition-transform duration-150 group-hover:-translate-x-0.5"
+                className="text-muted shrink-0"
               />
               <div className="flex flex-col min-w-0">
                 <span className="font-code text-code-sm text-muted">Previous</span>
-                <span className="font-headline text-headline-sm text-ink group-hover:text-cobalt-text truncate">
+                <span className="font-headline text-headline-sm text-ink truncate">
                   {prev.title}
                 </span>
               </div>
@@ -181,11 +181,11 @@ export function TopicPage() {
           {next ? (
             <Link
               to={next.path}
-              className="group ui-lift rounded-md border border-ink/15 bg-white/60 hover:bg-white/85 hover:border-control-border p-gutter-md flex items-center justify-end gap-gutter-md text-right transition-colors duration-150"
+              className="glass-interactive rounded-md border border-ink/15 bg-white/60 p-gutter-md flex items-center justify-end gap-gutter-md text-right"
             >
               <div className="flex flex-col min-w-0">
                 <span className="font-code text-code-sm text-muted">Next</span>
-                <span className="font-headline text-headline-sm text-ink group-hover:text-cobalt-text truncate">
+                <span className="font-headline text-headline-sm text-ink truncate">
                   {next.title}
                 </span>
               </div>
@@ -193,7 +193,7 @@ export function TopicPage() {
                 size={16}
                 strokeWidth={1.75}
                 aria-hidden="true"
-                className="text-muted group-hover:text-cobalt-text shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                className="text-muted shrink-0"
               />
             </Link>
           ) : null}
@@ -209,10 +209,10 @@ export function TopicPage() {
             </h2>
             <Link
               to={`/topics/${category.id}`}
-              className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text hover:underline"
+              className="glass-interactive rounded-full px-2.5 py-1.5 inline-flex items-center gap-1 font-label text-label-md text-ink"
             >
               <span>All {category.title}</span>
-              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+              <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
             </Link>
           </div>
 

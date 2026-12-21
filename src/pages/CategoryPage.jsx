@@ -44,8 +44,8 @@ export function CategoryPage() {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-1.5 font-code text-code-sm text-muted"
         >
-          <Link to="/" className="hover:text-ink transition-colors duration-150">
-            Home
+          <Link to="/" className="glass-interactive rounded px-1.5 py-0.5 -mx-1.5 inline-flex items-center text-muted">
+            <span>Home</span>
           </Link>
           <ChevronRight size={14} strokeWidth={1.75} aria-hidden="true" />
           <span aria-current="page" className="text-ink">
