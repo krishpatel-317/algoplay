@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Step 1: Replaced categories.js and topics.js with 3-level catalog.js).
+Last updated: 2026-12-21 (Step 2: Added catalogUtils.js with 21 Vitest tests; removed topicUtils).
 
 ## 1. File Trees
 
@@ -143,8 +143,8 @@ nothing to commit, working tree clean
 
 ### Utilities (`src/utils/`)
 - `glassMode.js` (`DEFAULT_GLASS_FILTER`, `detectGlassMode`).
-- `topicUtils.js` (`filterTopics`, `getCategory`, `getTopicsByCategory`, `getTopic`, `getNeighbors`).
-- `topicUtils.test.js` (14 passing Vitest unit tests).
+- `catalogUtils.js` (`getItemPath`, `getCategory`, `getGroup`, `getItem`, `flattenItems`, `searchItems`, `countAvailable`, `getNeighbors`, `resolveLegacyTopic`).
+- `catalogUtils.test.js` (21 passing Vitest unit tests).
 
 ### Data & Services (`src/data/`, `src/services/`)
 - `src/data/catalog.js` (6 categories -> groups -> 71 topics: 40 available, 31 soon; all `built: false`, exact complexities, null for soon/unspecified).

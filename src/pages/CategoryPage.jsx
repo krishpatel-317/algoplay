@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import { CATEGORIES } from '../data/catalog.js'
-import { getCategory, getTopicsByCategory } from '../utils/topicUtils.js'
+import { flattenItems, getCategory } from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { TopicCard } from '../components/TopicCard.jsx'
@@ -17,7 +17,16 @@ export function CategoryPage() {
     return <NotFoundPage />
   }
 
-  const topics = getTopicsByCategory(category.id)
+  const topics = flattenItems()
+    .filter((item) => item.categoryId === category.id)
+    .map((item) => ({
+      ...item,
+      category: item.categoryId,
+      group: item.groupId,
+      icon: item.categoryIcon,
+      timeLabel: item.time ?? '—',
+      spaceLabel: item.space ?? '—',
+    }))
   const availableCount = topics.filter((t) => t.status === 'available').length
   const sectionIndex = CATEGORIES.findIndex((item) => item.id === category.id)
   const sectionNumber = String(sectionIndex + 1).padStart(2, '0')

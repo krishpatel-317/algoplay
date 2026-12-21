@@ -1,11 +1,10 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, ChevronRight, Clock, Wrench } from 'lucide-react'
 import {
+  flattenItems,
   getCategory,
   getNeighbors,
-  getTopic,
-  getTopicsByCategory,
-} from '../utils/topicUtils.js'
+} from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { TopicCard } from '../components/TopicCard.jsx'
@@ -14,7 +13,15 @@ import { NotFoundPage } from './NotFoundPage.jsx'
 
 export function TopicPage() {
   const { topic: topicId } = useParams()
-  const topic = getTopic(topicId)
+  const allTopics = flattenItems().map((item) => ({
+    ...item,
+    category: item.categoryId,
+    group: item.groupId,
+    icon: item.categoryIcon,
+    timeLabel: item.time ?? '—',
+    spaceLabel: item.space ?? '—',
+  }))
+  const topic = allTopics.find((item) => item.id === topicId) ?? null
   const category = topic ? getCategory(topic.category) : null
   useDocumentTitle(topic ? `${topic.title} Visualizer` : 'Topic Not Found')
 
@@ -22,9 +29,9 @@ export function TopicPage() {
     return <NotFoundPage />
   }
 
-  const { prev, next } = getNeighbors(topic.id)
-  const moreInCategory = getTopicsByCategory(category.id).filter(
-    (item) => item.id !== topic.id,
+  const { prev, next } = getNeighbors(topic.category, topic.group, topic.id)
+  const moreInCategory = allTopics.filter(
+    (item) => item.category === category.id && item.id !== topic.id,
   )
   const Icon = topic.icon
   const isComingSoon = topic.status !== 'available'

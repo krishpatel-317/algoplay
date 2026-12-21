@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { GlassCard, IconTile, Tag } from './ui'
-import { getCategory } from '../utils/topicUtils.js'
+import { getCategory, getItemPath } from '../utils/catalogUtils.js'
 
 export function TopicCard({ topic }) {
   const Icon = topic.icon
@@ -44,7 +44,7 @@ export function TopicCard({ topic }) {
 
   return (
     <Link
-      to={`/visualize/${topic.id}`}
+      to={topic.path ?? getItemPath(topic.category, topic.group, topic.id)}
       className="group block h-full rounded-md focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2"
     >
       <GlassCard

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, LayoutGrid, Search } from 'lucide-react'
 import { CATEGORIES } from '../data/catalog.js'
 import { getQuizStats } from '../services/mockApi.js'
-import { filterTopics, getTopicsByCategory, TOPICS } from '../utils/topicUtils.js'
+import { flattenItems } from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { LiveStackPreview } from '../components/LiveStackPreview.jsx'
@@ -31,6 +31,31 @@ const CATEGORY_TABS = [
     }
   }),
 ]
+
+const TOPICS = flattenItems().map((item) => ({
+  ...item,
+  category: item.categoryId,
+  group: item.groupId,
+  icon: item.categoryIcon,
+  timeLabel: item.time ?? '—',
+  spaceLabel: item.space ?? '—',
+}))
+
+function filterTopics(topics, { query = '', category = 'all' } = {}) {
+  const normalizedQuery = query.trim().toLowerCase()
+  return topics.filter((topic) => {
+    if (category !== 'all' && topic.category !== category) return false
+    if (!normalizedQuery) return true
+    return (
+      topic.title.toLowerCase().includes(normalizedQuery) ||
+      topic.description.toLowerCase().includes(normalizedQuery)
+    )
+  })
+}
+
+function getTopicsByCategory(categoryId) {
+  return TOPICS.filter((topic) => topic.category === categoryId)
+}
 
 export function HomePage() {
   useDocumentTitle('Learn algorithms by seeing every step')

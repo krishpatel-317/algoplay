@@ -1,20 +1,10 @@
-import { CATEGORIES } from '../data/catalog.js'
+import { flattenItems } from '../utils/catalogUtils.js'
 
 /**
  * Placeholder quiz summary until the quiz data bank prompt replaces it.
  */
 export function getQuizStats() {
-  const topicCount = CATEGORIES.reduce(
-    (sum, category) =>
-      sum +
-      category.groups.reduce(
-        (groupSum, group) =>
-          groupSum +
-          group.items.filter((item) => item.status === 'available').length,
-        0,
-      ),
-    0,
-  )
+  const topicCount = flattenItems().filter((item) => item.status === 'available').length
   return {
     questionCount: 48,
     topicCount,
