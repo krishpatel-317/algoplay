@@ -1,7 +1,24 @@
-import { CATEGORIES } from '../data/categories.js'
-import { TOPICS } from '../data/topics.js'
+import { CATEGORIES } from '../data/catalog.js'
 
-export function filterTopics(topics = TOPICS, { query = '', category = 'all' } = {}) {
+const FLAT_TOPICS = CATEGORIES.flatMap((category) =>
+  category.groups.flatMap((group) =>
+    group.items.map((item) => ({
+      ...item,
+      category: category.id,
+      group: group.id,
+      icon: category.icon,
+      timeLabel: item.time ?? '—',
+      spaceLabel: item.space ?? '—',
+    })),
+  ),
+)
+
+export { FLAT_TOPICS as TOPICS }
+
+export function filterTopics(
+  topics = FLAT_TOPICS,
+  { query = '', category = 'all' } = {},
+) {
   const normalizedQuery = query.trim().toLowerCase()
   const normalizedCategory = category || 'all'
 
@@ -25,11 +42,11 @@ export function getCategory(id) {
 }
 
 export function getTopicsByCategory(categoryId) {
-  return TOPICS.filter((topic) => topic.category === categoryId)
+  return FLAT_TOPICS.filter((topic) => topic.category === categoryId)
 }
 
 export function getTopic(id) {
-  return TOPICS.find((topic) => topic.id === id) ?? null
+  return FLAT_TOPICS.find((topic) => topic.id === id) ?? null
 }
 
 export function getNeighbors(id) {

@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Reset scroll position to top on route navigation via ScrollToTop).
+Last updated: 2026-12-21 (Step 1: Replaced categories.js and topics.js with 3-level catalog.js).
 
 ## 1. File Trees
 
@@ -147,9 +147,8 @@ nothing to commit, working tree clean
 - `topicUtils.test.js` (14 passing Vitest unit tests).
 
 ### Data & Services (`src/data/`, `src/services/`)
-- `src/data/categories.js` (6 categories: linear, trees, graphs, sorting, searching, hashing).
-- `src/data/topics.js` (27 topics: 17 available, 10 coming-soon, all `built: false`, accurate time/space labels).
-- `src/services/mockApi.js` (`getQuizStats()` returning placeholder `{ questionCount: 48, topicCount }`).
+- `src/data/catalog.js` (6 categories -> groups -> 71 topics: 40 available, 31 soon; all `built: false`, exact complexities, null for soon/unspecified).
+- `src/services/mockApi.js` (`getQuizStats()` returning placeholder `{ questionCount: 48, topicCount }` computed from `catalog.js`).
 
 ### Pages (`src/pages/`)
 - `HomePage.jsx` (asymmetric hero with `LiveStackPreview`, Section `01 Browse by category`, Section `02 Explore topics` with shared glass capsule `SegmentedTabs` + Lucide category icons + search + `TopicCard` grid + empty state, Section `03 Test yourself` using `getQuizStats()`).

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
-import { CATEGORIES } from '../data/categories.js'
+import { CATEGORIES } from '../data/catalog.js'
 import { getCategory, getTopicsByCategory } from '../utils/topicUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'

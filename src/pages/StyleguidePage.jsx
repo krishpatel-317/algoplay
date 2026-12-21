@@ -24,7 +24,7 @@ import {
   TextInput,
 } from '../components/ui'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
-import { CATEGORIES } from '../data/categories.js'
+import { CATEGORIES } from '../data/catalog.js'
 import { DEFAULT_GLASS_FILTER, detectGlassMode } from '../utils/glassMode.js'
 
 // --- WCAG 2.1 contrast ratio helpers (pure JS, dev-only table) ---
@@ -241,18 +241,18 @@ const LANG_PREVIEWS = {
 }
 
 const SHORT_CATEGORY_LABELS = {
-  linear: 'Linear',
-  trees: 'Trees',
-  graphs: 'Graphs',
-  sorting: 'Sorting',
-  searching: 'Searching',
-  hashing: 'Hashing',
+  array: 'Array',
+  stack: 'Stack',
+  queue: 'Queue',
+  'linked-list': 'Linked List',
+  tree: 'Tree',
+  graph: 'Graph',
 }
 
 const STYLEGUIDE_TOPIC_TABS = [
   { value: 'all', label: 'All', icon: <LayoutGrid size={14} />, tone: 'ink' },
   ...CATEGORIES.filter((cat) =>
-    ['linear', 'trees', 'sorting'].includes(cat.id),
+    ['array', 'stack', 'tree'].includes(cat.id),
   ).map((cat) => {
     const Icon = cat.icon
     return {
@@ -265,10 +265,10 @@ const STYLEGUIDE_TOPIC_TABS = [
 ]
 
 const TOPIC_PREVIEWS = {
-  all: 'Showing all DSA topic categories.',
-  linear: 'Linear: Arrays, Linked Lists, Stacks, Queues.',
-  trees: 'Trees & Graphs: BST, AVL, Heaps, BFS/DFS.',
-  sorting: 'Sorting: Bubble, Insertion, Merge, Quick.',
+  all: 'Showing all DSA catalog categories.',
+  array: 'Array: Searching, Sorting, Operations.',
+  stack: 'Stack: Push & Pop, Peek, Is Empty, Is Full.',
+  tree: 'Tree: Binary Tree, BST, Traversals.',
 }
 
 const TYPE_SPECIMENS = [
