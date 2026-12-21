@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Step 4: Rebuilt HomePage with 01 Pick a structure cards, CatalogSearch dropdown, and 02 Test yourself).
+Last updated: 2026-12-21 (Step 5: Added TopicPill and CategoryPopover with desktop anchored popover and mobile bottom sheet).
 
 ## 1. File Trees
 
@@ -162,6 +162,8 @@ nothing to commit, working tree clean
 ### Shared Components (`src/components/`)
 - `AppBackground.jsx` (single static paper + radial gradient + faint grid layer).
 - `CatalogSearch.jsx` (hero combobox searching `catalogUtils.searchItems` with top-8 dropdown, keyboard navigation, muted non-clickable Soon items, and empty state).
+- `CategoryPopover.jsx` (fake-glass anchored popover with edge alignment, flip-above, notch, inner scroll fades, focus trap, Escape/outside/scroll/route close, and mobile bottom sheet).
+- `TopicPill.jsx` (reusable pill link for available topics and muted aria-disabled Soon pill).
 - `LiveStackPreview.jsx` (looping stack push 7/12/18 preview; static under `prefers-reduced-motion`).
 - `PageHeader.jsx` (shared section number, serif title, and description header).
 - `TopicCard.jsx` (reusable fake-glass link card for available topics; muted non-clickable `Soon` card for coming-soon topics).

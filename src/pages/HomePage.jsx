@@ -1,19 +1,42 @@
-import { useMemo } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { CATEGORIES } from '../data/catalog.js'
 import { getQuizStats } from '../services/mockApi.js'
-import { countAvailable } from '../utils/catalogUtils.js'
+import { countAvailable, getCategory } from '../utils/catalogUtils.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { CatalogSearch } from '../components/CatalogSearch.jsx'
+import { CategoryPopover } from '../components/CategoryPopover.jsx'
 import { LiveStackPreview } from '../components/LiveStackPreview.jsx'
 import { GlassCard, IconTile } from '../components/ui'
 
 export function HomePage() {
   useDocumentTitle('Learn algorithms by seeing every step')
-  const navigate = useNavigate()
   const quizStats = useMemo(() => getQuizStats(), [])
+  const [openCategoryId, setOpenCategoryId] = useState(null)
+  const cardRefs = useRef({})
+
+  const openCategory = openCategoryId ? getCategory(openCategoryId) : null
+  const openAnchorEl = openCategoryId ? cardRefs.current[openCategoryId] ?? null : null
+
+  const handleClosePopover = useCallback(
+    ({ restoreFocus = false } = {}) => {
+      setOpenCategoryId((current) => {
+        if (restoreFocus && current) {
+          requestAnimationFrame(() => {
+            cardRefs.current[current]?.focus({ preventScroll: true })
+          })
+        }
+        return null
+      })
+    },
+    [],
+  )
+
+  const handleToggleCategory = (categoryId) => {
+    setOpenCategoryId((current) => (current === categoryId ? null : categoryId))
+  }
 
   return (
     <PageContainer
@@ -74,23 +97,39 @@ export function HomePage() {
           {CATEGORIES.map((category) => {
             const Icon = category.icon
             const availableCount = countAvailable(category)
+            const isOpen = openCategoryId === category.id
             return (
               <button
                 key={category.id}
+                ref={(el) => {
+                  if (el) cardRefs.current[category.id] = el
+                }}
                 type="button"
-                onClick={() => navigate(`/topics/${category.id}`)}
-                className="group block w-full h-full text-left rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2"
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+                onClick={() => handleToggleCategory(category.id)}
+                className={`group block w-full h-full text-left rounded-md cursor-pointer focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-2 ${
+                  isOpen ? 'outline-2 outline-cobalt outline-offset-2' : ''
+                }`}
               >
                 <GlassCard
                   interactive
-                  className="h-full p-gutter-lg flex flex-col justify-between gap-gutter-md"
+                  className={`h-full p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                    isOpen ? '-translate-y-0.5' : ''
+                  }`}
                 >
                   <div className="flex flex-col gap-gutter-sm">
                     <div className="flex items-center gap-gutter-sm min-w-0">
                       <IconTile tone={category.tone} size="sm">
                         <Icon />
                       </IconTile>
-                      <h3 className="font-headline text-headline-sm text-ink group-hover:text-cobalt-text transition-colors duration-150">
+                      <h3
+                        className={`font-headline text-headline-sm transition-colors duration-150 ${
+                          isOpen
+                            ? 'text-cobalt-text'
+                            : 'text-ink group-hover:text-cobalt-text'
+                        }`}
+                      >
                         {category.title}
                       </h3>
                     </div>
@@ -104,12 +143,16 @@ export function HomePage() {
                       {availableCount} {availableCount === 1 ? 'topic' : 'topics'}
                     </span>
                     <span className="inline-flex items-center gap-1 font-label text-label-md text-cobalt-text whitespace-nowrap">
-                      <span>Choose</span>
+                      <span>{isOpen ? 'Close' : 'Choose'}</span>
                       <ArrowRight
                         size={14}
                         strokeWidth={1.75}
                         aria-hidden="true"
-                        className="transition-transform duration-150 group-hover:translate-x-0.5"
+                        className={`transition-transform duration-150 ${
+                          isOpen
+                            ? 'translate-x-0.5'
+                            : 'group-hover:translate-x-0.5'
+                        }`}
                       />
                     </span>
                   </div>
@@ -119,6 +162,12 @@ export function HomePage() {
           })}
         </div>
       </section>
+
+      <CategoryPopover
+        category={openCategory}
+        anchorEl={openAnchorEl}
+        onClose={handleClosePopover}
+      />
 
       {/* 02 — Test yourself (editorial quiz strip using mockApi getQuizStats) */}
       <section className="notebook-rule pt-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
