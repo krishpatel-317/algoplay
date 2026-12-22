@@ -14,6 +14,8 @@ import { GlassCard, IconTile, Tag } from '../components/ui'
 import { ArrayWorkspace } from '../components/array/ArrayWorkspace.jsx'
 import { NotFoundPage } from './NotFoundPage.jsx'
 
+const ARRAY_WORKSPACE_ENGINES = new Set(['array', 'search', 'sort'])
+
 export function TopicPage() {
   const { category: categoryId, group: groupId, item: itemId } = useParams()
   const category = getCategory(categoryId)
@@ -119,7 +121,7 @@ export function TopicPage() {
           </span>
         </div>
 
-        {item.engine === 'array' && item.built ? (
+        {ARRAY_WORKSPACE_ENGINES.has(item.engine) && item.built ? (
           <ArrayWorkspace key={item.id} />
         ) : (
           <div className="stage-grid-paper min-h-[300px] sm:min-h-[360px] px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">

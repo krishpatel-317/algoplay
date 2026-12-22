@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-22 (Built the four Array operation visualizers: access, insert, delete, traverse).
+Last updated: 2026-12-22 (Added Array Searching and Sorting visualizers: linear-search, binary-search, bubble-sort, selection-sort, insertion-sort, merge-sort, quick-sort).
 
 ## 1. File Trees
 
@@ -35,11 +35,16 @@ src/
 │       └── index.js
 ├── data/
 │   ├── arrayQuiz.js
+│   ├── arrayTopicsConfig.js
 │   ├── catalog.js
 │   └── codeSnippets.js
 ├── engine/
 │   ├── arraySteps.js
-│   └── arraySteps.test.js
+│   ├── arraySteps.test.js
+│   ├── searchSteps.js
+│   ├── searchSteps.test.js
+│   ├── sortSteps.js
+│   └── sortSteps.test.js
 ├── hooks/
 │   ├── useDocumentTitle.js
 │   └── useSimulation.js
@@ -275,7 +280,14 @@ nothing to commit, working tree clean
 - **Simulation Hook (`src/hooks/useSimulation.js`)**: Reusable playback controller (`index`, `play`, `pause`, `next`, `previous`, `reset`, `jumpTo`, `speed` 0.5x/1x/2x), reduced-motion autoplay guard, and timer cleanup on unmount.
 - **Visualizer & Workspace (`src/visualizers/ArrayVisualizer.jsx`, `src/components/array/*`)**: Single-step renderer with semantic colors + icon/text labels and empty-array state, `SegmentedTabs` operation switching, demo -> your turn -> custom run -> C++ code line highlighting -> inline 3-question `TopicQuiz`, and input validation (`src/utils/arrayValidation.js`, capacity 10, typed limit 8, result carry-forward).
 - **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Marked `array/operations/{access,insert,delete,traverse}` as `built: true` and mounted `<ArrayWorkspace key={item.id} />` inside the stage card.
-- **What is next**: Build the remaining Array visualizers (`searching` and `sorting`), Stack/Queue/Linked List/Tree/Graph engines and visualizers, and the full `/quiz` arena.
+- **What is next**: Build Stack, Queue, Linked List, Tree, and Graph engines and visualizers, plus the full `/quiz` arena.
+
+## 11. Array Searching & Sorting Visualizers (Done)
+
+- **Search & Sort Engines (`src/engine/searchSteps.js`, `src/engine/sortSteps.js`, plus `.test.js`)**: Pure step-generating functions (`linearSearchSteps`, `binarySearchSteps`, `bubbleSortSteps`, `selectionSortSteps`, `insertionSortSteps`, `mergeSortSteps`, `quickSortSteps`) matching the exact C++ control flow, tracking comparisons/swaps/writes and stable element `ids` across duplicates.
+- **Unified Topic Config & Validation (`src/data/arrayTopicsConfig.js`, `src/utils/arrayValidation.js`)**: Single config-driven `ArrayWorkspace.jsx` supporting all 11 Array topics (`operations`, `searching`, `sorting`), group-scoped `SegmentedTabs`, `OperationInput` target/array-only modes, and Binary Search unsorted guard with `"Sort my array"` action.
+- **Visualizer Enhancements (`src/visualizers/ArrayVisualizer.jsx`)**: Renders pointer badges, dimmed ruled-out cells, Insertion Sort's lifted `key` card, Merge Sort's `temp[]` buffer row, active ranges, comparison/swap/write counters, and stable layout animations for duplicate elements.
+- **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for all 7 Searching/Sorting items and mounted `ArrayWorkspace` for built `array`, `search`, and `sort` engines.
 
 ## 9. Problems & Unfinished Items / What Is Next
 

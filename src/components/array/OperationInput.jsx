@@ -1,15 +1,11 @@
-import { Play, RotateCcw } from 'lucide-react'
+import { ArrowUpDown, Play, RotateCcw } from 'lucide-react'
 import { Button, TextInput } from '../ui'
 
-const RUN_LABELS = {
-  access: 'Run access',
-  insert: 'Run insert',
-  delete: 'Run delete',
-  traverse: 'Run traverse',
-}
-
 export function OperationInput({
-  operation,
+  inputMode = 'array-only',
+  runLabel = 'Run',
+  capacity = 8,
+  showCapacityHint = false,
   arrayText,
   onArrayTextChange,
   arrayError,
@@ -19,13 +15,21 @@ export function OperationInput({
   valueText,
   onValueTextChange,
   valueError,
+  targetText,
+  onTargetTextChange,
+  targetError,
   disabled = false,
   isCapacityFull = false,
+  showSortMyArray = false,
+  onSortMyArray,
   onSubmit,
   onResetArray,
 }) {
-  const showIndex = operation !== 'traverse'
-  const showValue = operation === 'insert'
+  const showIndex =
+    inputMode === 'array-index' || inputMode === 'array-index-value'
+  const showValue = inputMode === 'array-index-value'
+  const showTarget = inputMode === 'array-target'
+  const hasSecondaryField = showIndex || showTarget
 
   return (
     <form
@@ -44,7 +48,9 @@ export function OperationInput({
           <p className="font-body text-body-sm text-muted">
             {disabled
               ? 'Skip the demo or wait for it to finish to edit values and run your own input.'
-              : 'Enter 1–8 comma-separated integers (-999 to 999). Capacity is 10.'}
+              : showCapacityHint
+                ? `Enter 1–8 comma-separated integers (-999 to 999). Capacity is ${capacity}.`
+                : 'Enter 1–8 comma-separated integers (-999 to 999).'}
           </p>
         </div>
       </div>
@@ -60,7 +66,7 @@ export function OperationInput({
           className={
             showIndex && showValue
               ? 'sm:col-span-2 lg:col-span-6'
-              : showIndex
+              : hasSecondaryField
                 ? 'sm:col-span-1 lg:col-span-8'
                 : 'sm:col-span-2 lg:col-span-12'
           }
@@ -94,6 +100,20 @@ export function OperationInput({
             inputClassName="font-code text-code-md"
           />
         ) : null}
+
+        {showTarget ? (
+          <TextInput
+            label="Target value"
+            placeholder="30"
+            inputMode="numeric"
+            value={targetText}
+            onChange={(e) => onTargetTextChange?.(e.target.value)}
+            error={targetError}
+            disabled={disabled}
+            className="lg:col-span-4"
+            inputClassName="font-code text-code-md"
+          />
+        ) : null}
       </div>
 
       <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -103,8 +123,20 @@ export function OperationInput({
           disabled={disabled || isCapacityFull}
           icon={<Play size={15} strokeWidth={1.75} />}
         >
-          {RUN_LABELS[operation] ?? 'Run'}
+          {runLabel}
         </Button>
+
+        {showSortMyArray ? (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={disabled}
+            onClick={onSortMyArray}
+            icon={<ArrowUpDown size={15} strokeWidth={1.75} />}
+          >
+            Sort my array
+          </Button>
+        ) : null}
 
         <Button
           type="button"

@@ -2,20 +2,14 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { HelpCircle, Sparkles, UserCheck } from 'lucide-react'
 import { ARRAY_QUIZ } from '../../data/arrayQuiz.js'
-import {
-  ARRAY_CAPACITY,
-  accessSteps,
-  deleteSteps,
-  insertSteps,
-  traverseSteps,
-} from '../../engine/arraySteps.js'
+import { ARRAY_TOPIC_CONFIG } from '../../data/arrayTopicsConfig.js'
 import { useSimulation } from '../../hooks/useSimulation.js'
 import {
   parseArrayInput,
   parseIndexInput,
   parseValueInput,
 } from '../../utils/arrayValidation.js'
-import { getItemPath } from '../../utils/catalogUtils.js'
+import { getGroup, getItemPath } from '../../utils/catalogUtils.js'
 import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx'
 import { Button, SegmentedTabs, Tag } from '../ui'
 import { CodePanel } from './CodePanel.jsx'
@@ -23,45 +17,11 @@ import { OperationInput } from './OperationInput.jsx'
 import { PlaybackControls } from './PlaybackControls.jsx'
 import { TopicQuiz } from './TopicQuiz.jsx'
 
-const PRESET_ARRAY = [10, 20, 30, 40, 50]
-const PRESET_ARRAY_TEXT = PRESET_ARRAY.join(', ')
-
-const PRESETS = {
-  access: { label: 'Access', indexText: '2', valueText: '' },
-  insert: { label: 'Insert', indexText: '2', valueText: '25' },
-  delete: { label: 'Delete', indexText: '1', valueText: '' },
-  traverse: { label: 'Traverse', indexText: '', valueText: '' },
-}
-
-const OPERATION_TABS = [
-  { value: 'access', label: 'Access' },
-  { value: 'insert', label: 'Insert' },
-  { value: 'delete', label: 'Delete' },
-  { value: 'traverse', label: 'Traverse' },
-]
-
-function buildSteps(operation, array, index, value) {
-  switch (operation) {
-    case 'access':
-      return accessSteps(array, index)
-    case 'insert':
-      return insertSteps(array, index, value, ARRAY_CAPACITY)
-    case 'delete':
-      return deleteSteps(array, index)
-    case 'traverse':
-    default:
-      return traverseSteps(array)
-  }
-}
-
-function buildDemoRun(operation) {
-  const preset = PRESETS[operation] ?? PRESETS.access
-  const idx = preset.indexText ? Number(preset.indexText) : 0
-  const val = preset.valueText ? Number(preset.valueText) : 0
+function buildDemoRun(config) {
   return {
     id: `demo-${Date.now()}`,
     type: 'demo',
-    steps: buildSteps(operation, PRESET_ARRAY, idx, val),
+    steps: config.buildSteps(config.demo),
     autoPlay: true,
   }
 }
@@ -69,27 +29,42 @@ function buildDemoRun(operation) {
 export function ArrayWorkspace({ operation: propOperation }) {
   const { item: paramOperation } = useParams()
   const navigate = useNavigate()
-  const operation = PRESETS[propOperation]
+  const topicId = ARRAY_TOPIC_CONFIG[propOperation]
     ? propOperation
-    : PRESETS[paramOperation]
+    : ARRAY_TOPIC_CONFIG[paramOperation]
       ? paramOperation
       : 'access'
-  const preset = PRESETS[operation]
+  const config = ARRAY_TOPIC_CONFIG[topicId]
+  const presetArrayText = config.demo.array.join(', ')
+
+  const group = getGroup('array', config.groupId)
+  const groupTabs = (group?.items ?? []).map((entry) => ({
+    value: entry.id,
+    label: entry.title,
+  }))
 
   const [phase, setPhase] = useState('demo')
-  const [run, setRun] = useState(() => buildDemoRun(operation))
+  const [run, setRun] = useState(() => buildDemoRun(config))
   const [codeUnlocked, setCodeUnlocked] = useState(false)
   const [quizOpen, setQuizOpen] = useState(false)
   const [appliedRunId, setAppliedRunId] = useState(null)
 
-  const [arrayText, setArrayText] = useState(PRESET_ARRAY_TEXT)
+  const [arrayText, setArrayText] = useState(presetArrayText)
   const [systemArrayText, setSystemArrayText] = useState(null)
-  const [indexText, setIndexText] = useState(preset.indexText)
-  const [valueText, setValueText] = useState(preset.valueText)
+  const [indexText, setIndexText] = useState(
+    config.demo.index !== undefined ? String(config.demo.index) : '',
+  )
+  const [valueText, setValueText] = useState(
+    config.demo.value !== undefined ? String(config.demo.value) : '',
+  )
+  const [targetText, setTargetText] = useState(
+    config.demo.target !== undefined ? String(config.demo.target) : '',
+  )
   const [touched, setTouched] = useState({
     array: false,
     index: false,
     value: false,
+    target: false,
   })
   const [submittedOnce, setSubmittedOnce] = useState(false)
 
@@ -102,11 +77,11 @@ export function ArrayWorkspace({ operation: propOperation }) {
     if (run.type === 'user' && finalStep && appliedRunId !== run.id) {
       setAppliedRunId(run.id)
       setCodeUnlocked(true)
-      if (operation === 'insert' || operation === 'delete') {
+      if (config.carryForwardResult) {
         const nextText = finalStep.array.join(', ')
         setArrayText(nextText)
         setSystemArrayText(nextText)
-        setTouched({ array: false, index: false, value: false })
+        setTouched({ array: false, index: false, value: false, target: false })
         setSubmittedOnce(false)
       }
     }
@@ -117,34 +92,56 @@ export function ArrayWorkspace({ operation: propOperation }) {
     onReachEnd: handleReachEnd,
   })
 
-  const isSystemGrown = systemArrayText !== null && arrayText === systemArrayText
+  const needsIndex =
+    config.inputMode === 'array-index' ||
+    config.inputMode === 'array-index-value'
+  const needsValue = config.inputMode === 'array-index-value'
+  const needsTarget = config.inputMode === 'array-target'
+
+  const isSystemGrown =
+    config.carryForwardResult &&
+    systemArrayText !== null &&
+    arrayText === systemArrayText
+
   const arrayValidation = parseArrayInput(arrayText, {
     isSystemGrown,
-    operation,
+    operation: topicId,
+    maxLength: 8,
+    requiresSorted: config.requiresSorted,
   })
   const parsedLength = arrayValidation.values ? arrayValidation.values.length : 0
   const indexValidation = parseIndexInput(indexText, {
-    operation,
+    operation: topicId,
     arrayLength: parsedLength,
+    required: needsIndex,
   })
-  const valueValidation = parseValueInput(valueText, { operation })
+  const valueValidation = parseValueInput(valueText, { required: needsValue })
+  const targetValidation = parseValueInput(targetText, {
+    required: needsTarget,
+  })
 
   const isCapacityFull =
-    operation === 'insert' &&
+    topicId === 'insert' &&
     Array.isArray(arrayValidation.values) &&
-    arrayValidation.values.length >= ARRAY_CAPACITY
+    arrayValidation.values.length >= config.capacity
 
   const showArrayError =
     touched.array ||
     submittedOnce ||
     isCapacityFull ||
-    (isSystemGrown && arrayText.trim() === '' && operation !== 'insert')
+    (isSystemGrown && arrayText.trim() === '' && topicId !== 'insert')
   const showIndexError = touched.index || submittedOnce
   const showValueError = touched.value || submittedOnce
+  const showTargetError = touched.target || submittedOnce
 
-  const handleOperationTabChange = (nextOp) => {
-    if (nextOp !== operation) {
-      navigate(getItemPath('array', 'operations', nextOp))
+  const showSortMyArray =
+    config.requiresSorted &&
+    arrayValidation.isUnsorted &&
+    Array.isArray(arrayValidation.values)
+
+  const handleGroupTabChange = (nextId) => {
+    if (nextId !== topicId) {
+      navigate(getItemPath('array', config.groupId, nextId))
     }
   }
 
@@ -155,7 +152,7 @@ export function ArrayWorkspace({ operation: propOperation }) {
 
   const handleReplayDemo = () => {
     setPhase('demo')
-    setRun(buildDemoRun(operation))
+    setRun(buildDemoRun(config))
   }
 
   const handleArrayChange = (nextText) => {
@@ -177,35 +174,55 @@ export function ArrayWorkspace({ operation: propOperation }) {
     setTouched((prev) => ({ ...prev, value: true }))
   }
 
+  const handleTargetChange = (nextText) => {
+    simulation.pause()
+    setTargetText(nextText)
+    setTouched((prev) => ({ ...prev, target: true }))
+  }
+
+  const handleSortMyArray = () => {
+    if (!Array.isArray(arrayValidation.values)) return
+    simulation.pause()
+    const sorted = [...arrayValidation.values].sort((a, b) => a - b)
+    setArrayText(sorted.join(', '))
+    setSystemArrayText(null)
+    setTouched((prev) => ({ ...prev, array: false }))
+    setSubmittedOnce(false)
+  }
+
   const handleResetArray = () => {
     simulation.pause()
-    setArrayText(PRESET_ARRAY_TEXT)
+    setArrayText(presetArrayText)
     setSystemArrayText(null)
-    setIndexText(preset.indexText)
-    setValueText(preset.valueText)
-    setTouched({ array: false, index: false, value: false })
+    setIndexText(config.demo.index !== undefined ? String(config.demo.index) : '')
+    setValueText(config.demo.value !== undefined ? String(config.demo.value) : '')
+    setTargetText(
+      config.demo.target !== undefined ? String(config.demo.target) : '',
+    )
+    setTouched({ array: false, index: false, value: false, target: false })
     setSubmittedOnce(false)
   }
 
   const handleRunSubmit = () => {
     setSubmittedOnce(true)
-    setTouched({ array: true, index: true, value: true })
+    setTouched({ array: true, index: true, value: true, target: true })
 
     if (
       arrayValidation.error ||
       !arrayValidation.values ||
       indexValidation.error ||
-      valueValidation.error
+      valueValidation.error ||
+      targetValidation.error
     ) {
       return
     }
 
-    const nextSteps = buildSteps(
-      operation,
-      arrayValidation.values,
-      indexValidation.value ?? 0,
-      valueValidation.value ?? 0,
-    )
+    const nextSteps = config.buildSteps({
+      array: arrayValidation.values,
+      index: indexValidation.value ?? 0,
+      value: valueValidation.value ?? 0,
+      target: targetValidation.value ?? 0,
+    })
 
     setPhase('user')
     setRun({
@@ -220,15 +237,15 @@ export function ArrayWorkspace({ operation: propOperation }) {
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      {/* Operation switcher + current phase tag */}
+      {/* Group topic switcher + current phase tag */}
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
         <SegmentedTabs
-          idPrefix="array-op"
-          label="Array operation"
+          idPrefix={`array-${config.groupId}`}
+          label={`${group?.title ?? 'Array'} topics`}
           size="sm"
-          value={operation}
-          onChange={handleOperationTabChange}
-          options={OPERATION_TABS}
+          value={topicId}
+          onChange={handleGroupTabChange}
+          options={groupTabs}
         />
 
         <div className="flex items-center gap-2">
@@ -253,7 +270,8 @@ export function ArrayWorkspace({ operation: propOperation }) {
         <div className="w-full flex-1 flex items-center justify-center">
           <ArrayVisualizer
             step={simulation.step}
-            capacity={ARRAY_CAPACITY}
+            capacity={config.capacity}
+            showCapacity={config.groupId === 'operations'}
           />
         </div>
 
@@ -284,9 +302,12 @@ export function ArrayWorkspace({ operation: propOperation }) {
         onReplayDemo={handleReplayDemo}
       />
 
-      {/* Operation input form */}
+      {/* Operation / algorithm input form */}
       <OperationInput
-        operation={operation}
+        inputMode={config.inputMode}
+        runLabel={config.runLabel}
+        capacity={config.capacity}
+        showCapacityHint={config.groupId === 'operations'}
         arrayText={arrayText}
         onArrayTextChange={handleArrayChange}
         arrayError={showArrayError ? arrayValidation.error : ''}
@@ -296,8 +317,13 @@ export function ArrayWorkspace({ operation: propOperation }) {
         valueText={valueText}
         onValueTextChange={handleValueChange}
         valueError={showValueError ? valueValidation.error : ''}
+        targetText={targetText}
+        onTargetTextChange={handleTargetChange}
+        targetError={showTargetError ? targetValidation.error : ''}
         disabled={phase === 'demo'}
         isCapacityFull={isCapacityFull}
+        showSortMyArray={showSortMyArray}
+        onSortMyArray={handleSortMyArray}
         onSubmit={handleRunSubmit}
         onResetArray={handleResetArray}
       />
@@ -306,7 +332,7 @@ export function ArrayWorkspace({ operation: propOperation }) {
       {codeUnlocked ? (
         <div className="flex flex-col gap-gutter-md pt-gutter-xs border-t border-ink/12">
           <CodePanel
-            operation={operation}
+            operation={topicId}
             activeLine={simulation.step?.line}
           />
 
@@ -323,9 +349,9 @@ export function ArrayWorkspace({ operation: propOperation }) {
 
           {quizOpen ? (
             <TopicQuiz
-              key={operation}
-              title={preset.label}
-              questions={ARRAY_QUIZ[operation] ?? []}
+              key={topicId}
+              title={config.label}
+              questions={ARRAY_QUIZ[topicId] ?? []}
             />
           ) : null}
         </div>
