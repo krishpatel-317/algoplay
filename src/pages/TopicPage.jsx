@@ -11,6 +11,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { TopicPill } from '../components/TopicPill.jsx'
 import { GlassCard, IconTile, Tag } from '../components/ui'
+import { ArrayWorkspace } from '../components/array/ArrayWorkspace.jsx'
 import { NotFoundPage } from './NotFoundPage.jsx'
 
 export function TopicPage() {
@@ -118,36 +119,40 @@ export function TopicPage() {
           </span>
         </div>
 
-        <div className="stage-grid-paper min-h-[300px] sm:min-h-[360px] px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">
-          <IconTile tone={isSoon ? 'amber' : 'cobalt'}>
-            {isSoon ? <Clock /> : <Wrench />}
-          </IconTile>
+        {item.engine === 'array' && item.built ? (
+          <ArrayWorkspace key={item.id} />
+        ) : (
+          <div className="stage-grid-paper min-h-[300px] sm:min-h-[360px] px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">
+            <IconTile tone={isSoon ? 'amber' : 'cobalt'}>
+              {isSoon ? <Clock /> : <Wrench />}
+            </IconTile>
 
-          <div className="flex flex-col gap-1.5 max-w-[46ch]">
-            <h2 className="font-headline text-headline-md text-ink">
-              {isSoon
-                ? `${item.title} is coming soon`
-                : isUnderConstruction
-                  ? `The ${item.title} visualizer is under construction`
-                  : `${item.title} visualizer ready`}
-            </h2>
-            <p className="font-body text-body-md text-muted">
-              {isSoon
-                ? `This topic is queued after the core ${category.title.toLowerCase()} visualizers land. Head back to explore available topics in ${category.title}.`
-                : isUnderConstruction
-                  ? 'Step-by-step animation frames, Java/Python/C++ trace lines, and the playback dock will mount right on this grid canvas.'
-                  : `Engine ${item.engine} (${item.preset}) is ready to mount.`}
-            </p>
+            <div className="flex flex-col gap-1.5 max-w-[46ch]">
+              <h2 className="font-headline text-headline-md text-ink">
+                {isSoon
+                  ? `${item.title} is coming soon`
+                  : isUnderConstruction
+                    ? `The ${item.title} visualizer is under construction`
+                    : `${item.title} visualizer ready`}
+              </h2>
+              <p className="font-body text-body-md text-muted">
+                {isSoon
+                  ? `This topic is queued after the core ${category.title.toLowerCase()} visualizers land. Head back to explore available topics in ${category.title}.`
+                  : isUnderConstruction
+                    ? 'Step-by-step animation frames, Java/Python/C++ trace lines, and the playback dock will mount right on this grid canvas.'
+                    : `Engine ${item.engine} (${item.preset}) is ready to mount.`}
+              </p>
+            </div>
+
+            <Link
+              to={`/topics/${category.id}`}
+              className="glass-interactive inline-flex items-center gap-gutter-sm min-h-[40px] px-gutter-md py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-md"
+            >
+              <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+              <span>Back to {category.title}</span>
+            </Link>
           </div>
-
-          <Link
-            to={`/topics/${category.id}`}
-            className="glass-interactive inline-flex items-center gap-gutter-sm min-h-[40px] px-gutter-md py-gutter-sm rounded bg-white text-ink border border-control-border font-label text-label-md"
-          >
-            <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>Back to {category.title}</span>
-          </Link>
-        </div>
+        )}
       </GlassCard>
 
       {/* Previous / Next available items within this group */}

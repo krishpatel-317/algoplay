@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-21 (Hero search/Open Visualizer pill match + luminous white flare glow on hover and touch for .glass-interactive cards and controls).
+Last updated: 2026-12-22 (Built the four Array operation visualizers: access, insert, delete, traverse).
 
 ## 1. File Trees
 
@@ -13,6 +13,12 @@ src/
 ├── components/
 │   ├── .gitkeep
 │   ├── AppBackground.jsx
+│   ├── array/
+│   │   ├── ArrayWorkspace.jsx
+│   │   ├── CodePanel.jsx
+│   │   ├── OperationInput.jsx
+│   │   ├── PlaybackControls.jsx
+│   │   └── TopicQuiz.jsx
 │   ├── layout/
 │   │   └── AppNavbar.jsx
 │   └── ui/
@@ -28,11 +34,15 @@ src/
 │       ├── TextInput.jsx
 │       └── index.js
 ├── data/
-│   └── .gitkeep
+│   ├── arrayQuiz.js
+│   ├── catalog.js
+│   └── codeSnippets.js
 ├── engine/
-│   └── .gitkeep
+│   ├── arraySteps.js
+│   └── arraySteps.test.js
 ├── hooks/
-│   └── .gitkeep
+│   ├── useDocumentTitle.js
+│   └── useSimulation.js
 ├── pages/
 │   ├── .gitkeep
 │   └── StyleguidePage.jsx
@@ -42,9 +52,13 @@ src/
 │   ├── .gitkeep
 │   └── glass.css
 ├── utils/
+│   ├── arrayValidation.js
+│   ├── arrayValidation.test.js
+│   ├── catalogUtils.js
+│   ├── catalogUtils.test.js
 │   └── glassMode.js
 └── visualizers/
-    └── .gitkeep
+    └── ArrayVisualizer.jsx
 ```
 
 ### `.agents/skills/` (depth 2)
@@ -254,6 +268,14 @@ nothing to commit, working tree clean
   - Cobalt-text primary button (`#1D4ED8`): rest **6.70:1**, hover (`16% white`) **4.84:1**, press (`20% black`) **9.02:1** *(changed from `#2563EB` which dropped to 3.89:1 under 16% white veil)*.
   - Dark button (`#0F172A`): hover (`16% white`) **11.04:1**, press (`20% black`) **18.66:1**.
 - **Live Chrome DevTools check (device-mode tap, reduced-motion, keyboard focus):** **Pending manual check** — Chrome remote debugging (`DevToolsActivePort`) was unavailable in this session.
+
+## 10. Array Operations Visualizers (Done)
+
+- **Engine (`src/engine/arraySteps.js`, `src/engine/arraySteps.test.js`)**: Pure step-generating functions `accessSteps`, `insertSteps`, `deleteSteps`, `traverseSteps` returning immutable `{ array, size, highlights, labels, note, line }` snapshots.
+- **Simulation Hook (`src/hooks/useSimulation.js`)**: Reusable playback controller (`index`, `play`, `pause`, `next`, `previous`, `reset`, `jumpTo`, `speed` 0.5x/1x/2x), reduced-motion autoplay guard, and timer cleanup on unmount.
+- **Visualizer & Workspace (`src/visualizers/ArrayVisualizer.jsx`, `src/components/array/*`)**: Single-step renderer with semantic colors + icon/text labels and empty-array state, `SegmentedTabs` operation switching, demo -> your turn -> custom run -> C++ code line highlighting -> inline 3-question `TopicQuiz`, and input validation (`src/utils/arrayValidation.js`, capacity 10, typed limit 8, result carry-forward).
+- **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Marked `array/operations/{access,insert,delete,traverse}` as `built: true` and mounted `<ArrayWorkspace key={item.id} />` inside the stage card.
+- **What is next**: Build the remaining Array visualizers (`searching` and `sorting`), Stack/Queue/Linked List/Tree/Graph engines and visualizers, and the full `/quiz` arena.
 
 ## 9. Problems & Unfinished Items / What Is Next
 
