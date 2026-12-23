@@ -31,44 +31,44 @@ export const ARRAY_QUIZ = {
     },
     {
       id: 'access-q3',
-      prompt: 'In accessAt(arr, n, index), what happens if index < 0 or index >= n?',
+      prompt: 'In accessAt(v, index), what happens if index is negative or >= v.size()?',
       options: [
-        { id: 'a', text: 'It wraps around to the other end of the array.' },
+        { id: 'a', text: 'It wraps around to the other end of the vector.' },
         { id: 'b', text: 'It returns 0 silently.' },
-        { id: 'c', text: 'It throws std::out_of_range.' },
+        { id: 'c', text: 'v.at(index) throws std::out_of_range.' },
         { id: 'd', text: 'It appends a new slot at index.' },
       ],
       answerId: 'c',
       explanation:
-        'The bounds check guards against invalid memory reads by throwing std::out_of_range("bad index") before reading arr[index].',
+        'Unlike v[index], std::vector::at(index) performs bounds checking and throws std::out_of_range on invalid indices.',
     },
   ],
   insert: [
     {
       id: 'insert-q1',
-      prompt: 'Why does the insertAt shift loop run backward from i = n down to index + 1?',
+      prompt: 'When calling v.insert(v.begin() + index, value), why must elements from index onward shift right?',
       options: [
-        { id: 'a', text: 'To avoid overwriting elements before they are copied right.' },
-        { id: 'b', text: 'Because C++ forbids incrementing loop variables.' },
-        { id: 'c', text: 'To sort the array while inserting.' },
-        { id: 'd', text: 'To shrink the array capacity by 1.' },
+        { id: 'a', text: 'To open a contiguous slot at index without overwriting existing values.' },
+        { id: 'b', text: 'Because std::vector elements are stored unsorted by address.' },
+        { id: 'c', text: 'To sort the vector while inserting.' },
+        { id: 'd', text: 'To shrink the vector capacity by 1.' },
       ],
       answerId: 'a',
       explanation:
-        'Shifting from right to left moves arr[n - 1] into the empty slot arr[n] first, keeping earlier values intact until their turn to move.',
+        'Vectors keep elements contiguous in memory, so v.insert() shifts later elements right from the back forward to make room.',
     },
     {
       id: 'insert-q2',
-      prompt: 'Which insertion index requires zero element shifts?',
+      prompt: 'Which insertion index requires zero element shifts in v.insert()?',
       options: [
         { id: 'a', text: 'index = 0' },
-        { id: 'b', text: 'index = n / 2' },
-        { id: 'c', text: 'index = n (at the end)' },
+        { id: 'b', text: 'index = v.size() / 2' },
+        { id: 'c', text: 'index = v.size() (at the end)' },
         { id: 'd', text: 'Every insertion shifts at least one element.' },
       ],
       answerId: 'c',
       explanation:
-        'When index == n, the condition i > index is false on the first check, so the value is written directly into arr[n] in O(1) time.',
+        'Inserting at v.end() (index == v.size()) places the new value after the last element with zero shifts (amortized O(1)).',
     },
     {
       id: 'insert-q3',
@@ -87,29 +87,29 @@ export const ARRAY_QUIZ = {
   delete: [
     {
       id: 'delete-q1',
-      prompt: 'In deleteAt(arr, n, index), which direction do elements shift after index?',
+      prompt: 'Inside v.erase(v.begin() + index), which direction do elements after index shift?',
       options: [
-        { id: 'a', text: 'Left: arr[i] = arr[i + 1] from index up to n - 2.' },
-        { id: 'b', text: 'Right: arr[i] = arr[i - 1] from n down to index.' },
+        { id: 'a', text: 'Left by one slot, keeping remaining elements contiguous.' },
+        { id: 'b', text: 'Right by one slot.' },
         { id: 'c', text: 'Only the last element swaps with index.' },
         { id: 'd', text: 'No elements move; the slot stays blank.' },
       ],
       answerId: 'a',
       explanation:
-        'Moving left fills the deleted slot immediately and keeps the remaining elements contiguous without gaps.',
+        'Erasing at index shifts elements from index + 1..end one position left so the vector stays contiguous with no gaps.',
     },
     {
       id: 'delete-q2',
-      prompt: 'What happens when you delete the last valid element at index = n - 1?',
+      prompt: 'What happens when v.erase() removes the last element at index = v.size() - 1?',
       options: [
-        { id: 'a', text: 'All n - 1 elements shift right.' },
-        { id: 'b', text: 'Zero shifts happen; n is simply decremented by 1.' },
+        { id: 'a', text: 'All earlier elements shift right.' },
+        { id: 'b', text: 'Zero shifts happen; the vector size simply decreases by 1 in O(1) time.' },
         { id: 'c', text: 'deleteAt returns false.' },
-        { id: 'd', text: 'Index n - 1 becomes negative.' },
+        { id: 'd', text: 'Index v.size() - 1 becomes negative.' },
       ],
       answerId: 'b',
       explanation:
-        'The loop condition i < n - 1 is false when index == n - 1, so no shifts run and --n logically removes the final slot in O(1) time.',
+        'Nothing follows the last element, so erasing the back item takes O(1) time with zero left shifts.',
     },
     {
       id: 'delete-q3',
@@ -141,44 +141,44 @@ export const ARRAY_QUIZ = {
     },
     {
       id: 'traverse-q2',
-      prompt: 'Why does traverse(arr, n) require O(1) extra space?',
+      prompt: 'Why does for (int x : v) require only O(1) extra space?',
       options: [
-        { id: 'a', text: 'It allocates a copy of the array of size n.' },
-        { id: 'b', text: 'It only uses a single loop counter variable i regardless of n.' },
+        { id: 'a', text: 'It allocates a copy of the whole vector of size n.' },
+        { id: 'b', text: 'It only holds one loop element x and iterator state regardless of n.' },
         { id: 'c', text: 'It deletes each element after printing it.' },
         { id: 'd', text: 'It stores visited elements in a stack.' },
       ],
       answerId: 'b',
       explanation:
-        'Only a constant amount of memory (the index variable i) is needed during the loop, no matter how large n is.',
+        'A range-based for loop steps through v using a constant amount of temporary state, independent of vector size n.',
     },
     {
       id: 'traverse-q3',
-      prompt: 'What happens in traverse(arr, n) when n = 0?',
+      prompt: 'What happens in for (int x : v) when the vector v is empty?',
       options: [
-        { id: 'a', text: 'It prints arr[0] once and then stops.' },
+        { id: 'a', text: 'It prints v[0] once and then stops.' },
         { id: 'b', text: 'It runs an infinite loop.' },
-        { id: 'c', text: 'The condition i < 0 is false immediately, so zero elements are printed.' },
+        { id: 'c', text: 'v.begin() == v.end(), so the loop body runs zero times.' },
         { id: 'd', text: 'It throws std::out_of_range.' },
       ],
       answerId: 'c',
       explanation:
-        'At i = 0, 0 < 0 evaluates to false before entering the loop body, safely visiting 0 elements.',
+        'For an empty vector, begin() equals end(), so the range-for loop finishes immediately without printing.',
     },
   ],
   'linear-search': [
     {
       id: 'linear-q1',
-      prompt: 'When does Linear Search stop early before reaching the end of the array?',
+      prompt: 'When does std::find(v.begin(), v.end(), target) stop scanning early?',
       options: [
         { id: 'a', text: 'As soon as it encounters an element larger than target.' },
-        { id: 'b', text: 'Immediately when arr[i] == target is true.' },
+        { id: 'b', text: 'Immediately at the first iterator position where *it == target.' },
         { id: 'c', text: 'After checking the middle index.' },
-        { id: 'd', text: 'It never stops early; it always scans all n items.' },
+        { id: 'd', text: 'It never stops early; it always scans to v.end().' },
       ],
       answerId: 'b',
       explanation:
-        'Returning i as soon as arr[i] == target skips the remaining elements, giving O(1) best-case time when the target is at index 0.',
+        'std::find walks sequentially and returns the first iterator matching target, giving O(1) best-case time if target is at v[0].',
     },
     {
       id: 'linear-q2',
@@ -210,42 +210,42 @@ export const ARRAY_QUIZ = {
   'binary-search': [
     {
       id: 'binary-q1',
-      prompt: 'Why must the array be sorted before running Binary Search?',
+      prompt: 'Why must v be sorted before calling std::lower_bound(v.begin(), v.end(), target)?',
       options: [
-        { id: 'a', text: 'So comparing arr[mid] with target guarantees which half can be safely discarded.' },
-        { id: 'b', text: 'Because C++ cannot compute mid on unsorted arrays.' },
+        { id: 'a', text: 'So comparing the midpoint against target guarantees which half can be safely discarded.' },
+        { id: 'b', text: 'Because C++ iterators cannot advance on unsorted vectors.' },
         { id: 'c', text: 'To make sure duplicates are removed automatically.' },
         { id: 'd', text: 'To reduce space complexity from O(n) to O(1).' },
       ],
       answerId: 'a',
       explanation:
-        'In a sorted array, if arr[mid] < target, every element to the left of mid is also < target and can be ruled out without inspecting it.',
+        'Sorted order guarantees that checking the middle element rules out either the entire left or right half in logarithmic time.',
     },
     {
       id: 'binary-q2',
-      prompt: 'Why is mid computed as low + (high - low) / 2 instead of (low + high) / 2?',
+      prompt: 'Why does binarySearch still check if (it == v.end() || *it != target) after std::lower_bound?',
       options: [
-        { id: 'a', text: 'It rounds up instead of down.' },
-        { id: 'b', text: 'It prevents signed integer overflow when low + high exceeds INT_MAX.' },
-        { id: 'c', text: 'It makes the loop run in O(1) time.' },
-        { id: 'd', text: 'It handles negative indices.' },
+        { id: 'a', text: 'Because std::lower_bound returns the first element >= target, which may differ from target or be v.end().' },
+        { id: 'b', text: 'Because std::lower_bound sorts the vector as a side effect.' },
+        { id: 'c', text: 'To make the search run in O(1) time.' },
+        { id: 'd', text: 'Because iterators return -1 when dereferenced.' },
       ],
-      answerId: 'b',
+      answerId: 'a',
       explanation:
-        'Subtracting high - low keeps intermediate values within the array index range so adding low never overflows.',
+        'If target is absent, lower_bound points either to the first value greater than target or to v.end()—so *it != target catches absent values.',
     },
     {
       id: 'binary-q3',
-      prompt: 'What happens in Binary Search when low > high?',
+      prompt: 'What does int(it - v.begin()) compute once *it == target is confirmed?',
       options: [
-        { id: 'a', text: 'low and high swap values and the search restarts.' },
-        { id: 'b', text: 'The remaining search window is empty, so binarySearch returns -1.' },
-        { id: 'c', text: 'It returns arr[low].' },
-        { id: 'd', text: 'It falls back to Linear Search.' },
+        { id: 'a', text: 'The value stored at *it.' },
+        { id: 'b', text: 'The 0-based index of the found element.' },
+        { id: 'c', text: 'The capacity of the vector.' },
+        { id: 'd', text: 'Always -1.' },
       ],
       answerId: 'b',
       explanation:
-        'Once low crosses past high, zero candidate indices remain and the function returns -1 to indicate not found.',
+        'Subtracting two random-access vector iterators gives the element distance (0-based index) from the start of v.',
     },
   ],
   'bubble-sort': [

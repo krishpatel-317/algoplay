@@ -20,19 +20,19 @@ export function accessSteps(inputArray, index) {
     createStep({
       array: arr,
       size: n,
-      note: `Start accessAt(arr, n = ${n}, index = ${index}).`,
+      note: `Start accessAt(v, index = ${index}) on vector of size ${n}.`,
       line: 'signature',
     }),
   )
 
   if (!Number.isInteger(index) || index < 0 || index >= n) {
-    const validRange = n > 0 ? `0 to ${n - 1}` : 'none (array is empty)'
+    const validRange = n > 0 ? `0 to ${n - 1}` : 'none (vector is empty)'
     steps.push(
       createStep({
         array: arr,
         size: n,
-        note: `Index ${index} is out of bounds for size ${n} (valid range: ${validRange}). Throwing std::out_of_range.`,
-        line: 'bounds',
+        note: `v.at(${index}) checks bounds: index ${index} is out of range for size ${n} (valid: ${validRange}) and throws std::out_of_range.`,
+        line: 'return',
       }),
     )
     return steps
@@ -44,8 +44,8 @@ export function accessSteps(inputArray, index) {
       size: n,
       highlights: { [index]: 'compare' },
       labels: { [index]: 'check' },
-      note: `Bounds check passes: 0 <= ${index} < ${n}.`,
-      line: 'bounds',
+      note: `v.at(${index}) checks bounds (0 <= ${index} < ${n}) before reading.`,
+      line: 'return',
     }),
   )
 
@@ -55,7 +55,7 @@ export function accessSteps(inputArray, index) {
       size: n,
       highlights: { [index]: 'done' },
       labels: { [index]: `value = ${arr[index]}` },
-      note: `Direct O(1) lookup: return arr[${index}] (${arr[index]}).`,
+      note: `Direct O(1) lookup: v.at(${index}) returns ${arr[index]}.`,
       line: 'return',
     }),
   )
@@ -72,7 +72,7 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
     createStep({
       array: arr,
       size: n,
-      note: `Start insertAt(arr, n = ${n}, capacity = ${capacity}, index = ${index}, value = ${value}).`,
+      note: `Start insertAt(v, index = ${index}, value = ${value}) on vector of size ${n}.`,
       line: 'signature',
     }),
   )
@@ -82,7 +82,7 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
       createStep({
         array: arr,
         size: n,
-        note: `Array is at full capacity (${n} >= ${capacity}). Cannot insert; returning false.`,
+        note: `AlgoPlay size limit reached (${n} >= ${capacity}). Cannot insert; returning false.`,
         line: 'bounds',
       }),
     )
@@ -107,7 +107,7 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
       size: n,
       highlights: index < n ? { [index]: 'compare' } : {},
       labels: index < n ? { [index]: 'target' } : {},
-      note: `Capacity (${n} < ${capacity}) and index (0 <= ${index} <= ${n}) are valid.`,
+      note: `Limit (${n} < ${capacity}) and index (0 <= ${index} <= ${n}) are valid.`,
       line: 'bounds',
     }),
   )
@@ -121,8 +121,8 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
         size: n,
         highlights: { [n]: 'active' },
         labels: { [n]: `slot ${n}` },
-        note: `Loop condition i > ${index} is false (${n} > ${index}); no elements need to shift.`,
-        line: 'loop',
+        note: `Happening inside v.insert(): inserting at the end (index ${n}), so no elements need to shift.`,
+        line: 'call-insert',
       }),
     )
   } else {
@@ -132,9 +132,9 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
           array: working,
           size: n,
           highlights: { [i]: 'active', [i - 1]: 'compare' },
-          labels: { [i]: `i = ${i}`, [i - 1]: 'from' },
-          note: `Loop i = ${i} (> ${index}): prepare to shift arr[${i - 1}] (${working[i - 1]}) right into arr[${i}].`,
-          line: 'loop',
+          labels: { [i]: `slot ${i}`, [i - 1]: 'from' },
+          note: `Happening inside v.insert(): prepare to shift v[${i - 1}] (${working[i - 1]}) right into v[${i}].`,
+          line: 'call-insert',
         }),
       )
 
@@ -145,8 +145,8 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
           size: n,
           highlights: { [i]: 'shift', [i - 1]: 'shift' },
           labels: { [i]: `← ${working[i]}`, [i - 1]: 'copied' },
-          note: `Shift right: arr[${i}] = arr[${i - 1}] (${working[i]}).`,
-          line: 'shift',
+          note: `Happening inside v.insert(): shift element right to v[${i}] = ${working[i]}.`,
+          line: 'call-insert',
         }),
       )
     }
@@ -156,8 +156,8 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
         size: n,
         highlights: { [index]: 'active' },
         labels: { [index]: `slot ${index}` },
-        note: `Loop condition i > ${index} is false (i = ${index}), so the shift loop ends.`,
-        line: 'loop',
+        note: `Happening inside v.insert(): shifting finished, opening slot ${index}.`,
+        line: 'call-insert',
       }),
     )
   }
@@ -169,8 +169,8 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
       size: n,
       highlights: { [index]: 'active' },
       labels: { [index]: `write ${value}` },
-      note: `Write new value: arr[${index}] = ${value}.`,
-      line: 'assign',
+      note: `Happening inside v.insert(): place ${value} at v[${index}].`,
+      line: 'call-insert',
     }),
   )
 
@@ -181,8 +181,8 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
       size: n,
       highlights: { [index]: 'done' },
       labels: { [index]: 'inserted' },
-      note: `Increment logical size n to ${n}.`,
-      line: 'increment',
+      note: `Happening inside v.insert(): vector size is now ${n}.`,
+      line: 'call-insert',
     }),
   )
 
@@ -209,7 +209,7 @@ export function deleteSteps(inputArray, index) {
     createStep({
       array: arr,
       size: n,
-      note: `Start deleteAt(arr, n = ${n}, index = ${index}).`,
+      note: `Start deleteAt(v, index = ${index}) on vector of size ${n}.`,
       line: 'signature',
     }),
   )
@@ -219,7 +219,7 @@ export function deleteSteps(inputArray, index) {
       createStep({
         array: arr,
         size: n,
-        note: 'Array is already empty (n = 0). Cannot delete; returning false.',
+        note: 'Vector is already empty (size = 0). Cannot erase; returning false.',
         line: 'bounds',
       }),
     )
@@ -245,7 +245,7 @@ export function deleteSteps(inputArray, index) {
       size: n,
       highlights: { [index]: 'shift' },
       labels: { [index]: 'remove' },
-      note: `Bounds valid (0 <= ${index} < ${n}). Target to remove is arr[${index}] = ${removedValue}.`,
+      note: `Bounds valid (0 <= ${index} < ${n}). Target to erase is v[${index}] = ${removedValue}.`,
       line: 'bounds',
     }),
   )
@@ -259,8 +259,8 @@ export function deleteSteps(inputArray, index) {
         size: n,
         highlights: { [index]: 'shift' },
         labels: { [index]: 'last' },
-        note: `Loop condition i < n - 1 (${index} < ${n - 1}) is false; no elements need to shift left.`,
-        line: 'loop',
+        note: `Happening inside v.erase(): erasing the last element (index ${index}), so no elements need to shift left.`,
+        line: 'call-erase',
       }),
     )
   } else {
@@ -270,9 +270,9 @@ export function deleteSteps(inputArray, index) {
           array: working,
           size: n,
           highlights: { [i]: 'active', [i + 1]: 'compare' },
-          labels: { [i]: `i = ${i}`, [i + 1]: 'next' },
-          note: `Loop i = ${i} (< ${n - 1}): prepare to overwrite arr[${i}] with arr[${i + 1}] (${working[i + 1]}).`,
-          line: 'loop',
+          labels: { [i]: `slot ${i}`, [i + 1]: 'next' },
+          note: `Happening inside v.erase(): prepare to overwrite v[${i}] with v[${i + 1}] (${working[i + 1]}).`,
+          line: 'call-erase',
         }),
       )
 
@@ -283,8 +283,8 @@ export function deleteSteps(inputArray, index) {
           size: n,
           highlights: { [i]: 'shift', [i + 1]: 'shift' },
           labels: { [i]: `← ${working[i]}`, [i + 1]: 'shifted' },
-          note: `Shift left: arr[${i}] = arr[${i + 1}] (${working[i]}).`,
-          line: 'shift',
+          note: `Happening inside v.erase(): shift left v[${i}] = v[${i + 1}] (${working[i]}).`,
+          line: 'call-erase',
         }),
       )
     }
@@ -292,8 +292,8 @@ export function deleteSteps(inputArray, index) {
       createStep({
         array: working,
         size: n,
-        note: `Loop condition i < n - 1 is false (${n - 1} < ${n - 1}), so the shift loop ends.`,
-        line: 'loop',
+        note: `Happening inside v.erase(): left shifting finished.`,
+        line: 'call-erase',
       }),
     )
   }
@@ -309,9 +309,9 @@ export function deleteSteps(inputArray, index) {
       labels: n > 0 && index < n ? { [index]: 'shifted' } : {},
       note:
         n === 0
-          ? 'Decrement logical size n to 0. All elements removed.'
-          : `Decrement logical size n to ${n}. Trailing duplicate slot is removed from view.`,
-      line: 'decrement',
+          ? 'Happening inside v.erase(): vector size shrinks to 0. All elements removed.'
+          : `Happening inside v.erase(): vector size shrinks to ${n} and trailing slot is removed.`,
+      line: 'call-erase',
     }),
   )
 
@@ -341,7 +341,7 @@ export function traverseSteps(inputArray) {
     createStep({
       array: arr,
       size: n,
-      note: `Start traverse(arr, n = ${n}).`,
+      note: `Start traverse(v) on vector of size ${n}.`,
       line: 'signature',
     }),
   )
@@ -351,7 +351,7 @@ export function traverseSteps(inputArray) {
       createStep({
         array: arr,
         size: n,
-        note: 'Loop condition i < 0 is false; array is empty.',
+        note: 'Vector is empty, so range-for loop runs zero times.',
         line: 'loop',
       }),
     )
@@ -379,8 +379,8 @@ export function traverseSteps(inputArray) {
         array: arr,
         size: n,
         highlights: { ...doneHighlights, [i]: 'compare' },
-        labels: { ...doneLabels, [i]: `i = ${i}` },
-        note: `Check loop condition: i = ${i} < ${n} is true.`,
+        labels: { ...doneLabels, [i]: `x = ${arr[i]}` },
+        note: `Range-for advances to element v[${i}] (${arr[i]}).`,
         line: 'loop',
       }),
     )
@@ -392,7 +392,7 @@ export function traverseSteps(inputArray) {
         size: n,
         highlights: { ...doneHighlights, [i]: 'active' },
         labels: { ...doneLabels, [i]: 'visit' },
-        note: `Visit arr[${i}] = ${arr[i]}. Output so far: ${printed}`,
+        note: `Print x = ${arr[i]}. Output so far: ${printed}`,
         line: 'print',
       }),
     )
@@ -411,7 +411,7 @@ export function traverseSteps(inputArray) {
       size: n,
       highlights: allDone,
       labels: allLabels,
-      note: `Loop condition i < n is false (i = ${n} == ${n}), so the loop ends.`,
+      note: 'Reached end of vector; range-for loop ends.',
       line: 'loop',
     }),
   )

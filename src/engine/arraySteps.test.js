@@ -55,9 +55,9 @@ describe('accessSteps', () => {
     expectValidLineKeys(neg, 'access')
     expectValidLineKeys(oob, 'access')
     expectValidLineKeys(empty, 'access')
-    expect(neg.at(-1).line).toBe('bounds')
-    expect(oob.at(-1).line).toBe('bounds')
-    expect(empty.at(-1).line).toBe('bounds')
+    expect(neg.at(-1).line).toBe('return')
+    expect(oob.at(-1).line).toBe('return')
+    expect(empty.at(-1).line).toBe('return')
   })
 })
 
@@ -85,7 +85,7 @@ describe('insertSteps', () => {
     expect(atStart.at(-1).size).toBe(4)
     expect(atEnd.at(-1).array).toEqual([10, 20, 30, 40])
     expect(atEnd.at(-1).size).toBe(4)
-    expect(atEnd.some((s) => s.line === 'shift')).toBe(false)
+    expect(atEnd.filter((s) => s.line === 'call-insert')).toHaveLength(3)
   })
 
   it('blocks insertion when array is at full capacity', () => {
@@ -133,7 +133,7 @@ describe('deleteSteps', () => {
     expectValidLineKeys(last, 'delete')
     expect(first.at(-1).array).toEqual([20, 30])
     expect(last.at(-1).array).toEqual([10, 20])
-    expect(last.some((s) => s.line === 'shift')).toBe(false)
+    expect(last.filter((s) => s.line === 'call-erase')).toHaveLength(2)
   })
 
   it('deletes the last remaining element to produce an empty array', () => {

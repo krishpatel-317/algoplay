@@ -1,7 +1,7 @@
 /**
  * Code snippets keyed by topic > operation > language.
- * Each line has a stable semantic key so algorithm step `line` values
- * match across languages without relying on raw line numbers.
+ * Normal pages show standard C++ library containers/algorithms;
+ * "Using Array", Circular Queue, and Sorting pages keep manual implementations.
  */
 export const CODE_SNIPPETS = {
   array: {
@@ -9,10 +9,9 @@ export const CODE_SNIPPETS = {
       cpp: {
         label: 'C++',
         lines: [
-          { key: 'include', text: '#include <stdexcept>' },
-          { key: 'signature', text: 'int accessAt(const int arr[], int n, int index) {' },
-          { key: 'bounds', text: '    if (index < 0 || index >= n) throw std::out_of_range("bad index");' },
-          { key: 'return', text: '    return arr[index];' },
+          { key: 'include', text: '#include <vector>' },
+          { key: 'signature', text: 'int accessAt(const std::vector<int>& v, int index) {' },
+          { key: 'return', text: '    return v.at(index);   // throws if index is invalid' },
           { key: 'close', text: '}' },
         ],
       },
@@ -21,12 +20,11 @@ export const CODE_SNIPPETS = {
       cpp: {
         label: 'C++',
         lines: [
-          { key: 'signature', text: 'bool insertAt(int arr[], int& n, int capacity, int index, int value) {' },
-          { key: 'bounds', text: '    if (n >= capacity || index < 0 || index > n) return false;' },
-          { key: 'loop', text: '    for (int i = n; i > index; --i)' },
-          { key: 'shift', text: '        arr[i] = arr[i - 1];' },
-          { key: 'assign', text: '    arr[index] = value;' },
-          { key: 'increment', text: '    ++n;' },
+          { key: 'include', text: '#include <vector>' },
+          { key: 'cap-note', text: '// Capacity limit 10 added by AlgoPlay; std::vector grows dynamically.' },
+          { key: 'signature', text: 'bool insertAt(std::vector<int>& v, int index, int value) {' },
+          { key: 'bounds', text: '    if (v.size() >= 10 || index < 0 || index > (int)v.size()) return false;' },
+          { key: 'call-insert', text: '    v.insert(v.begin() + index, value);' },
           { key: 'return', text: '    return true;' },
           { key: 'close', text: '}' },
         ],
@@ -36,11 +34,10 @@ export const CODE_SNIPPETS = {
       cpp: {
         label: 'C++',
         lines: [
-          { key: 'signature', text: 'bool deleteAt(int arr[], int& n, int index) {' },
-          { key: 'bounds', text: '    if (index < 0 || index >= n) return false;' },
-          { key: 'loop', text: '    for (int i = index; i < n - 1; ++i)' },
-          { key: 'shift', text: '        arr[i] = arr[i + 1];' },
-          { key: 'decrement', text: '    --n;' },
+          { key: 'include', text: '#include <vector>' },
+          { key: 'signature', text: 'bool deleteAt(std::vector<int>& v, int index) {' },
+          { key: 'bounds', text: '    if (index < 0 || index >= (int)v.size()) return false;' },
+          { key: 'call-erase', text: '    v.erase(v.begin() + index);' },
           { key: 'return', text: '    return true;' },
           { key: 'close', text: '}' },
         ],
@@ -50,10 +47,11 @@ export const CODE_SNIPPETS = {
       cpp: {
         label: 'C++',
         lines: [
-          { key: 'include', text: '#include <iostream>' },
-          { key: 'signature', text: 'void traverse(const int arr[], int n) {' },
-          { key: 'loop', text: '    for (int i = 0; i < n; ++i)' },
-          { key: 'print', text: "        std::cout << arr[i] << ' ';" },
+          { key: 'include-io', text: '#include <iostream>' },
+          { key: 'include-vec', text: '#include <vector>' },
+          { key: 'signature', text: 'void traverse(const std::vector<int>& v) {' },
+          { key: 'loop', text: '    for (int x : v)' },
+          { key: 'print', text: "        std::cout << x << ' ';" },
           { key: 'close', text: '}' },
         ],
       },
@@ -62,10 +60,11 @@ export const CODE_SNIPPETS = {
       cpp: {
         label: 'C++',
         lines: [
-          { key: 'signature', text: 'int linearSearch(const int arr[], int n, int target) {' },
-          { key: 'loop', text: '    for (int i = 0; i < n; ++i)' },
-          { key: 'compare', text: '        if (arr[i] == target) return i;' },
-          { key: 'not-found', text: '    return -1;' },
+          { key: 'include-alg', text: '#include <algorithm>' },
+          { key: 'include-vec', text: '#include <vector>' },
+          { key: 'signature', text: 'int linearSearch(const std::vector<int>& v, int target) {' },
+          { key: 'call-find', text: '    auto it = std::find(v.begin(), v.end(), target);' },
+          { key: 'return', text: '    return it == v.end() ? -1 : int(it - v.begin());' },
           { key: 'close', text: '}' },
         ],
       },
@@ -74,15 +73,12 @@ export const CODE_SNIPPETS = {
       cpp: {
         label: 'C++',
         lines: [
-          { key: 'signature', text: 'int binarySearch(const int arr[], int n, int target) {' },
-          { key: 'init', text: '    int low = 0, high = n - 1;' },
-          { key: 'loop', text: '    while (low <= high) {' },
-          { key: 'mid', text: '        int mid = low + (high - low) / 2;' },
-          { key: 'found', text: '        if (arr[mid] == target) return mid;' },
-          { key: 'go-right', text: '        if (arr[mid] < target) low = mid + 1;' },
-          { key: 'go-left', text: '        else high = mid - 1;' },
-          { key: 'end-loop', text: '    }' },
-          { key: 'not-found', text: '    return -1;' },
+          { key: 'include-alg', text: '#include <algorithm>' },
+          { key: 'include-vec', text: '#include <vector>' },
+          { key: 'signature', text: 'int binarySearch(const std::vector<int>& v, int target) {   // v must be sorted' },
+          { key: 'call-lower-bound', text: '    auto it = std::lower_bound(v.begin(), v.end(), target);' },
+          { key: 'check', text: '    if (it == v.end() || *it != target) return -1;' },
+          { key: 'return', text: '    return int(it - v.begin());' },
           { key: 'close', text: '}' },
         ],
       },
@@ -203,6 +199,52 @@ export const CODE_SNIPPETS = {
 }
 
 function buildStackSnippets() {
+  const stdInclude = [{ key: 'include-stack', text: '#include <stack>' }]
+  const stdCapacity = [
+    { key: 'decl-capacity', text: 'const int CAPACITY = 5; // capacity limit added by AlgoPlay; std::stack grows dynamically' },
+  ]
+  const stdPush = [
+    { key: 'push-sig', text: 'bool push(std::stack<int>& s, int value) {' },
+    { key: 'push-check', text: '    if (s.size() == CAPACITY) return false;' },
+    { key: 'push-write', text: '    s.push(value);' },
+    { key: 'push-return', text: '    return true;' },
+    { key: 'push-close', text: '}' },
+  ]
+  const stdPop = [
+    { key: 'pop-sig', text: 'bool pop(std::stack<int>& s, int& removed) {' },
+    { key: 'pop-check', text: '    if (s.empty()) return false;' },
+    { key: 'pop-read', text: '    removed = s.top();' },
+    { key: 'pop-pop', text: '    s.pop();' },
+    { key: 'pop-return', text: '    return true;' },
+    { key: 'pop-close', text: '}' },
+  ]
+  const stdPeek = [
+    { key: 'peek-sig', text: 'bool peek(const std::stack<int>& s, int& value) {' },
+    { key: 'peek-check', text: '    if (s.empty()) return false;' },
+    { key: 'peek-read', text: '    value = s.top();' },
+    { key: 'peek-return', text: '    return true;' },
+    { key: 'peek-close', text: '}' },
+  ]
+  const stdIsEmpty = [
+    { key: 'isEmpty-fn', text: 'bool isEmpty(const std::stack<int>& s) { return s.empty(); }' },
+  ]
+  const stdIsFull = [
+    { key: 'isFull-fn', text: 'bool isFull(const std::stack<int>& s) { return s.size() == CAPACITY; }' },
+  ]
+
+  const composeStd = (withCapacity, ...blocks) => {
+    const lines = [...stdInclude]
+    if (withCapacity) {
+      lines.push(...stdCapacity)
+    }
+    blocks.forEach((block, idx) => {
+      lines.push({ key: `blank-${idx}`, text: '' })
+      lines.push(...block)
+    })
+    return { label: 'C++', lines }
+  }
+
+  // Manual class Stack for Using Array
   const header = [
     { key: 'class-open', text: 'class Stack {' },
     { key: 'decl-capacity', text: '    static const int CAPACITY = 5;' },
@@ -244,7 +286,7 @@ function buildStackSnippets() {
   ]
   const footer = [{ key: 'class-close', text: '};' }]
 
-  const compose = (...blocks) => {
+  const composeManual = (...blocks) => {
     const lines = [...header]
     blocks.forEach((block, idx) => {
       if (idx > 0) lines.push({ key: `blank-${idx}`, text: '' })
@@ -255,15 +297,61 @@ function buildStackSnippets() {
   }
 
   return {
-    'push-pop': { cpp: compose(isEmpty, isFull, push, pop) },
-    peek: { cpp: compose(isEmpty, peek) },
-    'is-empty': { cpp: compose(isEmpty) },
-    'is-full': { cpp: compose(isFull) },
-    'using-array': { cpp: compose(isEmpty, isFull, push, pop, peek) },
+    'push-pop': { cpp: composeStd(true, stdPush, stdPop) },
+    peek: { cpp: composeStd(false, stdPeek) },
+    'is-empty': { cpp: composeStd(false, stdIsEmpty) },
+    'is-full': { cpp: composeStd(true, stdIsFull) },
+    'using-array': { cpp: composeManual(isEmpty, isFull, push, pop, peek) },
   }
 }
 
 function buildQueueSnippets() {
+  const stdInclude = [{ key: 'include-queue', text: '#include <queue>' }]
+  const stdCapacity = [
+    { key: 'decl-capacity', text: 'const int CAPACITY = 5; // capacity limit added by AlgoPlay; std::queue grows dynamically' },
+  ]
+  const stdEnqueue = [
+    { key: 'enqueue-sig', text: 'bool enqueue(std::queue<int>& q, int value) {' },
+    { key: 'enqueue-check', text: '    if (q.size() == CAPACITY) return false;' },
+    { key: 'enqueue-write', text: '    q.push(value);' },
+    { key: 'enqueue-return', text: '    return true;' },
+    { key: 'enqueue-close', text: '}' },
+  ]
+  const stdDequeue = [
+    { key: 'dequeue-sig', text: 'bool dequeue(std::queue<int>& q, int& removed) {' },
+    { key: 'dequeue-check', text: '    if (q.empty()) return false;' },
+    { key: 'dequeue-read', text: '    removed = q.front();' },
+    { key: 'dequeue-pop', text: '    q.pop();' },
+    { key: 'dequeue-return', text: '    return true;' },
+    { key: 'dequeue-close', text: '}' },
+  ]
+  const stdPeek = [
+    { key: 'peek-sig', text: 'bool peekFront(const std::queue<int>& q, int& value) {' },
+    { key: 'peek-check', text: '    if (q.empty()) return false;' },
+    { key: 'peek-read', text: '    value = q.front();' },
+    { key: 'peek-return', text: '    return true;' },
+    { key: 'peek-close', text: '}' },
+  ]
+  const stdIsEmpty = [
+    { key: 'isEmpty-fn', text: 'bool isEmpty(const std::queue<int>& q) { return q.empty(); }' },
+  ]
+  const stdIsFull = [
+    { key: 'isFull-fn', text: 'bool isFull(const std::queue<int>& q) { return q.size() == CAPACITY; }' },
+  ]
+
+  const composeStd = (withCapacity, ...blocks) => {
+    const lines = [...stdInclude]
+    if (withCapacity) {
+      lines.push(...stdCapacity)
+    }
+    blocks.forEach((block, idx) => {
+      lines.push({ key: `blank-${idx}`, text: '' })
+      lines.push(...block)
+    })
+    return { label: 'C++', lines }
+  }
+
+  // Manual classes for Using Array and Circular Queue
   const linearHeader = [
     { key: 'class-open', text: 'class LinearQueue {' },
     { key: 'decl-capacity', text: '    static const int CAPACITY = 5;' },
@@ -346,7 +434,7 @@ function buildQueueSnippets() {
 
   const footer = [{ key: 'class-close', text: '};' }]
 
-  const compose = (header, ...blocks) => {
+  const composeManual = (header, ...blocks) => {
     const lines = [...header]
     blocks.forEach((block, idx) => {
       if (idx > 0) lines.push({ key: `blank-${idx}`, text: '' })
@@ -357,17 +445,13 @@ function buildQueueSnippets() {
   }
 
   return {
-    'enqueue-dequeue': {
-      cpp: compose(linearHeader, linearIsEmpty, linearIsFull, linearEnqueue, linearDequeue),
-    },
-    'peek-front': { cpp: compose(linearHeader, linearIsEmpty, linearPeek) },
-    'is-empty': { cpp: compose(linearHeader, linearIsEmpty) },
-    'is-full': { cpp: compose(linearHeader, linearIsFull) },
-    'single-ended': {
-      cpp: compose(linearHeader, linearIsEmpty, linearIsFull, linearEnqueue, linearDequeue),
-    },
+    'enqueue-dequeue': { cpp: composeStd(true, stdEnqueue, stdDequeue) },
+    'peek-front': { cpp: composeStd(false, stdPeek) },
+    'is-empty': { cpp: composeStd(false, stdIsEmpty) },
+    'is-full': { cpp: composeStd(true, stdIsFull) },
+    'single-ended': { cpp: composeStd(true, stdEnqueue, stdDequeue) },
     circular: {
-      cpp: compose(
+      cpp: composeManual(
         circularHeader,
         circularIsEmpty,
         circularIsFull,
@@ -376,7 +460,7 @@ function buildQueueSnippets() {
       ),
     },
     'using-array': {
-      cpp: compose(
+      cpp: composeManual(
         linearHeader,
         linearIsEmpty,
         linearIsFull,
@@ -389,124 +473,82 @@ function buildQueueSnippets() {
 }
 
 function buildLinkedListSnippets() {
-  const nodeStruct = [
-    { key: 'struct-open', text: 'struct Node {' },
-    { key: 'struct-data', text: '    int data;' },
-    { key: 'struct-next', text: '    Node* next;' },
-    { key: 'struct-close', text: '};' },
-  ]
-
-  const traverseFn = [
-    { key: 'trav-sig', text: 'void traverse(Node* head) {' },
-    { key: 'trav-loop', text: '    for (Node* cur = head; cur != nullptr; cur = cur->next)' },
-    { key: 'trav-print', text: "        std::cout << cur->data << ' ';" },
+  const traverseLines = [
+    { key: 'include-fl', text: '#include <forward_list>' },
+    { key: 'include-io', text: '#include <iostream>' },
+    { key: 'blank-1', text: '' },
+    { key: 'trav-sig', text: 'void traverse(const std::forward_list<int>& list) {' },
+    { key: 'trav-loop', text: '    for (int x : list)' },
+    { key: 'trav-print', text: "        std::cout << x << ' ';" },
     { key: 'trav-close', text: '}' },
   ]
 
-  const searchFn = [
-    { key: 'search-sig', text: 'int search(Node* head, int target) {' },
-    { key: 'search-index', text: '    int index = 0;' },
-    { key: 'search-loop', text: '    for (Node* cur = head; cur != nullptr; cur = cur->next, ++index)' },
-    { key: 'search-compare', text: '        if (cur->data == target) return index;' },
-    { key: 'search-not-found', text: '    return -1;' },
+  const searchLines = [
+    { key: 'include-alg', text: '#include <algorithm>' },
+    { key: 'include-fl', text: '#include <forward_list>' },
+    { key: 'include-it', text: '#include <iterator>' },
+    { key: 'blank-1', text: '' },
+    { key: 'search-sig', text: 'int search(const std::forward_list<int>& list, int target) {' },
+    { key: 'search-find', text: '    auto it = std::find(list.begin(), list.end(), target);' },
+    { key: 'search-check', text: '    if (it == list.end()) return -1;' },
+    { key: 'search-return', text: '    return (int)std::distance(list.begin(), it);' },
     { key: 'search-close', text: '}' },
   ]
 
-  const insertFn = [
-    { key: 'ins-sig', text: 'bool insertAt(Node*& head, int index, int value) {' },
-    { key: 'ins-neg', text: '    if (index < 0) return false;' },
-    { key: 'ins-head-check', text: '    if (index == 0) {' },
-    { key: 'ins-head-write', text: '        head = new Node{value, head};' },
-    { key: 'ins-head-return', text: '        return true;' },
-    { key: 'ins-head-close', text: '    }' },
-    { key: 'ins-prev-init', text: '    Node* prev = head;' },
-    { key: 'ins-walk-loop', text: '    for (int i = 0; prev != nullptr && i < index - 1; ++i)' },
-    { key: 'ins-walk-step', text: '        prev = prev->next;' },
-    { key: 'ins-null-check', text: '    if (prev == nullptr) return false;' },
-    { key: 'ins-splice', text: '    prev->next = new Node{value, prev->next};' },
+  const insertLines = [
+    { key: 'include-fl', text: '#include <forward_list>' },
+    { key: 'include-it', text: '#include <iterator>' },
+    { key: 'blank-1', text: '' },
+    { key: 'ins-sig', text: 'bool insertAt(std::forward_list<int>& list, int index, int value) {' },
+    { key: 'ins-bounds', text: '    if (index < 0 || index > std::distance(list.begin(), list.end())) return false;' },
+    { key: 'ins-prev', text: '    auto prev = std::next(list.before_begin(), index);' },
+    { key: 'ins-call', text: '    list.insert_after(prev, value);' },
     { key: 'ins-return', text: '    return true;' },
     { key: 'ins-close', text: '}' },
   ]
 
-  const deleteFn = [
-    { key: 'del-sig', text: 'bool deleteAt(Node*& head, int index) {' },
-    { key: 'del-guard', text: '    if (head == nullptr || index < 0) return false;' },
-    { key: 'del-target-init', text: '    Node* target = head;' },
-    { key: 'del-head-if', text: '    if (index == 0) {' },
-    { key: 'del-head-advance', text: '        head = head->next;' },
-    { key: 'del-else', text: '    } else {' },
-    { key: 'del-prev-init', text: '        Node* prev = head;' },
-    { key: 'del-walk-loop', text: '        for (int i = 0; prev->next != nullptr && i < index - 1; ++i)' },
-    { key: 'del-walk-step', text: '            prev = prev->next;' },
-    { key: 'del-set-target', text: '        target = prev->next;' },
-    { key: 'del-target-check', text: '        if (target == nullptr) return false;' },
-    { key: 'del-relink', text: '        prev->next = target->next;' },
-    { key: 'del-end-if', text: '    }' },
-    { key: 'del-free', text: '    delete target;' },
+  const deleteLines = [
+    { key: 'include-fl', text: '#include <forward_list>' },
+    { key: 'include-it', text: '#include <iterator>' },
+    { key: 'blank-1', text: '' },
+    { key: 'del-sig', text: 'bool deleteAt(std::forward_list<int>& list, int index) {' },
+    { key: 'del-bounds', text: '    if (index < 0 || index >= std::distance(list.begin(), list.end())) return false;' },
+    { key: 'del-prev', text: '    auto prev = std::next(list.before_begin(), index);' },
+    { key: 'del-call', text: '    list.erase_after(prev);' },
     { key: 'del-return', text: '    return true;' },
     { key: 'del-close', text: '}' },
   ]
 
-  const reverseFn = [
-    { key: 'rev-sig', text: 'Node* reverse(Node* head) {' },
-    { key: 'rev-init', text: '    Node* prev = nullptr;' },
-    { key: 'rev-init-cur', text: '    Node* cur = head;' },
-    { key: 'rev-loop', text: '    while (cur != nullptr) {' },
-    { key: 'rev-save-next', text: '        Node* next = cur->next;' },
-    { key: 'rev-flip', text: '        cur->next = prev;' },
-    { key: 'rev-advance', text: '        prev = cur;' },
-    { key: 'rev-advance-cur', text: '        cur = next;' },
-    { key: 'rev-end-loop', text: '    }' },
-    { key: 'rev-return', text: '    return prev;' },
+  const reverseLines = [
+    { key: 'include-fl', text: '#include <forward_list>' },
+    { key: 'blank-1', text: '' },
+    { key: 'rev-sig', text: 'void reverseList(std::forward_list<int>& list) {' },
+    { key: 'rev-call', text: '    list.reverse();' },
     { key: 'rev-close', text: '}' },
   ]
 
   const doublyLines = [
-    { key: 'd-include', text: '#include <iostream>' },
-    { key: 'd-struct-open', text: 'struct DNode {' },
-    { key: 'd-struct-data', text: '    int data;' },
-    { key: 'd-struct-prev', text: '    DNode* prev;' },
-    { key: 'd-struct-next', text: '    DNode* next;' },
-    { key: 'd-struct-close', text: '};' },
+    { key: 'd-include-io', text: '#include <iostream>' },
+    { key: 'd-include-list', text: '#include <list>' },
     { key: 'd-blank-1', text: '' },
-    { key: 'd-append-sig', text: 'void append(DNode*& head, DNode*& tail, int value) {' },
-    { key: 'd-append-new', text: '    DNode* node = new DNode{value, tail, nullptr};' },
-    { key: 'd-append-link', text: '    if (tail != nullptr) tail->next = node;' },
-    { key: 'd-append-else', text: '    else head = node;' },
-    { key: 'd-append-tail', text: '    tail = node;' },
-    { key: 'd-append-close', text: '}' },
-    { key: 'd-blank-2', text: '' },
-    { key: 'd-fwd-sig', text: 'void traverseForward(DNode* head) {' },
-    { key: 'd-fwd-loop', text: '    for (DNode* cur = head; cur != nullptr; cur = cur->next)' },
-    { key: 'd-fwd-print', text: "        std::cout << cur->data << ' ';" },
+    { key: 'd-fwd-sig', text: 'void traverseForward(const std::list<int>& list) {' },
+    { key: 'd-fwd-loop', text: '    for (auto it = list.begin(); it != list.end(); ++it)' },
+    { key: 'd-fwd-print', text: "        std::cout << *it << ' ';" },
     { key: 'd-fwd-close', text: '}' },
-    { key: 'd-blank-3', text: '' },
-    { key: 'd-bwd-sig', text: 'void traverseBackward(DNode* tail) {' },
-    { key: 'd-bwd-loop', text: '    for (DNode* cur = tail; cur != nullptr; cur = cur->prev)' },
-    { key: 'd-bwd-print', text: "        std::cout << cur->data << ' ';" },
+    { key: 'd-blank-2', text: '' },
+    { key: 'd-bwd-sig', text: 'void traverseBackward(const std::list<int>& list) {' },
+    { key: 'd-bwd-loop', text: '    for (auto it = list.rbegin(); it != list.rend(); ++it)' },
+    { key: 'd-bwd-print', text: "        std::cout << *it << ' ';" },
     { key: 'd-bwd-close', text: '}' },
   ]
 
-  const compose = (includeIostream, ...blocks) => {
-    const lines = includeIostream
-      ? [{ key: 'include-io', text: '#include <iostream>' }]
-      : []
-    blocks.forEach((block, idx) => {
-      if (lines.length > 0 && idx >= 0) {
-        lines.push({ key: `blank-${idx}`, text: '' })
-      }
-      lines.push(...block)
-    })
-    return { label: 'C++', lines }
-  }
-
   return {
-    singly: { cpp: compose(true, nodeStruct, traverseFn) },
+    singly: { cpp: { label: 'C++', lines: traverseLines } },
     doubly: { cpp: { label: 'C++', lines: doublyLines } },
-    traversal: { cpp: compose(true, nodeStruct, traverseFn) },
-    insertion: { cpp: compose(false, nodeStruct, insertFn) },
-    deletion: { cpp: compose(false, nodeStruct, deleteFn) },
-    searching: { cpp: compose(false, nodeStruct, searchFn) },
-    reverse: { cpp: compose(false, nodeStruct, reverseFn) },
+    traversal: { cpp: { label: 'C++', lines: traverseLines } },
+    insertion: { cpp: { label: 'C++', lines: insertLines } },
+    deletion: { cpp: { label: 'C++', lines: deleteLines } },
+    searching: { cpp: { label: 'C++', lines: searchLines } },
+    reverse: { cpp: { label: 'C++', lines: reverseLines } },
   }
 }

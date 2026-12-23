@@ -24,6 +24,11 @@ import {
   linearIsEmptySteps,
   linearIsFullSteps,
   linearPeekFrontSteps,
+  stdQueueDequeueSteps,
+  stdQueueEnqueueSteps,
+  stdQueueIsEmptySteps,
+  stdQueueIsFullSteps,
+  stdQueuePeekFrontSteps,
 } from './queueSteps.js'
 import { binarySearchSteps, linearSearchSteps } from './searchSteps.js'
 import {
@@ -75,14 +80,14 @@ describe('all 30 built topics have valid C++ snippets with unique line keys', ()
 })
 
 describe('execution line order and edge cases', () => {
-  it('traces zero-iteration loops cleanly (insert at end, delete at end, traverse empty)', () => {
+  it('traces zero-iteration loops and STL container calls cleanly', () => {
     const insEnd = insertSteps([10, 20, 30], 3, 40)
     expect(insEnd.map((s) => s.line)).toEqual([
       'signature',
       'bounds',
-      'loop',
-      'assign',
-      'increment',
+      'call-insert',
+      'call-insert',
+      'call-insert',
       'return',
     ])
 
@@ -90,8 +95,8 @@ describe('execution line order and edge cases', () => {
     expect(delEnd.map((s) => s.line)).toEqual([
       'signature',
       'bounds',
-      'loop',
-      'decrement',
+      'call-erase',
+      'call-erase',
       'return',
     ])
 
@@ -99,24 +104,24 @@ describe('execution line order and edge cases', () => {
     expect(travEmpty.map((s) => s.line)).toEqual(['signature', 'loop', 'close'])
   })
 
-  it('emits final false loop checks without inflating comparison counters', () => {
+  it('emits STL and manual search/sort traces without inflating comparison counters', () => {
     const linMiss = linearSearchSteps([10, 20, 30], 99)
     expect(linMiss.map((s) => s.line)).toEqual([
       'signature',
-      'loop',
-      'compare',
-      'loop',
-      'compare',
-      'loop',
-      'compare',
-      'loop',
-      'not-found',
+      'call-find',
+      'call-find',
+      'call-find',
+      'call-find',
+      'call-find',
+      'call-find',
+      'call-find',
+      'return',
     ])
     expect(linMiss.at(-1).metrics.comparisons).toBe(3)
 
     const binMiss = binarySearchSteps([10, 20], 99)
-    expect(binMiss.at(-2).line).toBe('loop')
-    expect(binMiss.at(-1).line).toBe('not-found')
+    expect(binMiss.at(-2).line).toBe('call-lower-bound')
+    expect(binMiss.at(-1).line).toBe('check')
     expect(binMiss.at(-1).metrics.comparisons).toBe(2)
 
     const sortedBubble = bubbleSortSteps([1, 2, 3])
@@ -128,16 +133,29 @@ describe('execution line order and edge cases', () => {
   it('traces early returns on bounds error, search hit, stack/queue overflow and underflow', () => {
     expect(accessSteps([10, 20], 5).map((s) => s.line)).toEqual([
       'signature',
-      'bounds',
+      'return',
     ])
 
     expect(linearSearchSteps([10, 20], 10).map((s) => s.line)).toEqual([
       'signature',
-      'loop',
-      'compare',
+      'call-find',
+      'call-find',
+      'return',
     ])
 
-    const stackOverflow = pushSteps([1, 2, 3, 4, 5], 6)
+    const stdStackOverflow = pushSteps([1, 2, 3, 4, 5], 6, { mode: 'std' })
+    expect(stdStackOverflow.map((s) => s.line)).toEqual([
+      'push-sig',
+      'push-check',
+    ])
+
+    const stdStackUnderflow = popSteps([], { mode: 'std' })
+    expect(stdStackUnderflow.map((s) => s.line)).toEqual([
+      'pop-sig',
+      'pop-check',
+    ])
+
+    const stackOverflow = pushSteps([1, 2, 3, 4, 5], 6, { mode: 'manual' })
     expect(stackOverflow.map((s) => s.line)).toEqual([
       'push-sig',
       'push-check',
@@ -146,13 +164,25 @@ describe('execution line order and edge cases', () => {
       'push-check',
     ])
 
-    const stackUnderflow = popSteps([])
+    const stackUnderflow = popSteps([], { mode: 'manual' })
     expect(stackUnderflow.map((s) => s.line)).toEqual([
       'pop-sig',
       'pop-check',
       'isEmpty-sig',
       'isEmpty-body',
       'pop-check',
+    ])
+
+    const stdQueueOverflow = stdQueueEnqueueSteps([1, 2, 3, 4, 5], 6)
+    expect(stdQueueOverflow.map((s) => s.line)).toEqual([
+      'enqueue-sig',
+      'enqueue-check',
+    ])
+
+    const stdQueueUnderflow = stdQueueDequeueSteps([])
+    expect(stdQueueUnderflow.map((s) => s.line)).toEqual([
+      'dequeue-sig',
+      'dequeue-check',
     ])
 
     const queueOverflow = linearEnqueueSteps([1, 2, 3, 4, 5], 6)
@@ -218,12 +248,16 @@ describe('execution line order and edge cases', () => {
     const checks = [
       [selectionSortSteps([3, 1, 2]), 'array', 'selection-sort'],
       [insertionSortSteps([3, 1, 2]), 'array', 'insertion-sort'],
-      [peekSteps([10, 20]), 'stack', 'peek'],
-      [isEmptySteps([]), 'stack', 'is-empty'],
-      [isFullSteps([1, 2, 3, 4, 5]), 'stack', 'is-full'],
-      [linearPeekFrontSteps([10, 20]), 'queue', 'peek-front'],
-      [linearIsEmptySteps([]), 'queue', 'is-empty'],
-      [linearIsFullSteps([1, 2, 3, 4, 5]), 'queue', 'is-full'],
+      [peekSteps([10, 20], { mode: 'std' }), 'stack', 'peek'],
+      [isEmptySteps([], { mode: 'std' }), 'stack', 'is-empty'],
+      [isFullSteps([1, 2, 3, 4, 5], { mode: 'std' }), 'stack', 'is-full'],
+      [peekSteps([10, 20], { mode: 'manual' }), 'stack', 'using-array'],
+      [stdQueuePeekFrontSteps([10, 20]), 'queue', 'peek-front'],
+      [stdQueueIsEmptySteps([]), 'queue', 'is-empty'],
+      [stdQueueIsFullSteps([1, 2, 3, 4, 5]), 'queue', 'is-full'],
+      [linearPeekFrontSteps([10, 20]), 'queue', 'using-array'],
+      [linearIsEmptySteps([]), 'queue', 'using-array'],
+      [linearIsFullSteps([1, 2, 3, 4, 5]), 'queue', 'using-array'],
       [traverseListSteps([10, 20]), 'linkedList', 'traversal'],
       [doublyDemoBuildAndWalkSteps([10, 20]), 'linkedList', 'doubly'],
       [insertListSteps([10, 20], 1, 15), 'linkedList', 'insertion'],

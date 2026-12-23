@@ -32,7 +32,7 @@ export function linearSearchSteps(inputArray, target) {
     createSearchStep({
       array: arr,
       ids,
-      note: `Start linearSearch(arr, n = ${n}, target = ${target}).`,
+      note: `Start linearSearch(v, target = ${target}) on vector of size ${n}.`,
       line: 'signature',
       comparisons,
     }),
@@ -51,9 +51,9 @@ export function linearSearchSteps(inputArray, target) {
         array: arr,
         ids,
         highlights: { ...checkedHighlights, [i]: 'active' },
-        labels: { ...checkedLabels, [i]: `i = ${i}` },
-        note: `Loop i = ${i} (< ${n}): advance to index ${i}.`,
-        line: 'loop',
+        labels: { ...checkedLabels, [i]: `it -> [${i}]` },
+        note: `Happening inside std::find(): advance iterator to index ${i}.`,
+        line: 'call-find',
         comparisons,
       }),
     )
@@ -66,8 +66,20 @@ export function linearSearchSteps(inputArray, target) {
           ids,
           highlights: { ...checkedHighlights, [i]: 'done' },
           labels: { ...checkedLabels, [i]: 'found' },
-          note: `Match! arr[${i}] (${arr[i]}) == ${target}. Returning index ${i}.`,
-          line: 'compare',
+          note: `Happening inside std::find(): *it (${arr[i]}) == ${target}; iterator stops at index ${i}.`,
+          line: 'call-find',
+          comparisons,
+          foundIndex: i,
+        }),
+      )
+      steps.push(
+        createSearchStep({
+          array: arr,
+          ids,
+          highlights: { ...checkedHighlights, [i]: 'done' },
+          labels: { ...checkedLabels, [i]: 'found' },
+          note: `it != v.end(), so int(it - v.begin()) returns index ${i}.`,
+          line: 'return',
           comparisons,
           foundIndex: i,
         }),
@@ -81,8 +93,8 @@ export function linearSearchSteps(inputArray, target) {
         ids,
         highlights: { ...checkedHighlights, [i]: 'compare' },
         labels: { ...checkedLabels, [i]: `${arr[i]} != ${target}` },
-        note: `Compare arr[${i}] (${arr[i]}) == ${target} -> false. Keep scanning.`,
-        line: 'compare',
+        note: `Happening inside std::find(): *it (${arr[i]}) != ${target}; continue scanning.`,
+        line: 'call-find',
         comparisons,
       }),
     )
@@ -101,8 +113,8 @@ export function linearSearchSteps(inputArray, target) {
       ids,
       highlights: allChecked,
       labels: allLabels,
-      note: `Loop condition i < n is false (i = ${n} == ${n}), so the loop ends.`,
-      line: 'loop',
+      note: `Happening inside std::find(): reached v.end() without finding ${target}.`,
+      line: 'call-find',
       comparisons,
     }),
   )
@@ -113,8 +125,8 @@ export function linearSearchSteps(inputArray, target) {
       ids,
       highlights: allChecked,
       labels: allLabels,
-      note: `Target ${target} was not found in the array. Returning -1.`,
-      line: 'not-found',
+      note: `it == v.end(), so ternary returns -1 (${target} not found).`,
+      line: 'return',
       comparisons,
       foundIndex: -1,
     }),
@@ -164,7 +176,7 @@ export function binarySearchSteps(inputArray, target) {
     createSearchStep({
       array: arr,
       ids,
-      note: `Start binarySearch(arr, n = ${n}, target = ${target}).`,
+      note: `Start binarySearch(v, target = ${target}) on sorted vector of size ${n}.`,
       line: 'signature',
       comparisons,
     }),
@@ -178,28 +190,14 @@ export function binarySearchSteps(inputArray, target) {
       array: arr,
       ids,
       labels: n > 0 ? buildBinaryPointers(low, high) : {},
-      note: `Initialize search window: low = ${low}, high = ${high}.`,
-      line: 'init',
+      note: `Happening inside std::lower_bound(): search window starts at low = ${low}, high = ${high}.`,
+      line: 'call-lower-bound',
       comparisons,
     }),
   )
 
   while (low <= high) {
     const outState = buildOutHighlights(n, low, high)
-    const ptrLabels = buildBinaryPointers(low, high)
-
-    steps.push(
-      createSearchStep({
-        array: arr,
-        ids,
-        highlights: outState.highlights,
-        labels: { ...outState.labels, ...ptrLabels },
-        note: `Check while (low <= high): ${low} <= ${high} is true.`,
-        line: 'loop',
-        comparisons,
-      }),
-    )
-
     const mid = low + Math.floor((high - low) / 2)
     const midLabels = buildBinaryPointers(low, high, mid)
 
@@ -209,8 +207,8 @@ export function binarySearchSteps(inputArray, target) {
         ids,
         highlights: { ...outState.highlights, [mid]: 'active' },
         labels: { ...outState.labels, ...midLabels },
-        note: `Compute midpoint mid = ${low} + (${high} - ${low}) / 2 = ${mid} (arr[${mid}] = ${arr[mid]}).`,
-        line: 'mid',
+        note: `Happening inside std::lower_bound(): check midpoint mid = ${mid} (v[${mid}] = ${arr[mid]}).`,
+        line: 'call-lower-bound',
         comparisons,
       }),
     )
@@ -222,9 +220,31 @@ export function binarySearchSteps(inputArray, target) {
           array: arr,
           ids,
           highlights: { ...outState.highlights, [mid]: 'done' },
+          labels: { ...outState.labels, [mid]: '*it' },
+          note: `Happening inside std::lower_bound(): iterator it stops at index ${mid} (v[${mid}] = ${arr[mid]} >= ${target}).`,
+          line: 'call-lower-bound',
+          comparisons,
+        }),
+      )
+      steps.push(
+        createSearchStep({
+          array: arr,
+          ids,
+          highlights: { ...outState.highlights, [mid]: 'done' },
+          labels: { ...outState.labels, [mid]: 'check' },
+          note: `Verify match: it != v.end() and *it (${arr[mid]}) == ${target}, so condition is false.`,
+          line: 'check',
+          comparisons,
+        }),
+      )
+      steps.push(
+        createSearchStep({
+          array: arr,
+          ids,
+          highlights: { ...outState.highlights, [mid]: 'done' },
           labels: { ...outState.labels, [mid]: 'found' },
-          note: `Match! arr[${mid}] (${arr[mid]}) == ${target}. Returning index ${mid}.`,
-          line: 'found',
+          note: `Return index int(it - v.begin()) = ${mid}.`,
+          line: 'return',
           comparisons,
           foundIndex: mid,
         }),
@@ -238,8 +258,8 @@ export function binarySearchSteps(inputArray, target) {
         ids,
         highlights: { ...outState.highlights, [mid]: 'compare' },
         labels: { ...outState.labels, ...midLabels },
-        note: `Compare arr[${mid}] (${arr[mid]}) == ${target} -> false.`,
-        line: 'found',
+        note: `Happening inside std::lower_bound(): compare v[${mid}] (${arr[mid]}) with ${target}.`,
+        line: 'call-lower-bound',
         comparisons,
       }),
     )
@@ -254,8 +274,8 @@ export function binarySearchSteps(inputArray, target) {
           ids,
           highlights: nextOut.highlights,
           labels: { ...nextOut.labels, ...nextPtrs },
-          note: `arr[${mid}] (${arr[mid]}) < ${target}: discard left half and set low = ${nextLow}.`,
-          line: 'go-right',
+          note: `Happening inside std::lower_bound(): v[${mid}] (${arr[mid]}) < ${target}, discard left half (low = ${nextLow}).`,
+          line: 'call-lower-bound',
           comparisons,
         }),
       )
@@ -270,8 +290,8 @@ export function binarySearchSteps(inputArray, target) {
           ids,
           highlights: nextOut.highlights,
           labels: { ...nextOut.labels, ...nextPtrs },
-          note: `arr[${mid}] (${arr[mid]}) > ${target}: discard right half and set high = ${nextHigh}.`,
-          line: 'go-left',
+          note: `Happening inside std::lower_bound(): v[${mid}] (${arr[mid]}) > ${target}, discard right half (high = ${nextHigh}).`,
+          line: 'call-lower-bound',
           comparisons,
         }),
       )
@@ -286,8 +306,11 @@ export function binarySearchSteps(inputArray, target) {
       ids,
       highlights: allOut.highlights,
       labels: allOut.labels,
-      note: `Loop condition while (low <= high) is false (${low} <= ${high} is false), so the loop ends.`,
-      line: 'loop',
+      note:
+        low >= n
+          ? `Happening inside std::lower_bound(): all elements < ${target}, so it returns v.end().`
+          : `Happening inside std::lower_bound(): it stops at first element >= ${target} (v[${low}] = ${arr[low]}).`,
+      line: 'call-lower-bound',
       comparisons,
     }),
   )
@@ -298,8 +321,11 @@ export function binarySearchSteps(inputArray, target) {
       ids,
       highlights: allOut.highlights,
       labels: allOut.labels,
-      note: `Window is empty (low = ${low} > high = ${high}). Target ${target} not found; returning -1.`,
-      line: 'not-found',
+      note:
+        low >= n
+          ? `it == v.end() is true, so target ${target} is absent; returning -1.`
+          : `*it (${arr[low]}) != ${target} is true, so target ${target} is absent; returning -1.`,
+      line: 'check',
       comparisons,
       foundIndex: -1,
     }),

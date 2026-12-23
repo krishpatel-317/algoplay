@@ -8,14 +8,21 @@ import {
   circularEnqueueSteps,
   createCircularQueueState,
   createLinearQueueState,
+  createStdQueueState,
   getCircularQueueValues,
   getLinearQueueValues,
+  getStdQueueValues,
   linearDequeueSteps,
   linearEnqueueSteps,
   linearIsEmptySteps,
   linearIsFullSteps,
   linearPeekFrontSteps,
   queueSequenceSteps,
+  stdQueueDequeueSteps,
+  stdQueueEnqueueSteps,
+  stdQueueIsEmptySteps,
+  stdQueueIsFullSteps,
+  stdQueuePeekFrontSteps,
 } from '../../engine/queueSteps.js'
 import { useSimulation } from '../../hooks/useSimulation.js'
 import { parseValueInput } from '../../utils/arrayValidation.js'
@@ -34,66 +41,88 @@ const QUEUE_TOPICS = {
     label: 'Enqueue & Dequeue',
     groupId: 'operations',
     circular: false,
+    mode: 'std',
     initialValues: [20],
     defaultValue: '30',
     buildDemo: () =>
-      queueSequenceSteps([], [
-        { type: 'enqueue', value: 10 },
-        { type: 'enqueue', value: 20 },
-        { type: 'dequeue' },
-      ]),
+      queueSequenceSteps(
+        [],
+        [
+          { type: 'enqueue', value: 10 },
+          { type: 'enqueue', value: 20 },
+          { type: 'dequeue' },
+        ],
+        { mode: 'std' },
+      ),
   },
   'peek-front': {
     label: 'Peek Front',
     groupId: 'operations',
     circular: false,
+    mode: 'std',
     initialValues: [10, 20, 30],
     defaultValue: '',
-    buildDemo: () => linearPeekFrontSteps([10, 20, 30]),
+    buildDemo: () => stdQueuePeekFrontSteps([10, 20, 30]),
   },
   'is-empty': {
     label: 'Is Empty',
     groupId: 'operations',
     circular: false,
+    mode: 'std',
     initialValues: [],
     defaultValue: '',
     buildDemo: () =>
-      queueSequenceSteps([], [
-        { type: 'isEmpty', queue: [10] },
-        { type: 'isEmpty', queue: [] },
-      ]),
+      queueSequenceSteps(
+        [],
+        [
+          { type: 'isEmpty', queue: [10] },
+          { type: 'isEmpty', queue: [] },
+        ],
+        { mode: 'std' },
+      ),
   },
   'is-full': {
     label: 'Is Full',
     groupId: 'operations',
     circular: false,
+    mode: 'std',
     initialValues: [1, 2, 3, 4, 5],
     defaultValue: '',
     buildDemo: () =>
-      queueSequenceSteps([], [
-        { type: 'isFull', queue: [1, 2, 3, 4] },
-        { type: 'isFull', queue: [1, 2, 3, 4, 5] },
-      ]),
+      queueSequenceSteps(
+        [],
+        [
+          { type: 'isFull', queue: [1, 2, 3, 4] },
+          { type: 'isFull', queue: [1, 2, 3, 4, 5] },
+        ],
+        { mode: 'std' },
+      ),
   },
   'single-ended': {
     label: 'Single-Ended',
     groupId: 'types',
     circular: false,
+    mode: 'std',
     initialValues: [30],
     defaultValue: '40',
     buildDemo: () =>
-      queueSequenceSteps([], [
-        { type: 'enqueue', value: 10 },
-        { type: 'enqueue', value: 20 },
-        { type: 'enqueue', value: 30 },
-        { type: 'dequeue' },
-        { type: 'dequeue' },
-      ]),
+      queueSequenceSteps(
+        [],
+        [
+          { type: 'enqueue', value: 10 },
+          { type: 'enqueue', value: 20 },
+          { type: 'enqueue', value: 30 },
+          { type: 'dequeue' },
+          { type: 'dequeue' },
+        ],
+        { mode: 'std' },
+      ),
   },
   circular: {
     label: 'Circular',
     groupId: 'types',
     circular: true,
+    mode: 'manual',
     initialValues: [30, 40, 50, 60, 70],
     defaultValue: '80',
     buildDemo: () =>
@@ -113,6 +142,7 @@ const QUEUE_TOPICS = {
     label: 'Using Array',
     groupId: 'implementation',
     circular: false,
+    mode: 'manual',
     initialValues: [20],
     defaultValue: '30',
     buildDemo: () =>
@@ -161,14 +191,21 @@ export function QueueWorkspace({ topicId: propTopicId }) {
   const [appliedRunId, setAppliedRunId] = useState(null)
   const [previewLineKey, setPreviewLineKey] = useState(null)
 
+  const isStd = !meta.circular && meta.mode === 'std'
+  const readValuesFromState = (state) => {
+    if (meta.circular) return getCircularQueueValues(state)
+    if (isStd) return getStdQueueValues(state)
+    return getLinearQueueValues(state)
+  }
+
   const [queueState, setQueueState] = useState(() => {
     const demoSteps = run.steps
     if (demoSteps.length > 0 && demoSteps.at(-1).state) {
       return demoSteps.at(-1).state
     }
-    return meta.circular
-      ? createCircularQueueState(meta.initialValues)
-      : createLinearQueueState(meta.initialValues)
+    if (meta.circular) return createCircularQueueState(meta.initialValues)
+    if (isStd) return createStdQueueState(meta.initialValues)
+    return createLinearQueueState(meta.initialValues)
   })
   const [userEditedQueue, setUserEditedQueue] = useState(false)
   const [queueText, setQueueText] = useState(meta.initialValues.join(', '))
@@ -182,10 +219,7 @@ export function QueueWorkspace({ topicId: propTopicId }) {
       setPhase('user')
       if (finalStep?.state) {
         setQueueState(finalStep.state)
-        const vals = meta.circular
-          ? getCircularQueueValues(finalStep.state)
-          : getLinearQueueValues(finalStep.state)
-        setQueueText(vals.join(', '))
+        setQueueText(readValuesFromState(finalStep.state).join(', '))
         setUserEditedQueue(false)
       }
       return
@@ -196,10 +230,7 @@ export function QueueWorkspace({ topicId: propTopicId }) {
       setQuizUnlocked(true)
       if (finalStep.state) {
         setQueueState(finalStep.state)
-        const vals = meta.circular
-          ? getCircularQueueValues(finalStep.state)
-          : getLinearQueueValues(finalStep.state)
-        setQueueText(vals.join(', '))
+        setQueueText(readValuesFromState(finalStep.state).join(', '))
         setUserEditedQueue(false)
       }
       setTouched({ queue: false, value: false })
@@ -227,9 +258,9 @@ export function QueueWorkspace({ topicId: propTopicId }) {
       return queueState
     }
     const vals = queueValidation.values ?? []
-    return meta.circular
-      ? createCircularQueueState(vals, QUEUE_CAPACITY)
-      : createLinearQueueState(vals, QUEUE_CAPACITY)
+    if (meta.circular) return createCircularQueueState(vals, QUEUE_CAPACITY)
+    if (isStd) return createStdQueueState(vals, QUEUE_CAPACITY)
+    return createLinearQueueState(vals, QUEUE_CAPACITY)
   }
 
   const handleGroupTabChange = (nextId) => {
@@ -244,10 +275,7 @@ export function QueueWorkspace({ topicId: propTopicId }) {
     setPhase('user')
     if (lastStep?.state) {
       setQueueState(lastStep.state)
-      const vals = meta.circular
-        ? getCircularQueueValues(lastStep.state)
-        : getLinearQueueValues(lastStep.state)
-      setQueueText(vals.join(', '))
+      setQueueText(readValuesFromState(lastStep.state).join(', '))
       setUserEditedQueue(false)
     }
   }
@@ -294,7 +322,9 @@ export function QueueWorkspace({ topicId: propTopicId }) {
     const state = getActiveQueueState()
     const steps = meta.circular
       ? circularEnqueueSteps(state, valueValidation.value)
-      : linearEnqueueSteps(state, valueValidation.value)
+      : isStd
+        ? stdQueueEnqueueSteps(state, valueValidation.value)
+        : linearEnqueueSteps(state, valueValidation.value)
     startUserRun(steps)
   }
 
@@ -308,7 +338,9 @@ export function QueueWorkspace({ topicId: propTopicId }) {
     const state = getActiveQueueState()
     const steps = meta.circular
       ? circularDequeueSteps(state)
-      : linearDequeueSteps(state)
+      : isStd
+        ? stdQueueDequeueSteps(state)
+        : linearDequeueSteps(state)
     startUserRun(steps)
   }
 
@@ -319,7 +351,10 @@ export function QueueWorkspace({ topicId: propTopicId }) {
     if (queueValidation.error || !queueValidation.values) {
       return
     }
-    startUserRun(linearPeekFrontSteps(getActiveQueueState()))
+    const state = getActiveQueueState()
+    startUserRun(
+      isStd ? stdQueuePeekFrontSteps(state) : linearPeekFrontSteps(state),
+    )
   }
 
   const handleCheck = () => {
@@ -330,8 +365,11 @@ export function QueueWorkspace({ topicId: propTopicId }) {
       return
     }
     const state = getActiveQueueState()
-    const steps =
-      topicId === 'is-empty'
+    const steps = isStd
+      ? topicId === 'is-empty'
+        ? stdQueueIsEmptySteps(state)
+        : stdQueueIsFullSteps(state)
+      : topicId === 'is-empty'
         ? linearIsEmptySteps(state)
         : linearIsFullSteps(state)
     startUserRun(steps)
@@ -341,7 +379,9 @@ export function QueueWorkspace({ topicId: propTopicId }) {
     simulation.pause()
     const emptyState = meta.circular
       ? createCircularQueueState([], QUEUE_CAPACITY)
-      : createLinearQueueState([], QUEUE_CAPACITY)
+      : isStd
+        ? createStdQueueState([], QUEUE_CAPACITY)
+        : createLinearQueueState([], QUEUE_CAPACITY)
     setQueueState(emptyState)
     setUserEditedQueue(false)
     setQueueText('')
@@ -356,16 +396,19 @@ export function QueueWorkspace({ topicId: propTopicId }) {
           array: emptyState.data,
           size: 0,
           front: 0,
-          rear: meta.circular ? -1 : -1,
+          rear: -1,
           count: 0,
           capacity: QUEUE_CAPACITY,
           isCircular: meta.circular,
+          isStdQueue: isStd,
           highlights: {},
           labels: {},
           statusTag: null,
           note: meta.circular
             ? 'Circular queue reset to empty (front = 0, count = 0).'
-            : 'Queue reset to empty (front = 0, rear = -1).',
+            : isStd
+              ? 'Queue reset to empty (size = 0).'
+              : 'Queue reset to empty (front = 0, rear = -1).',
           line: null,
           state: emptyState,
         },

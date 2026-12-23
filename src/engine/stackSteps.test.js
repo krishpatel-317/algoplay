@@ -22,14 +22,15 @@ function expectValidLines(steps, topicId) {
 }
 
 describe('pushSteps', () => {
-  it('pushes up to capacity without mutating input', () => {
+  it('pushes up to capacity without mutating input in both std and manual modes', () => {
     const input = [10, 20, 30, 40]
-    const steps = pushSteps(input, 50)
+    const stdSteps = pushSteps(input, 50, { mode: 'std' })
+    const manualSteps = pushSteps(input, 50, { mode: 'manual' })
 
     expect(input).toEqual([10, 20, 30, 40])
-    expectValidLines(steps, 'push-pop')
-    expectValidLines(steps, 'using-array')
-    const last = steps.at(-1)
+    expectValidLines(stdSteps, 'push-pop')
+    expectValidLines(manualSteps, 'using-array')
+    const last = stdSteps.at(-1)
     expect(last.array).toEqual([10, 20, 30, 40, 50])
     expect(last.top).toBe(4)
     expect(last.highlights[4]).toBe('done')
@@ -37,7 +38,7 @@ describe('pushSteps', () => {
 
   it('handles stack overflow when pushing onto a full stack', () => {
     const full = [1, 2, 3, 4, 5]
-    const steps = pushSteps(full, 99)
+    const steps = pushSteps(full, 99, { mode: 'std' })
 
     expect(full).toEqual([1, 2, 3, 4, 5])
     expectValidLines(steps, 'push-pop')
@@ -50,14 +51,15 @@ describe('pushSteps', () => {
 })
 
 describe('popSteps', () => {
-  it('pops down to an empty stack without mutating input', () => {
+  it('pops down to an empty stack without mutating input in both modes', () => {
     const input = [42]
-    const steps = popSteps(input)
+    const stdSteps = popSteps(input, { mode: 'std' })
+    const manualSteps = popSteps(input, { mode: 'manual' })
 
     expect(input).toEqual([42])
-    expectValidLines(steps, 'push-pop')
-    expectValidLines(steps, 'using-array')
-    const last = steps.at(-1)
+    expectValidLines(stdSteps, 'push-pop')
+    expectValidLines(manualSteps, 'using-array')
+    const last = stdSteps.at(-1)
     expect(last.array).toEqual([])
     expect(last.top).toBe(-1)
     expect(last.resultValue).toBe(42)
@@ -65,7 +67,7 @@ describe('popSteps', () => {
 
   it('handles stack underflow when popping from an empty stack', () => {
     const input = []
-    const steps = popSteps(input)
+    const steps = popSteps(input, { mode: 'std' })
 
     expectValidLines(steps, 'push-pop')
     const last = steps.at(-1)
@@ -77,21 +79,22 @@ describe('popSteps', () => {
 })
 
 describe('peekSteps', () => {
-  it('reads the top element without changing the stack', () => {
+  it('reads the top element without changing the stack in both modes', () => {
     const input = [10, 20, 30]
-    const steps = peekSteps(input)
+    const stdSteps = peekSteps(input, { mode: 'std' })
+    const manualSteps = peekSteps(input, { mode: 'manual' })
 
     expect(input).toEqual([10, 20, 30])
-    expectValidLines(steps, 'peek')
-    expectValidLines(steps, 'using-array')
-    const last = steps.at(-1)
+    expectValidLines(stdSteps, 'peek')
+    expectValidLines(manualSteps, 'using-array')
+    const last = stdSteps.at(-1)
     expect(last.array).toEqual([10, 20, 30])
     expect(last.top).toBe(2)
     expect(last.resultValue).toBe(30)
   })
 
   it('reports empty stack when peeking an empty stack', () => {
-    const steps = peekSteps([])
+    const steps = peekSteps([], { mode: 'std' })
     expectValidLines(steps, 'peek')
     expect(steps.at(-1).array).toEqual([])
     expect(steps.at(-1).statusTag?.text).toBe('Stack is empty')
@@ -100,8 +103,8 @@ describe('peekSteps', () => {
 
 describe('isEmptySteps and isFullSteps', () => {
   it('reports empty and non-empty stacks accurately', () => {
-    const nonEmpty = isEmptySteps([10])
-    const empty = isEmptySteps([])
+    const nonEmpty = isEmptySteps([10], { mode: 'std' })
+    const empty = isEmptySteps([], { mode: 'std' })
 
     expectValidLines(nonEmpty, 'is-empty')
     expectValidLines(empty, 'is-empty')
@@ -110,8 +113,8 @@ describe('isEmptySteps and isFullSteps', () => {
   })
 
   it('reports non-full and full stacks accurately', () => {
-    const notFull = isFullSteps([1, 2, 3, 4])
-    const full = isFullSteps([1, 2, 3, 4, 5])
+    const notFull = isFullSteps([1, 2, 3, 4], { mode: 'std' })
+    const full = isFullSteps([1, 2, 3, 4, 5], { mode: 'std' })
 
     expectValidLines(notFull, 'is-full')
     expectValidLines(full, 'is-full')

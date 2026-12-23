@@ -40,7 +40,7 @@ describe('linearSearchSteps', () => {
     const absent = linearSearchSteps([9, 8, 7], 99)
     expectValidSnippetLines(absent, 'linear-search')
     expect(absent.at(-1).foundIndex).toBe(-1)
-    expect(absent.at(-1).line).toBe('not-found')
+    expect(absent.at(-1).line).toBe('return')
 
     const singleHit = linearSearchSteps([42], 42)
     expect(singleHit.at(-1).foundIndex).toBe(0)
@@ -75,7 +75,7 @@ describe('binarySearchSteps', () => {
     const absent = binarySearchSteps(arr, 35)
     expectValidSnippetLines(absent, 'binary-search')
     expect(absent.at(-1).foundIndex).toBe(-1)
-    expect(absent.at(-1).line).toBe('not-found')
+    expect(absent.at(-1).line).toBe('check')
 
     const singleHit = binarySearchSteps([15], 15)
     expect(singleHit.at(-1).foundIndex).toBe(0)

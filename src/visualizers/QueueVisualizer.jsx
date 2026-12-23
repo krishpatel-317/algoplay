@@ -177,23 +177,31 @@ export function QueueVisualizer({ step, showArrayIndices = false }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-code text-code-sm text-muted tabular-nums">
-          <span>
-            front = <strong className="text-ink font-medium">{step?.front ?? 0}</strong>
-          </span>
-          <span aria-hidden="true">·</span>
-          {isCircular ? (
+          {step?.isStdQueue ? (
             <span>
-              count = <strong className="text-ink font-medium">{step?.count ?? 0}</strong> / {capacity}
+              size = <strong className="text-ink font-medium">{step?.size ?? 0}</strong> / {capacity}
             </span>
           ) : (
             <>
               <span>
-                rear = <strong className="text-ink font-medium">{step?.rear ?? -1}</strong>
+                front = <strong className="text-ink font-medium">{step?.front ?? 0}</strong>
               </span>
               <span aria-hidden="true">·</span>
-              <span>
-                size = <strong className="text-ink font-medium">{step?.size ?? 0}</strong> / {capacity}
-              </span>
+              {isCircular ? (
+                <span>
+                  count = <strong className="text-ink font-medium">{step?.count ?? 0}</strong> / {capacity}
+                </span>
+              ) : (
+                <>
+                  <span>
+                    rear = <strong className="text-ink font-medium">{step?.rear ?? -1}</strong>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    size = <strong className="text-ink font-medium">{step?.size ?? 0}</strong> / {capacity}
+                  </span>
+                </>
+              )}
             </>
           )}
         </div>

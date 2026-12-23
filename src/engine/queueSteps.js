@@ -786,14 +786,324 @@ export function circularDequeueSteps(input, capacity = QUEUE_CAPACITY) {
   return steps
 }
 
+export function createStdQueueState(values = [], capacity = QUEUE_CAPACITY) {
+  const arr = [...values].slice(0, capacity)
+  const data = Array.from({ length: capacity }, (_, i) =>
+    i < arr.length ? arr[i] : null,
+  )
+  return {
+    data,
+    values: arr,
+    size: arr.length,
+    capacity,
+  }
+}
+
+export function getStdQueueValues(input) {
+  if (Array.isArray(input)) {
+    return [...input]
+  }
+  if (Array.isArray(input?.values)) {
+    return [...input.values]
+  }
+  return getLinearQueueValues(input)
+}
+
+function normalizeStdQueueState(input, capacity = QUEUE_CAPACITY) {
+  if (Array.isArray(input)) {
+    return createStdQueueState(input, capacity)
+  }
+  if (Array.isArray(input?.values)) {
+    return createStdQueueState(input.values, input.capacity ?? capacity)
+  }
+  return createStdQueueState(getLinearQueueValues(input), input?.capacity ?? capacity)
+}
+
+function createStdQueueStep({
+  state,
+  highlights = {},
+  labels = {},
+  statusTag = null,
+  note,
+  line,
+  resultValue = null,
+}) {
+  const size = state.values.length
+  const front = size > 0 ? 0 : 0
+  const rear = size > 0 ? size - 1 : -1
+  const data = Array.from({ length: state.capacity }, (_, i) =>
+    i < size ? state.values[i] : null,
+  )
+  return {
+    array: data,
+    size,
+    front,
+    rear,
+    capacity: state.capacity,
+    isCircular: false,
+    isStdQueue: true,
+    highlights: { ...highlights },
+    labels: buildLinearPointerLabels(
+      size > 0 ? 0 : 0,
+      rear,
+      state.capacity,
+      labels,
+    ),
+    statusTag: statusTag ? { ...statusTag } : null,
+    note,
+    line,
+    resultValue,
+    showCircularLink: false,
+    state: {
+      data,
+      values: [...state.values],
+      size,
+      capacity: state.capacity,
+    },
+  }
+}
+
+export function stdQueueEnqueueSteps(input, value, capacity = QUEUE_CAPACITY) {
+  const state = normalizeStdQueueState(input, capacity)
+  const steps = []
+
+  steps.push(
+    createStdQueueStep({
+      state,
+      note: `Call enqueue(q, ${value}). Current size is ${state.values.length}/${state.capacity}.`,
+      line: 'enqueue-sig',
+    }),
+  )
+
+  const full = state.values.length >= state.capacity
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: full && state.values.length > 0 ? { [state.values.length - 1]: 'shift' } : {},
+      statusTag: full
+        ? { tone: 'rose', text: 'Queue overflow' }
+        : { tone: 'amber', text: 'size < 5' },
+      note: full
+        ? `Queue overflow: AlgoPlay limit reached (q.size() == ${state.capacity}). Returning false.`
+        : `AlgoPlay size check: q.size() == CAPACITY (${state.values.length} == ${state.capacity}) is false.`,
+      line: 'enqueue-check',
+    }),
+  )
+
+  if (full) {
+    return steps
+  }
+
+  state.values.push(value)
+  const newRear = state.values.length - 1
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: { [newRear]: 'active' },
+      labels: { [newRear]: 'new rear' },
+      statusTag: { tone: 'cobalt', text: `Enqueuing ${value}` },
+      note: `q.push(${value}) adds ${value} to the back of the queue (size ${state.values.length}/${state.capacity}).`,
+      line: 'enqueue-write',
+    }),
+  )
+
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: { [newRear]: 'done' },
+      statusTag: { tone: 'emerald', text: `Enqueued ${value}` },
+      note: `Enqueued ${value} at the back. Dequeued space in std::queue is always reusable. Returning true.`,
+      line: 'enqueue-return',
+    }),
+  )
+
+  return steps
+}
+
+export function stdQueueDequeueSteps(input, capacity = QUEUE_CAPACITY) {
+  const state = normalizeStdQueueState(input, capacity)
+  const steps = []
+
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: state.values.length > 0 ? { 0: 'active' } : {},
+      note: `Call dequeue(q, removed). Current size is ${state.values.length}/${state.capacity}.`,
+      line: 'dequeue-sig',
+    }),
+  )
+
+  const empty = state.values.length === 0
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: !empty ? { 0: 'compare' } : {},
+      statusTag: empty
+        ? { tone: 'rose', text: 'Queue underflow' }
+        : { tone: 'amber', text: 'q.empty() -> false' },
+      note: empty
+        ? 'Queue underflow: q.empty() is true. Returning false.'
+        : 'Check if (q.empty()): false, so queue has a front element.',
+      line: 'dequeue-check',
+    }),
+  )
+
+  if (empty) {
+    return steps
+  }
+
+  const removed = state.values[0]
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: { 0: 'compare' },
+      labels: { 0: 'q.front()' },
+      statusTag: { tone: 'cobalt', text: `Read ${removed}` },
+      note: `Read removed = q.front() (${removed}). Note: q.front() reads without removing.`,
+      line: 'dequeue-read',
+      resultValue: removed,
+    }),
+  )
+
+  state.values.shift()
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: state.values.length > 0 ? { 0: 'shift' } : {},
+      statusTag: { tone: 'rose', text: `Dequeued ${removed}` },
+      note: `Call q.pop() to remove ${removed}, freeing room for future enqueues (size ${state.values.length}/${state.capacity}).`,
+      line: 'dequeue-pop',
+      resultValue: removed,
+    }),
+  )
+
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: state.values.length > 0 ? { 0: 'done' } : {},
+      statusTag: { tone: 'emerald', text: `Dequeued ${removed}` },
+      note:
+        state.values.length > 0
+          ? `Dequeue complete: ${removed} removed; FRONT is now ${state.values[0]}. Returning true.`
+          : `Dequeue complete: ${removed} removed; queue is now empty. Returning true.`,
+      line: 'dequeue-return',
+      resultValue: removed,
+    }),
+  )
+
+  return steps
+}
+
+export function stdQueuePeekFrontSteps(input, capacity = QUEUE_CAPACITY) {
+  const state = normalizeStdQueueState(input, capacity)
+  const steps = []
+
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: state.values.length > 0 ? { 0: 'active' } : {},
+      note: `Call peekFront(q, value). Current size is ${state.values.length}/${state.capacity}.`,
+      line: 'peek-sig',
+    }),
+  )
+
+  const empty = state.values.length === 0
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: !empty ? { 0: 'compare' } : {},
+      statusTag: empty
+        ? { tone: 'rose', text: 'Queue is empty' }
+        : { tone: 'amber', text: 'q.empty() -> false' },
+      note: empty
+        ? 'Queue is empty: q.empty() is true, so there is no front element. Returning false.'
+        : 'Check if (q.empty()): false, so q.front() is valid.',
+      line: 'peek-check',
+    }),
+  )
+
+  if (empty) {
+    return steps
+  }
+
+  const value = state.values[0]
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: { 0: 'active' },
+      labels: { 0: 'q.front()' },
+      statusTag: { tone: 'cobalt', text: `FRONT = ${value}` },
+      note: `Read value = q.front() (${value}). Queue remains unchanged.`,
+      line: 'peek-read',
+      resultValue: value,
+    }),
+  )
+
+  steps.push(
+    createStdQueueStep({
+      state,
+      highlights: { 0: 'done' },
+      statusTag: { tone: 'emerald', text: `Front: ${value}` },
+      note: `Peek complete: FRONT value is ${value}. Returning true.`,
+      line: 'peek-return',
+      resultValue: value,
+    }),
+  )
+
+  return steps
+}
+
+export function stdQueueIsEmptySteps(input, capacity = QUEUE_CAPACITY) {
+  const state = normalizeStdQueueState(input, capacity)
+  const empty = state.values.length === 0
+
+  return [
+    createStdQueueStep({
+      state,
+      highlights: !empty ? { 0: 'compare' } : {},
+      statusTag: empty
+        ? { tone: 'emerald', text: 'q.empty() -> true' }
+        : { tone: 'amber', text: 'q.empty() -> false' },
+      note: empty
+        ? 'q.empty() returns true because queue size is 0.'
+        : `q.empty() returns false because queue has ${state.values.length} item(s).`,
+      line: 'isEmpty-fn',
+      resultValue: empty,
+    }),
+  ]
+}
+
+export function stdQueueIsFullSteps(input, capacity = QUEUE_CAPACITY) {
+  const state = normalizeStdQueueState(input, capacity)
+  const full = state.values.length >= state.capacity
+
+  return [
+    createStdQueueStep({
+      state,
+      highlights: state.values.length > 0 ? { [state.values.length - 1]: full ? 'done' : 'compare' } : {},
+      statusTag: full
+        ? { tone: 'emerald', text: 'isFull -> true' }
+        : { tone: 'amber', text: 'isFull -> false' },
+      note: full
+        ? `q.size() == CAPACITY (${state.values.length} == ${state.capacity}) is true (AlgoPlay visual limit).`
+        : `q.size() == CAPACITY (${state.values.length} == ${state.capacity}) is false (${state.capacity - state.values.length} slot(s) free).`,
+      line: 'isFull-fn',
+      resultValue: full,
+    }),
+  ]
+}
+
 export function queueSequenceSteps(
   initialInput,
   actions = [],
-  { circular = false, capacity = QUEUE_CAPACITY } = {},
+  { circular = false, mode = 'manual', capacity = QUEUE_CAPACITY } = {},
 ) {
+  const isStd = !circular && mode === 'std'
   let currentState = circular
     ? normalizeCircularState(initialInput, capacity)
-    : normalizeLinearState(initialInput, capacity)
+    : isStd
+      ? normalizeStdQueueState(initialInput, capacity)
+      : normalizeLinearState(initialInput, capacity)
   const allSteps = []
 
   for (const action of actions) {
@@ -803,6 +1113,18 @@ export function queueSequenceSteps(
         nextSteps = circularEnqueueSteps(currentState, action.value, capacity)
       } else if (action.type === 'dequeue') {
         nextSteps = circularDequeueSteps(currentState, capacity)
+      }
+    } else if (isStd) {
+      if (action.type === 'enqueue') {
+        nextSteps = stdQueueEnqueueSteps(currentState, action.value, capacity)
+      } else if (action.type === 'dequeue') {
+        nextSteps = stdQueueDequeueSteps(currentState, capacity)
+      } else if (action.type === 'peek') {
+        nextSteps = stdQueuePeekFrontSteps(action.queue ?? currentState, capacity)
+      } else if (action.type === 'isEmpty') {
+        nextSteps = stdQueueIsEmptySteps(action.queue ?? currentState, capacity)
+      } else if (action.type === 'isFull') {
+        nextSteps = stdQueueIsFullSteps(action.queue ?? currentState, capacity)
       }
     } else if (action.type === 'enqueue') {
       nextSteps = linearEnqueueSteps(currentState, action.value, capacity)

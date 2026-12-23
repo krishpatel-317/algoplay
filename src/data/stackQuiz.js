@@ -18,61 +18,61 @@ export const STACK_QUIZ = {
     },
     {
       id: 'stack-pp-q2',
-      prompt: 'Why does push(value) check isFull() before writing data[++top] = value?',
+      prompt: 'Why does AlgoPlay check s.size() == CAPACITY before calling s.push(value)?',
       options: [
-        { id: 'a', text: 'To sort the stack first.' },
-        { id: 'b', text: 'To prevent writing past CAPACITY (stack overflow).' },
-        { id: 'c', text: 'To reset top back to -1.' },
-        { id: 'd', text: 'To double the array size automatically.' },
+        { id: 'a', text: 'Because std::stack throws on every push without it.' },
+        { id: 'b', text: 'To enforce AlgoPlay’s 5-slot visual limit (std::stack grows automatically in normal C++).' },
+        { id: 'c', text: 'To sort the stack first.' },
+        { id: 'd', text: 'To reverse the stack order.' },
       ],
       answerId: 'b',
       explanation:
-        'Writing past data[CAPACITY - 1] would overflow the fixed array bounds, so push returns false safely when full.',
+        'Standard std::stack grows dynamically on its own, so CAPACITY = 5 is a teaching limit added by AlgoPlay to demonstrate overflow.',
     },
     {
       id: 'stack-pp-q3',
-      prompt: 'In removed = data[top--], when is top decremented?',
+      prompt: 'In C++ std::stack, why does pop() call s.top() before s.pop()?',
       options: [
-        { id: 'a', text: 'Before reading data[top].' },
-        { id: 'b', text: 'After reading data[top] into removed.' },
-        { id: 'c', text: 'Only when top reaches 0.' },
-        { id: 'd', text: 'top is never decremented in pop.' },
+        { id: 'a', text: 'Because s.pop() returns void and discards the top item without returning its value.' },
+        { id: 'b', text: 'Because s.pop() removes from the bottom of the stack.' },
+        { id: 'c', text: 'Because s.top() deletes the top item automatically.' },
+        { id: 'd', text: 'Because s.pop() sorts the stack.' },
       ],
-      answerId: 'b',
+      answerId: 'a',
       explanation:
-        'Post-decrement (top--) reads the current top item first and then moves top down by one.',
+        'std::stack separates reading (s.top()) from removal (s.pop()), so you must read the value first if you want to save it.',
     },
   ],
   peek: [
     {
       id: 'stack-peek-q1',
-      prompt: 'What does peek(value) change inside the stack?',
+      prompt: 'What does s.top() change inside a std::stack?',
       options: [
-        { id: 'a', text: 'It decrements top by 1.' },
+        { id: 'a', text: 'It removes the top element.' },
         { id: 'b', text: 'It clears the top slot to 0.' },
-        { id: 'c', text: 'Nothing—both data[] and top stay unchanged.' },
-        { id: 'd', text: 'It moves the top element to index 0.' },
+        { id: 'c', text: 'Nothing—s.top() reads the top element without modifying the stack.' },
+        { id: 'd', text: 'It moves the top element to the bottom.' },
       ],
       answerId: 'c',
       explanation:
-        'peek is a read-only (const) method that inspects data[top] without modifying the stack.',
+        'peek inspects s.top() without calling s.pop(), so the stack and its size remain unchanged.',
     },
     {
       id: 'stack-peek-q2',
-      prompt: 'What happens if you call peek(value) on an empty stack (top == -1)?',
+      prompt: 'Why must peek check if (s.empty()) before calling s.top()?',
       options: [
-        { id: 'a', text: 'It reads data[-1].' },
-        { id: 'b', text: 'isEmpty() is true, so peek returns false.' },
-        { id: 'c', text: 'It pushes 0 first.' },
-        { id: 'd', text: 'It returns CAPACITY.' },
+        { id: 'a', text: 'Calling s.top() on an empty stack is undefined behavior in C++.' },
+        { id: 'b', text: 's.top() returns CAPACITY when empty.' },
+        { id: 'c', text: 's.empty() pushes 0 onto the stack.' },
+        { id: 'd', text: 'To double the capacity.' },
       ],
-      answerId: 'b',
+      answerId: 'a',
       explanation:
-        'The isEmpty() guard prevents accessing data[-1] and returns false when the stack has no items.',
+        'The s.empty() guard ensures there is at least one element before calling s.top(), returning false safely if empty.',
     },
     {
       id: 'stack-peek-q3',
-      prompt: 'What is the time complexity of peek()?',
+      prompt: 'What is the time complexity of reading s.top() in peek?',
       options: [
         { id: 'a', text: 'O(1)' },
         { id: 'b', text: 'O(log n)' },
@@ -81,26 +81,26 @@ export const STACK_QUIZ = {
       ],
       answerId: 'a',
       explanation:
-        'Because top tracks the exact index of the top item, reading data[top] takes constant O(1) time.',
+        'std::stack only exposes its top element directly, so s.top() runs in constant O(1) time.',
     },
   ],
   'is-empty': [
     {
       id: 'stack-empty-q1',
-      prompt: 'What value of top represents an empty array-backed stack?',
+      prompt: 'What does s.empty() return when zero elements are on the stack?',
       options: [
-        { id: 'a', text: '0' },
-        { id: 'b', text: '-1' },
-        { id: 'c', text: 'CAPACITY' },
-        { id: 'd', text: 'CAPACITY - 1' },
+        { id: 'a', text: 'false' },
+        { id: 'b', text: 'true' },
+        { id: 'c', text: '-1' },
+        { id: 'd', text: 'CAPACITY' },
       ],
       answerId: 'b',
       explanation:
-        'Index 0 holds the first element, so top starts at -1 when zero elements are present.',
+        's.empty() returns true precisely when the container holds 0 elements (s.size() == 0).',
     },
     {
       id: 'stack-empty-q2',
-      prompt: 'Which operations must check isEmpty() before reading data[top]?',
+      prompt: 'Which operations must check s.empty() before calling s.top()?',
       options: [
         { id: 'a', text: 'push only' },
         { id: 'b', text: 'pop and peek' },
@@ -109,52 +109,52 @@ export const STACK_QUIZ = {
       ],
       answerId: 'b',
       explanation:
-        'Both pop and peek read data[top], so they must reject top == -1 to avoid stack underflow.',
+        'Both pop and peek call s.top(), so both must guard with s.empty() to avoid reading an empty stack (underflow).',
     },
     {
       id: 'stack-empty-q3',
-      prompt: 'If a stack holds 1 element at index 0, what does isEmpty() return?',
+      prompt: 'If a stack holds 1 element, what does s.empty() return?',
       options: [
-        { id: 'a', text: 'true, because top is 0' },
-        { id: 'b', text: 'false, because top (0) != -1' },
+        { id: 'a', text: 'true, because size is 1' },
+        { id: 'b', text: 'false, because the stack is non-empty' },
         { id: 'c', text: 'false only when CAPACITY == 1' },
         { id: 'd', text: 'It throws an error' },
       ],
       answerId: 'b',
       explanation:
-        'When one item is at data[0], top equals 0, so top == -1 evaluates to false.',
+        'As long as at least one item is present (s.size() > 0), s.empty() returns false.',
     },
   ],
   'is-full': [
     {
       id: 'stack-full-q1',
-      prompt: 'For CAPACITY = 5, which top value means the stack is full?',
+      prompt: 'With AlgoPlay’s CAPACITY = 5 check, when does isFull(s) return true?',
       options: [
-        { id: 'a', text: 'top == 5' },
-        { id: 'b', text: 'top == 4' },
-        { id: 'c', text: 'top == 0' },
-        { id: 'd', text: 'top == -1' },
+        { id: 'a', text: 'When s.size() == CAPACITY (5)' },
+        { id: 'b', text: 'When s.size() == 0' },
+        { id: 'c', text: 'When s.empty() is true' },
+        { id: 'd', text: 'Always true' },
       ],
-      answerId: 'b',
+      answerId: 'a',
       explanation:
-        'Valid 0-based indices for CAPACITY = 5 are 0..4, so top == CAPACITY - 1 (4) indicates every slot is occupied.',
+        'isFull compares s.size() against AlgoPlay’s fixed visual limit CAPACITY (5).',
     },
     {
       id: 'stack-full-q2',
-      prompt: 'What error happens if push ignores isFull() when top == CAPACITY - 1?',
+      prompt: 'Why is CAPACITY a check added by AlgoPlay rather than a built-in std::stack limit?',
       options: [
-        { id: 'a', text: 'Stack underflow' },
-        { id: 'b', text: 'Stack overflow (out-of-bounds write)' },
-        { id: 'c', text: 'Infinite loop' },
-        { id: 'd', text: 'Nothing; it overwrites index 0' },
+        { id: 'a', text: 'Because std::stack only accepts strings.' },
+        { id: 'b', text: 'Because std::stack grows dynamically on its own unless bounded by a fixed limit.' },
+        { id: 'c', text: 'Because std::stack always stops at 3 elements.' },
+        { id: 'd', text: 'Because s.size() cannot exceed 5 in C++.' },
       ],
       answerId: 'b',
       explanation:
-        'Incrementing top to CAPACITY and writing data[CAPACITY] writes past the array boundary, causing stack overflow.',
+        'By default std::stack wraps std::deque and grows dynamically; AlgoPlay caps it at 5 so overflow behavior can be visualized.',
     },
     {
       id: 'stack-full-q3',
-      prompt: 'If a stack has 4 items in a CAPACITY = 5 array, how many more pushes succeed?',
+      prompt: 'If a std::stack has 4 items and CAPACITY = 5, how many more pushes succeed before isFull() is true?',
       options: [
         { id: 'a', text: '0' },
         { id: 'b', text: '1' },
@@ -163,7 +163,7 @@ export const STACK_QUIZ = {
       ],
       answerId: 'b',
       explanation:
-        'Four items fill indices 0..3 (top = 3), leaving index 4 open for one more push before top == 4.',
+        'Pushing 1 more item brings s.size() from 4 to 5, matching CAPACITY.',
     },
   ],
   'using-array': [

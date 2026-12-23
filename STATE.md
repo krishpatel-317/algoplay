@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-23 (Live C++ CodePanel beside every visualizer from start, two-column WorkspaceLayout, and statement-level execution traces).
+Last updated: 2026-12-23 (Standard C++ STL snippets on normal pages + manual C++ on Using Array / Circular / Sorting pages).
 
 ## 1. File Trees
 
@@ -342,6 +342,13 @@ nothing to commit, working tree clean
 - **Shared `WorkspaceLayout` (`src/components/simulation/WorkspaceLayout.jsx`, `src/index.css`)**: Two-column layout at `>=1024px` (~60% stage/controls/input left, ~40% sticky `CodePanel` right, `--content-max: 1360px`); single column below `1024px` with compact stage height so code appears directly underneath.
 - **Enhanced `CodePanel` (`src/components/simulation/CodePanel.jsx`)**: Visible from the start across all 30 built topics (during demo, idle, and user runs), scrolls strictly inside its fixed-height container (`max-h-[340px] lg:max-h-[540px]`) without scrolling the page, shows `▶` + line number + tinted background + left bar, displays recursion/helper `callLabel` badges (e.g. `mergeSort(0, 2)`), and focuses the hovered/selected action before a run with no highlight.
 - **Statement-Level Engine Traces (`src/engine/*Steps.js`, `src/engine/codeExecutionTrace.test.js`)**: Added missing final false loop-condition steps, helper-call steps, `rev-init-cur` / `rev-advance-cur`, and `del-free` / `del-return` steps without inflating comparison/swap counters, and kept `Attempt quiz` gated on the first completed user run.
+- **What is next**: Build Tree and Graph visualizers, plus the full `/quiz` arena.
+
+## 16. Standard C++ STL Snippets vs Manual Implementations (Done)
+
+- **Code Snippets (`src/data/codeSnippets.js`)**: Switched normal pages to standard C++ (`std::vector` for array operations, `std::find`/`std::lower_bound` for linear/binary search, `std::stack` for normal stack pages, `std::queue` for normal queue pages, `std::forward_list` for singly linked list pages, and `std::list` for doubly linked list), commenting AlgoPlay's explicit visual capacity limits (10 for vector, 5 for stack/queue). Kept manual implementations on `stack/implementation/using-array`, `queue/implementation/using-array`, `queue/types/circular`, and all five sorting pages.
+- **Honest Step Sync & `std::queue` Behavior (`src/engine/*Steps.js`, `src/visualizers/QueueVisualizer.jsx`, `src/components/{stack,queue}/`)**: Kept STL call lines (`v.insert()`, `v.erase()`, `std::find()`, `std::lower_bound()`, `list.reverse()`, `std::next()`, `insert_after()`, `erase_after()`) highlighted across internal teaching steps with `"Happening inside ..."` notes; never highlight `#include` or comments. Added `stdQueue*` steps (and `{ mode: 'std' | 'manual' }` on stack steps) so normal `std::queue` pages free capacity immediately on dequeue without wasted front slots.
+- **Quizzes & Tests (`src/data/*Quiz.js`, `src/engine/*.test.js`)**: Reviewed and updated quiz questions for all updated pages to match the displayed C++ containers/methods and verified all 142 tests across 10 test suites pass.
 - **What is next**: Build Tree and Graph visualizers, plus the full `/quiz` arena.
 
 ## 9. Problems & Unfinished Items / What Is Next

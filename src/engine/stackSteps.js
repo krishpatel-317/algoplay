@@ -24,7 +24,12 @@ function createStackStep({
   }
 }
 
-export function pushSteps(inputStack, value, capacity = STACK_CAPACITY) {
+export function pushSteps(inputStack, value, capacityOrOptions = STACK_CAPACITY) {
+  const { capacity = STACK_CAPACITY, mode = 'manual' } =
+    typeof capacityOrOptions === 'number'
+      ? { capacity: capacityOrOptions, mode: 'manual' }
+      : capacityOrOptions ?? {}
+  const isStd = mode === 'std'
   const s = [...inputStack]
   const steps = []
   const topIdx = s.length - 1
@@ -35,10 +40,64 @@ export function pushSteps(inputStack, value, capacity = STACK_CAPACITY) {
       capacity,
       highlights: topIdx >= 0 ? { [topIdx]: 'active' } : {},
       labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
-      note: `Call push(${value}). Current top = ${topIdx} (size ${s.length}/${capacity}).`,
+      note: isStd
+        ? `Call push(s, ${value}). Current size is ${s.length}/${capacity}.`
+        : `Call push(${value}). Current top = ${topIdx} (size ${s.length}/${capacity}).`,
       line: 'push-sig',
     }),
   )
+
+  const full = s.length >= capacity
+
+  if (isStd) {
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: topIdx >= 0 ? { [topIdx]: full ? 'shift' : 'compare' } : {},
+        labels: topIdx >= 0 ? { [topIdx]: full ? 'TOP · full' : 'TOP' } : {},
+        statusTag: full
+          ? { tone: 'rose', text: 'Stack overflow' }
+          : { tone: 'amber', text: 'size < 5' },
+        note: full
+          ? `Stack overflow: AlgoPlay limit reached (s.size() == ${capacity}). Returning false.`
+          : `AlgoPlay size check: s.size() == CAPACITY (${s.length} == ${capacity}) is false.`,
+        line: 'push-check',
+      }),
+    )
+
+    if (full) {
+      return steps
+    }
+
+    s.push(value)
+    const newTop = s.length - 1
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: { [newTop]: 'active' },
+        labels: { [newTop]: 'TOP · new' },
+        statusTag: { tone: 'cobalt', text: `Pushing ${value}` },
+        note: `s.push(${value}) places ${value} onto the top of the stack (size ${s.length}/${capacity}).`,
+        line: 'push-write',
+      }),
+    )
+
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: { [newTop]: 'done' },
+        labels: { [newTop]: 'TOP' },
+        statusTag: { tone: 'emerald', text: `Pushed ${value}` },
+        note: `Push complete: ${value} is now at s.top(). Returning true.`,
+        line: 'push-return',
+      }),
+    )
+
+    return steps
+  }
 
   steps.push(
     createStackStep({
@@ -62,7 +121,6 @@ export function pushSteps(inputStack, value, capacity = STACK_CAPACITY) {
     }),
   )
 
-  const full = s.length >= capacity
   steps.push(
     createStackStep({
       stack: s,
@@ -123,7 +181,12 @@ export function pushSteps(inputStack, value, capacity = STACK_CAPACITY) {
   return steps
 }
 
-export function popSteps(inputStack, capacity = STACK_CAPACITY) {
+export function popSteps(inputStack, capacityOrOptions = STACK_CAPACITY) {
+  const { capacity = STACK_CAPACITY, mode = 'manual' } =
+    typeof capacityOrOptions === 'number'
+      ? { capacity: capacityOrOptions, mode: 'manual' }
+      : capacityOrOptions ?? {}
+  const isStd = mode === 'std'
   const s = [...inputStack]
   const steps = []
   const topIdx = s.length - 1
@@ -134,10 +197,83 @@ export function popSteps(inputStack, capacity = STACK_CAPACITY) {
       capacity,
       highlights: topIdx >= 0 ? { [topIdx]: 'active' } : {},
       labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
-      note: `Call pop(removed). Current top = ${topIdx}.`,
+      note: isStd
+        ? `Call pop(s, removed). Current size is ${s.length}/${capacity}.`
+        : `Call pop(removed). Current top = ${topIdx}.`,
       line: 'pop-sig',
     }),
   )
+
+  const empty = s.length === 0
+
+  if (isStd) {
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: topIdx >= 0 ? { [topIdx]: 'compare' } : {},
+        labels: topIdx >= 0 ? { [topIdx]: 'TOP · check' } : {},
+        statusTag: empty
+          ? { tone: 'rose', text: 'Stack underflow' }
+          : { tone: 'amber', text: 's.empty() -> false' },
+        note: empty
+          ? 'Stack underflow: s.empty() is true. Returning false.'
+          : 'Check if (s.empty()): false, so stack has a top element.',
+        line: 'pop-check',
+      }),
+    )
+
+    if (empty) {
+      return steps
+    }
+
+    const removed = s[topIdx]
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: { [topIdx]: 'compare' },
+        labels: { [topIdx]: 's.top()' },
+        statusTag: { tone: 'cobalt', text: `Read ${removed}` },
+        note: `Read removed = s.top() (${removed}). Note: s.top() reads without removing.`,
+        line: 'pop-read',
+        resultValue: removed,
+      }),
+    )
+
+    s.pop()
+    const newTop = s.length - 1
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: newTop >= 0 ? { [newTop]: 'shift' } : {},
+        labels: newTop >= 0 ? { [newTop]: 'TOP' } : {},
+        statusTag: { tone: 'rose', text: `Popped ${removed}` },
+        note: `Call s.pop() to discard ${removed} from the top (size ${s.length}/${capacity}).`,
+        line: 'pop-pop',
+        resultValue: removed,
+      }),
+    )
+
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: newTop >= 0 ? { [newTop]: 'done' } : {},
+        labels: newTop >= 0 ? { [newTop]: 'TOP' } : {},
+        statusTag: { tone: 'emerald', text: `Popped ${removed}` },
+        note:
+          newTop >= 0
+            ? `Pop complete: ${removed} removed; TOP is now ${s[newTop]}. Returning true.`
+            : `Pop complete: ${removed} removed; stack is now empty. Returning true.`,
+        line: 'pop-return',
+        resultValue: removed,
+      }),
+    )
+
+    return steps
+  }
 
   steps.push(
     createStackStep({
@@ -161,7 +297,6 @@ export function popSteps(inputStack, capacity = STACK_CAPACITY) {
     }),
   )
 
-  const empty = s.length === 0
   steps.push(
     createStackStep({
       stack: s,
@@ -226,7 +361,12 @@ export function popSteps(inputStack, capacity = STACK_CAPACITY) {
   return steps
 }
 
-export function peekSteps(inputStack, capacity = STACK_CAPACITY) {
+export function peekSteps(inputStack, capacityOrOptions = STACK_CAPACITY) {
+  const { capacity = STACK_CAPACITY, mode = 'manual' } =
+    typeof capacityOrOptions === 'number'
+      ? { capacity: capacityOrOptions, mode: 'manual' }
+      : capacityOrOptions ?? {}
+  const isStd = mode === 'std'
   const s = [...inputStack]
   const steps = []
   const topIdx = s.length - 1
@@ -237,10 +377,65 @@ export function peekSteps(inputStack, capacity = STACK_CAPACITY) {
       capacity,
       highlights: topIdx >= 0 ? { [topIdx]: 'active' } : {},
       labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
-      note: `Call peek(value). Current top = ${topIdx}.`,
+      note: isStd
+        ? `Call peek(s, value). Current size is ${s.length}/${capacity}.`
+        : `Call peek(value). Current top = ${topIdx}.`,
       line: 'peek-sig',
     }),
   )
+
+  const empty = s.length === 0
+
+  if (isStd) {
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: topIdx >= 0 ? { [topIdx]: 'compare' } : {},
+        labels: topIdx >= 0 ? { [topIdx]: 'TOP · check' } : {},
+        statusTag: empty
+          ? { tone: 'rose', text: 'Stack is empty' }
+          : { tone: 'amber', text: 's.empty() -> false' },
+        note: empty
+          ? 'Stack is empty: s.empty() is true, so calling s.top() would be undefined behavior. Returning false.'
+          : 'Check if (s.empty()): false, so s.top() can be safely read.',
+        line: 'peek-check',
+      }),
+    )
+
+    if (empty) {
+      return steps
+    }
+
+    const value = s[topIdx]
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: { [topIdx]: 'active' },
+        labels: { [topIdx]: 's.top()' },
+        statusTag: { tone: 'cobalt', text: `TOP = ${value}` },
+        note: `Read value = s.top() (${value}). Stack remains unchanged.`,
+        line: 'peek-read',
+        resultValue: value,
+      }),
+    )
+
+    steps.push(
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: { [topIdx]: 'done' },
+        labels: { [topIdx]: `TOP = ${value}` },
+        statusTag: { tone: 'emerald', text: `Peek: ${value}` },
+        note: `Peek complete: TOP value is ${value}. Stack unchanged (size ${s.length}). Returning true.`,
+        line: 'peek-return',
+        resultValue: value,
+      }),
+    )
+
+    return steps
+  }
 
   steps.push(
     createStackStep({
@@ -264,7 +459,6 @@ export function peekSteps(inputStack, capacity = STACK_CAPACITY) {
     }),
   )
 
-  const empty = s.length === 0
   steps.push(
     createStackStep({
       stack: s,
@@ -324,10 +518,34 @@ export function peekSteps(inputStack, capacity = STACK_CAPACITY) {
   return steps
 }
 
-export function isEmptySteps(inputStack, capacity = STACK_CAPACITY) {
+export function isEmptySteps(inputStack, capacityOrOptions = STACK_CAPACITY) {
+  const { capacity = STACK_CAPACITY, mode = 'manual' } =
+    typeof capacityOrOptions === 'number'
+      ? { capacity: capacityOrOptions, mode: 'manual' }
+      : capacityOrOptions ?? {}
+  const isStd = mode === 'std'
   const s = [...inputStack]
   const topIdx = s.length - 1
   const empty = topIdx === -1
+
+  if (isStd) {
+    return [
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: topIdx >= 0 ? { [topIdx]: 'compare' } : {},
+        labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
+        statusTag: empty
+          ? { tone: 'emerald', text: 's.empty() -> true' }
+          : { tone: 'amber', text: 's.empty() -> false' },
+        note: empty
+          ? 's.empty() returns true because size == 0.'
+          : `s.empty() returns false because stack holds ${s.length} item(s).`,
+        line: 'isEmpty-fn',
+        resultValue: empty,
+      }),
+    ]
+  }
 
   return [
     createStackStep({
@@ -355,10 +573,34 @@ export function isEmptySteps(inputStack, capacity = STACK_CAPACITY) {
   ]
 }
 
-export function isFullSteps(inputStack, capacity = STACK_CAPACITY) {
+export function isFullSteps(inputStack, capacityOrOptions = STACK_CAPACITY) {
+  const { capacity = STACK_CAPACITY, mode = 'manual' } =
+    typeof capacityOrOptions === 'number'
+      ? { capacity: capacityOrOptions, mode: 'manual' }
+      : capacityOrOptions ?? {}
+  const isStd = mode === 'std'
   const s = [...inputStack]
   const topIdx = s.length - 1
-  const full = topIdx === capacity - 1
+  const full = s.length === capacity
+
+  if (isStd) {
+    return [
+      createStackStep({
+        stack: s,
+        capacity,
+        highlights: topIdx >= 0 ? { [topIdx]: full ? 'done' : 'compare' } : {},
+        labels: topIdx >= 0 ? { [topIdx]: full ? 'TOP · full' : 'TOP' } : {},
+        statusTag: full
+          ? { tone: 'emerald', text: 'isFull -> true' }
+          : { tone: 'amber', text: 'isFull -> false' },
+        note: full
+          ? `s.size() == CAPACITY (${s.length} == ${capacity}) is true (AlgoPlay visual limit).`
+          : `s.size() == CAPACITY (${s.length} == ${capacity}) is false (${capacity - s.length} slot(s) free).`,
+        line: 'isFull-fn',
+        resultValue: full,
+      }),
+    ]
+  }
 
   return [
     createStackStep({
@@ -389,25 +631,32 @@ export function isFullSteps(inputStack, capacity = STACK_CAPACITY) {
 export function stackSequenceSteps(
   initialStack,
   actions = [],
-  capacity = STACK_CAPACITY,
+  capacityOrOptions = STACK_CAPACITY,
 ) {
+  const opts =
+    typeof capacityOrOptions === 'number'
+      ? { capacity: capacityOrOptions, mode: 'manual' }
+      : {
+          capacity: capacityOrOptions?.capacity ?? STACK_CAPACITY,
+          mode: capacityOrOptions?.mode ?? 'manual',
+        }
   let current = [...initialStack]
   const allSteps = []
 
   for (const action of actions) {
     let nextSteps = []
     if (action.type === 'push') {
-      nextSteps = pushSteps(current, action.value, capacity)
+      nextSteps = pushSteps(current, action.value, opts)
     } else if (action.type === 'pop') {
-      nextSteps = popSteps(current, capacity)
+      nextSteps = popSteps(current, opts)
     } else if (action.type === 'peek') {
-      nextSteps = peekSteps(current, capacity)
+      nextSteps = peekSteps(current, opts)
     } else if (action.type === 'isEmpty') {
       const target = action.stack ?? current
-      nextSteps = isEmptySteps(target, capacity)
+      nextSteps = isEmptySteps(target, opts)
     } else if (action.type === 'isFull') {
       const target = action.stack ?? current
-      nextSteps = isFullSteps(target, capacity)
+      nextSteps = isFullSteps(target, opts)
     }
 
     if (nextSteps.length > 0) {

@@ -27,56 +27,77 @@ const STACK_TOPICS = {
   'push-pop': {
     label: 'Push & Pop',
     groupId: 'operations',
+    mode: 'std',
     initialStack: [10],
     defaultValue: '30',
     buildDemo: () =>
-      stackSequenceSteps([], [
-        { type: 'push', value: 10 },
-        { type: 'push', value: 20 },
-        { type: 'pop' },
-      ]),
+      stackSequenceSteps(
+        [],
+        [
+          { type: 'push', value: 10 },
+          { type: 'push', value: 20 },
+          { type: 'pop' },
+        ],
+        { mode: 'std' },
+      ),
   },
   peek: {
     label: 'Peek',
     groupId: 'operations',
+    mode: 'std',
     initialStack: [10, 20, 30],
     defaultValue: '',
-    buildDemo: () => peekSteps([10, 20, 30]),
+    buildDemo: () => peekSteps([10, 20, 30], { mode: 'std' }),
   },
   'is-empty': {
     label: 'Is Empty',
     groupId: 'operations',
+    mode: 'std',
     initialStack: [],
     defaultValue: '',
     buildDemo: () =>
-      stackSequenceSteps([], [
-        { type: 'isEmpty', stack: [10] },
-        { type: 'isEmpty', stack: [] },
-      ]),
+      stackSequenceSteps(
+        [],
+        [
+          { type: 'isEmpty', stack: [10] },
+          { type: 'isEmpty', stack: [] },
+        ],
+        { mode: 'std' },
+      ),
   },
   'is-full': {
     label: 'Is Full',
     groupId: 'operations',
+    mode: 'std',
     initialStack: [1, 2, 3, 4, 5],
     defaultValue: '',
     buildDemo: () =>
-      stackSequenceSteps([], [
-        { type: 'isFull', stack: [1, 2, 3, 4] },
-        { type: 'isFull', stack: [1, 2, 3, 4, 5] },
-      ]),
+      stackSequenceSteps(
+        [],
+        [
+          { type: 'isFull', stack: [1, 2, 3, 4] },
+          { type: 'isFull', stack: [1, 2, 3, 4, 5] },
+        ],
+        { mode: 'std' },
+      ),
   },
   'using-array': {
     label: 'Using Array',
     groupId: 'implementation',
+    mode: 'manual',
     initialStack: [10],
     defaultValue: '25',
     buildDemo: () =>
-      stackSequenceSteps([], [
-        { type: 'push', value: 10 },
-        { type: 'push', value: 20 },
-        { type: 'peek' },
-        { type: 'pop' },
-      ]),
+      stackSequenceSteps(
+        [],
+        [
+          { type: 'push', value: 10 },
+          { type: 'push', value: 20 },
+          { type: 'peek' },
+          { type: 'pop' },
+        ],
+        { mode: 'manual' },
+      ),
   },
 }
 
@@ -186,6 +207,8 @@ export function StackWorkspace({ topicId: propTopicId }) {
     })
   }
 
+  const stepMode = meta.mode ?? 'manual'
+
   const handlePush = () => {
     setSubmittedAction(true)
     setSubmittedPush(true)
@@ -197,7 +220,7 @@ export function StackWorkspace({ topicId: propTopicId }) {
     ) {
       return
     }
-    startUserRun(pushSteps(stackValidation.values, valueValidation.value))
+    startUserRun(pushSteps(stackValidation.values, valueValidation.value, { mode: stepMode }))
   }
 
   const handlePop = () => {
@@ -207,7 +230,7 @@ export function StackWorkspace({ topicId: propTopicId }) {
     if (stackValidation.error || !stackValidation.values) {
       return
     }
-    startUserRun(popSteps(stackValidation.values))
+    startUserRun(popSteps(stackValidation.values, { mode: stepMode }))
   }
 
   const handlePeek = () => {
@@ -217,7 +240,7 @@ export function StackWorkspace({ topicId: propTopicId }) {
     if (stackValidation.error || !stackValidation.values) {
       return
     }
-    startUserRun(peekSteps(stackValidation.values))
+    startUserRun(peekSteps(stackValidation.values, { mode: stepMode }))
   }
 
   const handleCheck = () => {
@@ -229,8 +252,8 @@ export function StackWorkspace({ topicId: propTopicId }) {
     }
     const steps =
       topicId === 'is-empty'
-        ? isEmptySteps(stackValidation.values)
-        : isFullSteps(stackValidation.values)
+        ? isEmptySteps(stackValidation.values, { mode: stepMode })
+        : isFullSteps(stackValidation.values, { mode: stepMode })
     startUserRun(steps)
   }
 
