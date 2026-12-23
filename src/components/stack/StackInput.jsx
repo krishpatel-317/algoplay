@@ -15,6 +15,7 @@ export function StackInput({
   onPeek,
   onCheck,
   onResetStack,
+  onPreviewAction,
 }) {
   const showValueInput = topicId === 'push-pop' || topicId === 'using-array'
   const isCheckTopic = topicId === 'is-empty' || topicId === 'is-full'
@@ -82,6 +83,8 @@ export function StackInput({
               type="submit"
               variant="primary"
               disabled={disabled}
+              onMouseEnter={() => onPreviewAction?.('push-sig')}
+              onFocus={() => onPreviewAction?.('push-sig')}
               icon={<ArrowDownToLine size={15} strokeWidth={1.75} />}
             >
               Push
@@ -90,6 +93,8 @@ export function StackInput({
               type="button"
               variant="secondary"
               disabled={disabled}
+              onMouseEnter={() => onPreviewAction?.('pop-sig')}
+              onFocus={() => onPreviewAction?.('pop-sig')}
               onClick={onPop}
               icon={<ArrowUpFromLine size={15} strokeWidth={1.75} />}
             >
@@ -100,6 +105,8 @@ export function StackInput({
                 type="button"
                 variant="secondary"
                 disabled={disabled}
+                onMouseEnter={() => onPreviewAction?.('peek-sig')}
+                onFocus={() => onPreviewAction?.('peek-sig')}
                 onClick={onPeek}
                 icon={<Eye size={15} strokeWidth={1.75} />}
               >

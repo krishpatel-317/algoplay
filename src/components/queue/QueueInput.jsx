@@ -21,6 +21,7 @@ export function QueueInput({
   onPeek,
   onCheck,
   onResetQueue,
+  onPreviewAction,
 }) {
   const showValueInput =
     topicId === 'enqueue-dequeue' ||
@@ -92,6 +93,8 @@ export function QueueInput({
               type="submit"
               variant="primary"
               disabled={disabled}
+              onMouseEnter={() => onPreviewAction?.('enqueue-sig')}
+              onFocus={() => onPreviewAction?.('enqueue-sig')}
               icon={<ArrowRightToLine size={15} strokeWidth={1.75} />}
             >
               {topicId === 'single-ended' ? 'Enqueue (rear)' : 'Enqueue'}
@@ -100,6 +103,8 @@ export function QueueInput({
               type="button"
               variant="secondary"
               disabled={disabled}
+              onMouseEnter={() => onPreviewAction?.('dequeue-sig')}
+              onFocus={() => onPreviewAction?.('dequeue-sig')}
               onClick={onDequeue}
               icon={<ArrowUpRightFromSquare size={15} strokeWidth={1.75} />}
             >
@@ -110,6 +115,8 @@ export function QueueInput({
                 type="button"
                 variant="secondary"
                 disabled={disabled}
+                onMouseEnter={() => onPreviewAction?.('peek-sig')}
+                onFocus={() => onPreviewAction?.('peek-sig')}
                 onClick={onPeek}
                 icon={<Eye size={15} strokeWidth={1.75} />}
               >

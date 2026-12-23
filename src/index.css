@@ -137,7 +137,7 @@
 
 @layer base {
   :root {
-    --content-max: 1280px;
+    --content-max: 1360px;
     --page-gutter: 16px;
     --section-gap: 48px;
   }

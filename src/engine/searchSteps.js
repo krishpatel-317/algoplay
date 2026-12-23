@@ -101,6 +101,18 @@ export function linearSearchSteps(inputArray, target) {
       ids,
       highlights: allChecked,
       labels: allLabels,
+      note: `Loop condition i < n is false (i = ${n} == ${n}), so the loop ends.`,
+      line: 'loop',
+      comparisons,
+    }),
+  )
+
+  steps.push(
+    createSearchStep({
+      array: arr,
+      ids,
+      highlights: allChecked,
+      labels: allLabels,
       note: `Target ${target} was not found in the array. Returning -1.`,
       line: 'not-found',
       comparisons,
@@ -268,6 +280,18 @@ export function binarySearchSteps(inputArray, target) {
   }
 
   const allOut = buildOutHighlights(n, 0, -1)
+  steps.push(
+    createSearchStep({
+      array: arr,
+      ids,
+      highlights: allOut.highlights,
+      labels: allOut.labels,
+      note: `Loop condition while (low <= high) is false (${low} <= ${high} is false), so the loop ends.`,
+      line: 'loop',
+      comparisons,
+    }),
+  )
+
   steps.push(
     createSearchStep({
       array: arr,

@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-23 (Added Linked List visualizers: singly, doubly, traversal, insertion, deletion, searching, reverse).
+Last updated: 2026-12-23 (Live C++ CodePanel beside every visualizer from start, two-column WorkspaceLayout, and statement-level execution traces).
 
 ## 1. File Trees
 
@@ -27,7 +27,8 @@ src/
 │   ├── simulation/
 │   │   ├── CodePanel.jsx
 │   │   ├── PlaybackControls.jsx
-│   │   └── TopicQuiz.jsx
+│   │   ├── TopicQuiz.jsx
+│   │   └── WorkspaceLayout.jsx
 │   ├── stack/
 │   │   ├── StackInput.jsx
 │   │   └── StackWorkspace.jsx
@@ -54,6 +55,7 @@ src/
 ├── engine/
 │   ├── arraySteps.js
 │   ├── arraySteps.test.js
+│   ├── codeExecutionTrace.test.js
 │   ├── linkedListSteps.js
 │   ├── linkedListSteps.test.js
 │   ├── queueSteps.js
@@ -333,6 +335,13 @@ nothing to commit, working tree clean
 - **Engine (`src/engine/linkedListSteps.js`, `src/engine/linkedListSteps.test.js`)**: Pure step generators for singly traversal, doubly `append` + forward/backward walks, `insertAt` (head/tail/position), `deleteAt` (head/tail/position + empty-list guard), `search`, and iterative `reverse` using stable node IDs (`{ id, value, nextId, prevId }`).
 - **Visualizer & Workspace (`src/visualizers/LinkedListVisualizer.jsx`, `src/components/linked-list/{LinkedListInput,LinkedListWorkspace}.jsx`, `src/data/linkedListQuiz.js`, `src/data/codeSnippets.js`)**: Data + pointer node cards joined by SVG arrows (single, double `prev`/`next`, bypass arcs, and reversed left-pointing arrows with `prev`/`cur`/`next` labels), `HEAD`/`NULL` markers, persistent list carry-forward on insert/delete/reverse, `Reset list`, and 3-question inline quizzes.
 - **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for all 7 Linked List items (`singly`, `doubly`, `traversal`, `insertion`, `deletion`, `searching`, `reverse`) and mounted `<LinkedListWorkspace key={item.id} />`, leaving `circular`, `merge`, and `comparison` as `soon`.
+- **What is next**: Build Tree and Graph visualizers, plus the full `/quiz` arena.
+
+## 15. Live Side-by-Side C++ Code Panel & Statement-Level Trace (Done)
+
+- **Shared `WorkspaceLayout` (`src/components/simulation/WorkspaceLayout.jsx`, `src/index.css`)**: Two-column layout at `>=1024px` (~60% stage/controls/input left, ~40% sticky `CodePanel` right, `--content-max: 1360px`); single column below `1024px` with compact stage height so code appears directly underneath.
+- **Enhanced `CodePanel` (`src/components/simulation/CodePanel.jsx`)**: Visible from the start across all 30 built topics (during demo, idle, and user runs), scrolls strictly inside its fixed-height container (`max-h-[340px] lg:max-h-[540px]`) without scrolling the page, shows `▶` + line number + tinted background + left bar, displays recursion/helper `callLabel` badges (e.g. `mergeSort(0, 2)`), and focuses the hovered/selected action before a run with no highlight.
+- **Statement-Level Engine Traces (`src/engine/*Steps.js`, `src/engine/codeExecutionTrace.test.js`)**: Added missing final false loop-condition steps, helper-call steps, `rev-init-cur` / `rev-advance-cur`, and `del-free` / `del-return` steps without inflating comparison/swap counters, and kept `Attempt quiz` gated on the first completed user run.
 - **What is next**: Build Tree and Graph visualizers, plus the full `/quiz` arena.
 
 ## 9. Problems & Unfinished Items / What Is Next

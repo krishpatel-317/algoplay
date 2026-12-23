@@ -164,6 +164,15 @@ export function linearEnqueueSteps(input, value, capacity = QUEUE_CAPACITY) {
     }),
   )
 
+  steps.push(
+    createLinearStep({
+      state,
+      highlights: state.rear >= 0 ? { [state.rear]: 'compare' } : {},
+      note: 'Call isFull() helper.',
+      line: 'isFull-sig',
+    }),
+  )
+
   const full = state.rear === state.capacity - 1
   const hasFreeFront = full && state.front > 0
 
@@ -248,6 +257,15 @@ export function linearDequeueSteps(input, capacity = QUEUE_CAPACITY) {
       highlights: state.front <= state.rear ? { [state.front]: 'compare' } : {},
       note: 'Check if (isEmpty()) before removing from FRONT.',
       line: 'dequeue-check',
+    }),
+  )
+
+  steps.push(
+    createLinearStep({
+      state,
+      highlights: state.front <= state.rear ? { [state.front]: 'compare' } : {},
+      note: 'Call isEmpty() helper.',
+      line: 'isEmpty-sig',
     }),
   )
 
@@ -358,6 +376,15 @@ export function linearPeekFrontSteps(input, capacity = QUEUE_CAPACITY) {
       highlights: !empty ? { [state.front]: 'compare' } : {},
       note: 'Check if (isEmpty()) before reading FRONT.',
       line: 'peek-check',
+    }),
+  )
+
+  steps.push(
+    createLinearStep({
+      state,
+      highlights: !empty ? { [state.front]: 'compare' } : {},
+      note: 'Call isEmpty() helper.',
+      line: 'isEmpty-sig',
     }),
   )
 
@@ -550,6 +577,14 @@ export function circularEnqueueSteps(input, value, capacity = QUEUE_CAPACITY) {
     }),
   )
 
+  steps.push(
+    createCircularStep({
+      state,
+      note: 'Call CircularQueue::isFull() helper.',
+      line: 'isFull-sig',
+    }),
+  )
+
   const full = state.count === state.capacity
   steps.push(
     createCircularStep({
@@ -651,6 +686,15 @@ export function circularDequeueSteps(input, capacity = QUEUE_CAPACITY) {
       highlights: state.count > 0 ? { [state.front]: 'compare' } : {},
       note: 'Check if (isEmpty()) before removing from FRONT.',
       line: 'dequeue-check',
+    }),
+  )
+
+  steps.push(
+    createCircularStep({
+      state,
+      highlights: state.count > 0 ? { [state.front]: 'compare' } : {},
+      note: 'Call CircularQueue::isEmpty() helper.',
+      line: 'isEmpty-sig',
     }),
   )
 

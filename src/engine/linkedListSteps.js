@@ -132,7 +132,18 @@ export function traverseListSteps(inputValues) {
       headId,
       highlights: visitedHighlights,
       statusTag: { tone: 'emerald', text: `Visited ${nodes.length} node(s)` },
-      note: `cur reached nullptr. Traversal complete: ${visitedValues.join(' ')}.`,
+      note: 'cur reached nullptr (cur != nullptr is false), so traversal loop ends.',
+      line: 'trav-loop',
+    }),
+  )
+
+  steps.push(
+    createStep({
+      nodes,
+      headId,
+      highlights: visitedHighlights,
+      statusTag: { tone: 'emerald', text: `Visited ${nodes.length} node(s)` },
+      note: `Traversal complete: ${visitedValues.join(' ')}.`,
       line: 'trav-close',
     }),
   )
@@ -211,6 +222,16 @@ export function searchListSteps(inputValues, target) {
     )
     checkedHighlights[node.id] = 'out'
   }
+
+  steps.push(
+    createStep({
+      nodes,
+      headId,
+      highlights: checkedHighlights,
+      note: 'cur != nullptr is false (cur reached nullptr), so search loop ends.',
+      line: 'search-loop',
+    }),
+  )
 
   steps.push(
     createStep({
@@ -383,6 +404,20 @@ export function insertListSteps(inputValues, index, value) {
       headId,
       pointers: { [prevNode.id]: 'prev' },
       highlights: { [prevNode.id]: 'compare' },
+      note:
+        index === 1
+          ? 'Loop i < 0 is false immediately; prev stays at head.'
+          : `Loop condition i < ${index - 1} is false, so walk ends at prev (${prevNode.value}).`,
+      line: 'ins-walk-loop',
+    }),
+  )
+
+  steps.push(
+    createStep({
+      nodes,
+      headId,
+      pointers: { [prevNode.id]: 'prev' },
+      highlights: { [prevNode.id]: 'compare' },
       note: `Check prev != nullptr: prev (${prevNode.value}) found at index ${prevIdx}.`,
       line: 'ins-null-check',
     }),
@@ -497,11 +532,22 @@ export function deleteListSteps(inputValues, index) {
         headId: nextHeadId,
         highlights: remaining[0] ? { [remaining[0].id]: 'done' } : {},
         statusTag: { tone: 'emerald', text: `Deleted ${removedVal}` },
+        note: `delete target (${removedVal}).`,
+        line: 'del-free',
+      }),
+    )
+
+    steps.push(
+      createStep({
+        nodes: remaining,
+        headId: nextHeadId,
+        highlights: remaining[0] ? { [remaining[0].id]: 'done' } : {},
+        statusTag: { tone: 'emerald', text: `Deleted ${removedVal}` },
         note:
           remaining.length === 0
-            ? `delete target (${removedVal}). List is now empty (head -> NULL). Returning true.`
-            : `delete target (${removedVal}). New head is ${remaining[0].value}. Returning true.`,
-        line: 'del-free',
+            ? 'List is now empty (head -> NULL). Returning true.'
+            : `New head is ${remaining[0].value}. Returning true.`,
+        line: 'del-return',
         resultValue: true,
       }),
     )
@@ -599,8 +645,19 @@ export function deleteListSteps(inputValues, index) {
       headId,
       highlights: { [prevNode.id]: 'done' },
       statusTag: { tone: 'emerald', text: `Deleted ${targetNode.value}` },
-      note: `delete target (${targetNode.value}) and return true. List length is now ${finalNodes.length}.`,
+      note: `delete target (${targetNode.value}).`,
       line: 'del-free',
+    }),
+  )
+
+  steps.push(
+    createStep({
+      nodes: finalNodes,
+      headId,
+      highlights: { [prevNode.id]: 'done' },
+      statusTag: { tone: 'emerald', text: `Deleted ${targetNode.value}` },
+      note: `List length is now ${finalNodes.length}. Returning true.`,
+      line: 'del-return',
       resultValue: true,
     }),
   )
@@ -630,12 +687,21 @@ export function reverseListSteps(inputValues) {
     createStep({
       nodes,
       headId,
+      note: 'Initialize prev = nullptr.',
+      line: 'rev-init',
+    }),
+  )
+
+  steps.push(
+    createStep({
+      nodes,
+      headId,
       pointers: curIdx >= 0 ? { [nodes[curIdx].id]: 'cur' } : {},
       note:
         curIdx >= 0
-          ? `Initialize prev = nullptr and cur = head (${nodes[0].value}).`
-          : 'Initialize prev = nullptr and cur = nullptr (empty list).',
-      line: 'rev-init',
+          ? `Initialize cur = head (${nodes[0].value}).`
+          : 'Initialize cur = nullptr (empty list).',
+      line: 'rev-init-cur',
     }),
   )
 
@@ -707,8 +773,19 @@ export function reverseListSteps(inputValues) {
     )
 
     prevIdx = curIdx
-    curIdx = nextIdx
+    const prevVal = working[prevIdx].value
+    steps.push(
+      createStep({
+        nodes: working,
+        headId,
+        pointers: { [working[prevIdx].id]: 'prev', ...(nextIdx >= 0 ? { [working[nextIdx].id]: 'next' } : {}) },
+        highlights: { [working[prevIdx].id]: 'done' },
+        note: `Advance prev = cur (${prevVal}).`,
+        line: 'rev-advance',
+      }),
+    )
 
+    curIdx = nextIdx
     const advancePtrs = { [working[prevIdx].id]: 'prev' }
     if (curIdx >= 0) {
       advancePtrs[working[curIdx].id] = 'cur'
@@ -722,9 +799,9 @@ export function reverseListSteps(inputValues) {
         highlights: { [working[prevIdx].id]: 'done' },
         note:
           curIdx >= 0
-            ? `Advance prev to ${working[prevIdx].value} and cur to ${working[curIdx].value}.`
-            : `Advance prev to ${working[prevIdx].value} and cur to nullptr.`,
-        line: 'rev-advance',
+            ? `Advance cur = next (${working[curIdx].value}).`
+            : 'Advance cur = next (nullptr).',
+        line: 'rev-advance-cur',
       }),
     )
   }
@@ -739,13 +816,24 @@ export function reverseListSteps(inputValues) {
     createStep({
       nodes: working,
       headId,
+      pointers: prevIdx >= 0 ? { [working[prevIdx].id]: 'prev' } : {},
+      highlights: allDone,
+      note: 'while (cur != nullptr) is false (cur == nullptr), so reversal loop ends.',
+      line: 'rev-loop',
+    }),
+  )
+
+  steps.push(
+    createStep({
+      nodes: working,
+      headId,
       pointers: headId ? { [headId]: 'new head' } : {},
       highlights: allDone,
       statusTag: { tone: 'emerald', text: 'Reversed' },
       note:
         headId
-          ? `Loop finished. Return prev as new head (${working[prevIdx].value}).`
-          : 'Loop finished. Empty list remains nullptr.',
+          ? `Return prev as new head (${working[prevIdx].value}).`
+          : 'Empty list remains nullptr.',
       line: 'rev-return',
     }),
   )
@@ -896,6 +984,22 @@ export function doublyWalkSteps(
       }),
     )
   }
+
+  steps.push(
+    createStep({
+      nodes,
+      headId,
+      tailId,
+      doubly: true,
+      highlights: visited,
+      statusTag: {
+        tone: 'emerald',
+        text: `${isForward ? 'Forward' : 'Backward'} done`,
+      },
+      note: 'cur reached nullptr, so loop ends.',
+      line: isForward ? 'd-fwd-loop' : 'd-bwd-loop',
+    }),
+  )
 
   steps.push(
     createStep({

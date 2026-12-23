@@ -19,6 +19,7 @@ import { StackVisualizer } from '../../visualizers/StackVisualizer.jsx'
 import { CodePanel } from '../simulation/CodePanel.jsx'
 import { PlaybackControls } from '../simulation/PlaybackControls.jsx'
 import { TopicQuiz } from '../simulation/TopicQuiz.jsx'
+import { WorkspaceLayout } from '../simulation/WorkspaceLayout.jsx'
 import { Button, SegmentedTabs, Tag } from '../ui'
 import { StackInput } from './StackInput.jsx'
 
@@ -109,9 +110,10 @@ export function StackWorkspace({ topicId: propTopicId }) {
 
   const [phase, setPhase] = useState('demo')
   const [run, setRun] = useState(() => buildDemoRun(topicId))
-  const [codeUnlocked, setCodeUnlocked] = useState(false)
+  const [quizUnlocked, setQuizUnlocked] = useState(false)
   const [quizOpen, setQuizOpen] = useState(false)
   const [appliedRunId, setAppliedRunId] = useState(null)
+  const [previewLineKey, setPreviewLineKey] = useState(null)
 
   const [stackText, setStackText] = useState(meta.initialStack.join(', '))
   const [valueText, setValueText] = useState(meta.defaultValue)
@@ -127,7 +129,7 @@ export function StackWorkspace({ topicId: propTopicId }) {
 
     if (run.type === 'user' && finalStep && appliedRunId !== run.id) {
       setAppliedRunId(run.id)
-      setCodeUnlocked(true)
+      setQuizUnlocked(true)
       setStackText(finalStep.array.join(', '))
       setTouched({ stack: false, value: false })
       setSubmittedPush(false)
@@ -262,9 +264,8 @@ export function StackWorkspace({ topicId: propTopicId }) {
   const controlsDisabled = phase === 'demo' || simulation.isPlaying
 
   return (
-    <div className="flex flex-col gap-gutter-md">
-      {/* Topic switcher + current phase tag */}
-      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+    <WorkspaceLayout
+      tabs={
         <SegmentedTabs
           idPrefix={`stack-${meta.groupId}`}
           label={`${group?.title ?? 'Stack'} topics`}
@@ -273,7 +274,8 @@ export function StackWorkspace({ topicId: propTopicId }) {
           onChange={handleGroupTabChange}
           options={groupTabs}
         />
-
+      }
+      phaseTag={
         <Tag
           tone={phase === 'demo' ? 'cobalt' : 'emerald'}
           size="md"
@@ -287,90 +289,93 @@ export function StackWorkspace({ topicId: propTopicId }) {
         >
           {phase === 'demo' ? 'Demo' : 'Your turn'}
         </Tag>
-      </div>
-
-      {/* Graph-paper stage canvas */}
-      <div className="stage-grid-paper min-h-[300px] px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col items-center justify-between gap-gutter-md">
-        <div className="w-full flex-1 flex items-center justify-center">
-          <StackVisualizer
-            step={simulation.step}
-            showArraySlots={topicId === 'using-array'}
-          />
-        </div>
-
-        <div
-          aria-live={simulation.isPlaying ? 'off' : 'polite'}
-          className="w-full max-w-[68ch] rounded bg-white/90 border border-ink/15 px-gutter-md py-gutter-sm text-center font-body text-body-md text-ink"
-        >
-          {currentNote}
-        </div>
-      </div>
-
-      {/* Shared playback controls */}
-      <PlaybackControls
-        index={simulation.index}
-        totalSteps={simulation.totalSteps}
-        isPlaying={simulation.isPlaying}
-        isFirst={simulation.isFirst}
-        isLast={simulation.isLast}
-        speed={simulation.speed}
-        phase={phase}
-        onPlay={simulation.play}
-        onPause={simulation.pause}
-        onPrevious={simulation.previous}
-        onNext={simulation.next}
-        onReset={simulation.reset}
-        onSpeedChange={simulation.setSpeed}
-        onSkipDemo={handleSkipDemo}
-        onReplayDemo={handleReplayDemo}
-      />
-
-      {/* Stack controls */}
-      <StackInput
-        topicId={topicId}
-        stackText={stackText}
-        onStackTextChange={handleStackTextChange}
-        stackError={showStackError ? stackValidation.error : ''}
-        valueText={valueText}
-        onValueTextChange={handleValueTextChange}
-        valueError={showValueError ? valueValidation.error : ''}
-        disabled={controlsDisabled}
-        onPush={handlePush}
-        onPop={handlePop}
-        onPeek={handlePeek}
-        onCheck={handleCheck}
-        onResetStack={handleResetStack}
-      />
-
-      {/* C++ code + Attempt quiz (unlocked after first completed user run) */}
-      {codeUnlocked ? (
-        <div className="flex flex-col gap-gutter-md pt-gutter-xs border-t border-ink/12">
-          <CodePanel
-            topic="stack"
-            operation={topicId}
-            activeLine={simulation.step?.line}
-          />
-
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            <Button
-              variant={quizOpen ? 'secondary' : 'primary'}
-              onClick={() => setQuizOpen((prev) => !prev)}
-              icon={<HelpCircle size={16} strokeWidth={1.75} />}
-              aria-expanded={quizOpen}
-            >
-              {quizOpen ? 'Hide quiz' : 'Attempt quiz'}
-            </Button>
+      }
+      stage={
+        <div className="stage-grid-paper min-h-[240px] px-gutter-md sm:px-gutter-lg py-gutter-md flex flex-col items-center justify-between gap-gutter-md">
+          <div className="w-full flex-1 flex items-center justify-center">
+            <StackVisualizer
+              step={simulation.step}
+              showArraySlots={topicId === 'using-array'}
+            />
           </div>
 
-          {quizOpen ? (
-            <TopicQuiz
-              key={topicId}
-              title={meta.label}
-              questions={STACK_QUIZ[topicId] ?? []}
-            />
-          ) : null}
+          <div
+            aria-live={simulation.isPlaying ? 'off' : 'polite'}
+            className="w-full max-w-[68ch] rounded bg-white/90 border border-ink/15 px-gutter-md py-gutter-sm text-center font-body text-body-md text-ink"
+          >
+            {currentNote}
+          </div>
         </div>
-      ) : null}
-    </div>
+      }
+      controls={
+        <PlaybackControls
+          index={simulation.index}
+          totalSteps={simulation.totalSteps}
+          isPlaying={simulation.isPlaying}
+          isFirst={simulation.isFirst}
+          isLast={simulation.isLast}
+          speed={simulation.speed}
+          phase={phase}
+          onPlay={simulation.play}
+          onPause={simulation.pause}
+          onPrevious={simulation.previous}
+          onNext={simulation.next}
+          onReset={simulation.reset}
+          onSpeedChange={simulation.setSpeed}
+          onSkipDemo={handleSkipDemo}
+          onReplayDemo={handleReplayDemo}
+        />
+      }
+      input={
+        <StackInput
+          topicId={topicId}
+          stackText={stackText}
+          onStackTextChange={handleStackTextChange}
+          stackError={showStackError ? stackValidation.error : ''}
+          valueText={valueText}
+          onValueTextChange={handleValueTextChange}
+          valueError={showValueError ? valueValidation.error : ''}
+          disabled={controlsDisabled}
+          onPush={handlePush}
+          onPop={handlePop}
+          onPeek={handlePeek}
+          onCheck={handleCheck}
+          onResetStack={handleResetStack}
+          onPreviewAction={setPreviewLineKey}
+        />
+      }
+      codePanel={
+        <CodePanel
+          topic="stack"
+          operation={topicId}
+          activeLine={simulation.step?.line}
+          focusKey={previewLineKey}
+        />
+      }
+      quiz={
+        quizUnlocked ? (
+          <div className="flex flex-col gap-gutter-md pt-gutter-xs border-t border-ink/12">
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <Button
+                variant={quizOpen ? 'secondary' : 'primary'}
+                onClick={() => setQuizOpen((prev) => !prev)}
+                icon={<HelpCircle size={16} strokeWidth={1.75} />}
+                aria-expanded={quizOpen}
+              >
+                {quizOpen ? 'Hide quiz' : 'Attempt quiz'}
+              </Button>
+            </div>
+
+            {quizOpen ? (
+              <TopicQuiz
+                key={topicId}
+                title={meta.label}
+                questions={STACK_QUIZ[topicId] ?? []}
+              />
+            ) : null}
+          </div>
+        ) : null
+      }
+    />
   )
 }

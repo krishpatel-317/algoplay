@@ -51,6 +51,17 @@ export function pushSteps(inputStack, value, capacity = STACK_CAPACITY) {
     }),
   )
 
+  steps.push(
+    createStackStep({
+      stack: s,
+      capacity,
+      highlights: topIdx >= 0 ? { [topIdx]: 'compare' } : {},
+      labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
+      note: 'Call isFull() helper.',
+      line: 'isFull-sig',
+    }),
+  )
+
   const full = s.length >= capacity
   steps.push(
     createStackStep({
@@ -136,6 +147,17 @@ export function popSteps(inputStack, capacity = STACK_CAPACITY) {
       labels: topIdx >= 0 ? { [topIdx]: 'TOP · check' } : {},
       note: 'Check if (isEmpty()) before popping.',
       line: 'pop-check',
+    }),
+  )
+
+  steps.push(
+    createStackStep({
+      stack: s,
+      capacity,
+      highlights: topIdx >= 0 ? { [topIdx]: 'compare' } : {},
+      labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
+      note: 'Call isEmpty() helper.',
+      line: 'isEmpty-sig',
     }),
   )
 
@@ -228,6 +250,17 @@ export function peekSteps(inputStack, capacity = STACK_CAPACITY) {
       labels: topIdx >= 0 ? { [topIdx]: 'TOP · check' } : {},
       note: 'Check if (isEmpty()) before reading TOP.',
       line: 'peek-check',
+    }),
+  )
+
+  steps.push(
+    createStackStep({
+      stack: s,
+      capacity,
+      highlights: topIdx >= 0 ? { [topIdx]: 'compare' } : {},
+      labels: topIdx >= 0 ? { [topIdx]: 'TOP' } : {},
+      note: 'Call isEmpty() helper.',
+      line: 'isEmpty-sig',
     }),
   )
 

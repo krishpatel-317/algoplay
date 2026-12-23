@@ -150,6 +150,16 @@ export function insertSteps(inputArray, index, value, capacity = ARRAY_CAPACITY)
         }),
       )
     }
+    steps.push(
+      createStep({
+        array: working,
+        size: n,
+        highlights: { [index]: 'active' },
+        labels: { [index]: `slot ${index}` },
+        note: `Loop condition i > ${index} is false (i = ${index}), so the shift loop ends.`,
+        line: 'loop',
+      }),
+    )
   }
 
   working[index] = value
@@ -278,6 +288,14 @@ export function deleteSteps(inputArray, index) {
         }),
       )
     }
+    steps.push(
+      createStep({
+        array: working,
+        size: n,
+        note: `Loop condition i < n - 1 is false (${n - 1} < ${n - 1}), so the shift loop ends.`,
+        line: 'loop',
+      }),
+    )
   }
 
   n -= 1
@@ -393,7 +411,18 @@ export function traverseSteps(inputArray) {
       size: n,
       highlights: allDone,
       labels: allLabels,
-      note: `Loop finished (i = ${n} == n). Visited all ${n} elements: ${arr.join(' ')}.`,
+      note: `Loop condition i < n is false (i = ${n} == ${n}), so the loop ends.`,
+      line: 'loop',
+    }),
+  )
+
+  steps.push(
+    createStep({
+      array: arr,
+      size: n,
+      highlights: allDone,
+      labels: allLabels,
+      note: `Traversal complete. Visited all ${n} elements: ${arr.join(' ')}.`,
       line: 'close',
     }),
   )

@@ -16,6 +16,7 @@ import { CodePanel } from '../simulation/CodePanel.jsx'
 import { OperationInput } from './OperationInput.jsx'
 import { PlaybackControls } from '../simulation/PlaybackControls.jsx'
 import { TopicQuiz } from '../simulation/TopicQuiz.jsx'
+import { WorkspaceLayout } from '../simulation/WorkspaceLayout.jsx'
 
 function buildDemoRun(config) {
   return {
@@ -45,7 +46,7 @@ export function ArrayWorkspace({ operation: propOperation }) {
 
   const [phase, setPhase] = useState('demo')
   const [run, setRun] = useState(() => buildDemoRun(config))
-  const [codeUnlocked, setCodeUnlocked] = useState(false)
+  const [quizUnlocked, setQuizUnlocked] = useState(false)
   const [quizOpen, setQuizOpen] = useState(false)
   const [appliedRunId, setAppliedRunId] = useState(null)
 
@@ -76,7 +77,7 @@ export function ArrayWorkspace({ operation: propOperation }) {
 
     if (run.type === 'user' && finalStep && appliedRunId !== run.id) {
       setAppliedRunId(run.id)
-      setCodeUnlocked(true)
+      setQuizUnlocked(true)
       if (config.carryForwardResult) {
         const nextText = finalStep.array.join(', ')
         setArrayText(nextText)
@@ -236,9 +237,8 @@ export function ArrayWorkspace({ operation: propOperation }) {
   const currentNote = simulation.step?.note ?? ''
 
   return (
-    <div className="flex flex-col gap-gutter-md">
-      {/* Group topic switcher + current phase tag */}
-      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+    <WorkspaceLayout
+      tabs={
         <SegmentedTabs
           idPrefix={`array-${config.groupId}`}
           label={`${group?.title ?? 'Array'} topics`}
@@ -247,116 +247,117 @@ export function ArrayWorkspace({ operation: propOperation }) {
           onChange={handleGroupTabChange}
           options={groupTabs}
         />
-
-        <div className="flex items-center gap-2">
-          <Tag
-            tone={phase === 'demo' ? 'cobalt' : 'emerald'}
-            size="md"
-            icon={
-              phase === 'demo' ? (
-                <Sparkles size={12} strokeWidth={1.75} />
-              ) : (
-                <UserCheck size={12} strokeWidth={1.75} />
-              )
-            }
-          >
-            {phase === 'demo' ? 'Demo' : 'Your turn'}
-          </Tag>
-        </div>
-      </div>
-
-      {/* Graph-paper stage canvas */}
-      <div className="stage-grid-paper min-h-[260px] px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col items-center justify-between gap-gutter-md">
-        <div className="w-full flex-1 flex items-center justify-center">
-          <ArrayVisualizer
-            step={simulation.step}
-            capacity={config.capacity}
-            showCapacity={config.groupId === 'operations'}
-          />
-        </div>
-
-        <div
-          aria-live={simulation.isPlaying ? 'off' : 'polite'}
-          className="w-full max-w-[68ch] rounded bg-white/90 border border-ink/15 px-gutter-md py-gutter-sm text-center font-body text-body-md text-ink"
+      }
+      phaseTag={
+        <Tag
+          tone={phase === 'demo' ? 'cobalt' : 'emerald'}
+          size="md"
+          icon={
+            phase === 'demo' ? (
+              <Sparkles size={12} strokeWidth={1.75} />
+            ) : (
+              <UserCheck size={12} strokeWidth={1.75} />
+            )
+          }
         >
-          {currentNote}
-        </div>
-      </div>
-
-      {/* Playback controls */}
-      <PlaybackControls
-        index={simulation.index}
-        totalSteps={simulation.totalSteps}
-        isPlaying={simulation.isPlaying}
-        isFirst={simulation.isFirst}
-        isLast={simulation.isLast}
-        speed={simulation.speed}
-        phase={phase}
-        onPlay={simulation.play}
-        onPause={simulation.pause}
-        onPrevious={simulation.previous}
-        onNext={simulation.next}
-        onReset={simulation.reset}
-        onSpeedChange={simulation.setSpeed}
-        onSkipDemo={handleSkipDemo}
-        onReplayDemo={handleReplayDemo}
-      />
-
-      {/* Operation / algorithm input form */}
-      <OperationInput
-        inputMode={config.inputMode}
-        runLabel={config.runLabel}
-        capacity={config.capacity}
-        showCapacityHint={config.groupId === 'operations'}
-        arrayText={arrayText}
-        onArrayTextChange={handleArrayChange}
-        arrayError={showArrayError ? arrayValidation.error : ''}
-        indexText={indexText}
-        onIndexTextChange={handleIndexChange}
-        indexError={showIndexError ? indexValidation.error : ''}
-        valueText={valueText}
-        onValueTextChange={handleValueChange}
-        valueError={showValueError ? valueValidation.error : ''}
-        targetText={targetText}
-        onTargetTextChange={handleTargetChange}
-        targetError={showTargetError ? targetValidation.error : ''}
-        disabled={phase === 'demo'}
-        isCapacityFull={isCapacityFull}
-        showSortMyArray={showSortMyArray}
-        onSortMyArray={handleSortMyArray}
-        onSubmit={handleRunSubmit}
-        onResetArray={handleResetArray}
-      />
-
-      {/* C++ code + Attempt quiz (unlocked once a user run reaches its last step) */}
-      {codeUnlocked ? (
-        <div className="flex flex-col gap-gutter-md pt-gutter-xs border-t border-ink/12">
-          <CodePanel
-            topic="array"
-            operation={topicId}
-            activeLine={simulation.step?.line}
-          />
-
-          <div className="flex flex-wrap items-center gap-gutter-sm">
-            <Button
-              variant={quizOpen ? 'secondary' : 'primary'}
-              onClick={() => setQuizOpen((prev) => !prev)}
-              icon={<HelpCircle size={16} strokeWidth={1.75} />}
-              aria-expanded={quizOpen}
-            >
-              {quizOpen ? 'Hide quiz' : 'Attempt quiz'}
-            </Button>
+          {phase === 'demo' ? 'Demo' : 'Your turn'}
+        </Tag>
+      }
+      stage={
+        <div className="stage-grid-paper min-h-[220px] sm:min-h-[240px] px-gutter-md sm:px-gutter-lg py-gutter-md flex flex-col items-center justify-between gap-gutter-md">
+          <div className="w-full flex-1 flex items-center justify-center">
+            <ArrayVisualizer
+              step={simulation.step}
+              capacity={config.capacity}
+              showCapacity={config.groupId === 'operations'}
+            />
           </div>
 
-          {quizOpen ? (
-            <TopicQuiz
-              key={topicId}
-              title={config.label}
-              questions={ARRAY_QUIZ[topicId] ?? []}
-            />
-          ) : null}
+          <div
+            aria-live={simulation.isPlaying ? 'off' : 'polite'}
+            className="w-full max-w-[68ch] rounded bg-white/90 border border-ink/15 px-gutter-md py-gutter-sm text-center font-body text-body-md text-ink"
+          >
+            {currentNote}
+          </div>
         </div>
-      ) : null}
-    </div>
+      }
+      controls={
+        <PlaybackControls
+          index={simulation.index}
+          totalSteps={simulation.totalSteps}
+          isPlaying={simulation.isPlaying}
+          isFirst={simulation.isFirst}
+          isLast={simulation.isLast}
+          speed={simulation.speed}
+          phase={phase}
+          onPlay={simulation.play}
+          onPause={simulation.pause}
+          onPrevious={simulation.previous}
+          onNext={simulation.next}
+          onReset={simulation.reset}
+          onSpeedChange={simulation.setSpeed}
+          onSkipDemo={handleSkipDemo}
+          onReplayDemo={handleReplayDemo}
+        />
+      }
+      input={
+        <OperationInput
+          inputMode={config.inputMode}
+          runLabel={config.runLabel}
+          capacity={config.capacity}
+          showCapacityHint={config.groupId === 'operations'}
+          arrayText={arrayText}
+          onArrayTextChange={handleArrayChange}
+          arrayError={showArrayError ? arrayValidation.error : ''}
+          indexText={indexText}
+          onIndexTextChange={handleIndexChange}
+          indexError={showIndexError ? indexValidation.error : ''}
+          valueText={valueText}
+          onValueTextChange={handleValueChange}
+          valueError={showValueError ? valueValidation.error : ''}
+          targetText={targetText}
+          onTargetTextChange={handleTargetChange}
+          targetError={showTargetError ? targetValidation.error : ''}
+          disabled={phase === 'demo'}
+          isCapacityFull={isCapacityFull}
+          showSortMyArray={showSortMyArray}
+          onSortMyArray={handleSortMyArray}
+          onSubmit={handleRunSubmit}
+          onResetArray={handleResetArray}
+        />
+      }
+      codePanel={
+        <CodePanel
+          topic="array"
+          operation={topicId}
+          activeLine={simulation.step?.line}
+          callLabel={simulation.step?.callLabel}
+        />
+      }
+      quiz={
+        quizUnlocked ? (
+          <div className="flex flex-col gap-gutter-md pt-gutter-xs border-t border-ink/12">
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <Button
+                variant={quizOpen ? 'secondary' : 'primary'}
+                onClick={() => setQuizOpen((prev) => !prev)}
+                icon={<HelpCircle size={16} strokeWidth={1.75} />}
+                aria-expanded={quizOpen}
+              >
+                {quizOpen ? 'Hide quiz' : 'Attempt quiz'}
+              </Button>
+            </div>
+
+            {quizOpen ? (
+              <TopicQuiz
+                key={topicId}
+                title={config.label}
+                questions={ARRAY_QUIZ[topicId] ?? []}
+              />
+            ) : null}
+          </div>
+        ) : null
+      }
+    />
   )
 }

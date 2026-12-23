@@ -5,6 +5,7 @@ function createSortStep({
   labels = {},
   note,
   line,
+  callLabel = null,
   comparisons = 0,
   swaps = 0,
   mutationKind = 'swaps',
@@ -20,6 +21,7 @@ function createSortStep({
     labels: { ...labels },
     note,
     line,
+    callLabel,
     metrics: {
       comparisons,
       mutations: swaps,
@@ -172,6 +174,19 @@ export function bubbleSortSteps(inputArray) {
     settled.add(n - 1 - pass)
     const afterPass = buildSortedState(settled)
 
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        highlights: afterPass.highlights,
+        labels: afterPass.labels,
+        note: `Inner loop condition i < ${n - 1 - pass} is false, so pass ${pass + 1} inner loop ends.`,
+        line: 'inner-loop',
+        comparisons,
+        swaps,
+      }),
+    )
+
     if (!swapped) {
       const allDone = buildSortedState(allSortedIndices(n))
       steps.push(
@@ -204,6 +219,19 @@ export function bubbleSortSteps(inputArray) {
   }
 
   const allDone = buildSortedState(allSortedIndices(n))
+  steps.push(
+    createSortStep({
+      array: arr,
+      ids,
+      highlights: allDone.highlights,
+      labels: allDone.labels,
+      note: `Outer loop condition pass < ${Math.max(0, n - 1)} is false, so outer loop ends.`,
+      line: 'outer-loop',
+      comparisons,
+      swaps,
+    }),
+  )
+
   steps.push(
     createSortStep({
       array: arr,
@@ -323,6 +351,19 @@ export function selectionSortSteps(inputArray) {
       )
     }
 
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        highlights: { ...base.highlights, [minIndex]: 'active' },
+        labels: { ...base.labels, [minIndex]: 'min' },
+        note: `Inner loop condition j < ${n} is false (j = ${n}), so scan ends with minIndex = ${minIndex}.`,
+        line: 'inner-loop',
+        comparisons,
+        swaps,
+      }),
+    )
+
     if (minIndex !== i) {
       ;[arr[i], arr[minIndex]] = [arr[minIndex], arr[i]]
       ;[ids[i], ids[minIndex]] = [ids[minIndex], ids[i]]
@@ -367,6 +408,19 @@ export function selectionSortSteps(inputArray) {
   }
 
   const allDone = buildSortedState(allSortedIndices(n))
+  steps.push(
+    createSortStep({
+      array: arr,
+      ids,
+      highlights: allDone.highlights,
+      labels: allDone.labels,
+      note: `Outer loop condition i < ${Math.max(0, n - 1)} is false, so selection sort loop ends.`,
+      line: 'outer-loop',
+      comparisons,
+      swaps,
+    }),
+  )
+
   steps.push(
     createSortStep({
       array: arr,
@@ -567,6 +621,20 @@ export function insertionSortSteps(inputArray) {
       ids,
       highlights: allDone.highlights,
       labels: allDone.labels,
+      note: `Outer loop condition i < ${n} is false (i = ${Math.max(1, n)}), so insertion sort loop ends.`,
+      line: 'outer-loop',
+      comparisons,
+      swaps: writes,
+      mutationKind: 'writes',
+    }),
+  )
+
+  steps.push(
+    createSortStep({
+      array: arr,
+      ids,
+      highlights: allDone.highlights,
+      labels: allDone.labels,
       note: `Insertion sort complete. Array sorted in ${comparisons} comparisons and ${writes} writes.`,
       line: 'close',
       comparisons,
@@ -587,12 +655,14 @@ export function mergeSortSteps(inputArray) {
   let writes = 0
 
   function merge(low, mid, high) {
+    const mergeLabel = `merge(${low}, ${mid}, ${high})`
     steps.push(
       createSortStep({
         array: arr,
         ids,
-        note: `Enter merge(arr, low = ${low}, mid = ${mid}, high = ${high}).`,
+        note: `Enter ${mergeLabel}.`,
         line: 'merge-sig',
+        callLabel: mergeLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -606,8 +676,9 @@ export function mergeSortSteps(inputArray) {
       createSortStep({
         array: arr,
         ids,
-        note: `Create temporary buffer temp[] for [${low}..${high}].`,
+        note: `${mergeLabel}: create temporary buffer temp[] for [${low}..${high}].`,
         line: 'temp-init',
+        callLabel: mergeLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -624,8 +695,9 @@ export function mergeSortSteps(inputArray) {
         ids,
         highlights: { [i]: 'active', [j]: 'active' },
         labels: { [i]: `i=${i}`, [j]: `j=${j}` },
-        note: `Set merge pointers i = ${i} (left) and j = ${j} (right).`,
+        note: `${mergeLabel}: set merge pointers i = ${i} (left) and j = ${j} (right).`,
         line: 'merge-ptrs',
+        callLabel: mergeLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -644,8 +716,9 @@ export function mergeSortSteps(inputArray) {
           ids,
           highlights: { [i]: 'compare', [j]: 'compare' },
           labels: { [i]: `i=${i}`, [j]: `j=${j}` },
-          note: `Compare arr[${i}] (${arr[i]}) <= arr[${j}] (${arr[j]}) -> ${takeLeft ? `take left (${arr[i]})` : `take right (${arr[j]})`}.`,
+          note: `${mergeLabel}: compare arr[${i}] (${arr[i]}) <= arr[${j}] (${arr[j]}) -> ${takeLeft ? `take left (${arr[i]})` : `take right (${arr[j]})`}.`,
           line: 'merge-both-cond',
+          callLabel: mergeLabel,
           comparisons,
           swaps: writes,
           mutationKind: 'writes',
@@ -671,8 +744,9 @@ export function mergeSortSteps(inputArray) {
           ids,
           highlights: { [chosenIdx]: 'active' },
           labels: { [chosenIdx]: 'picked' },
-          note: `Push ${temp.at(-1)} to temp[].`,
+          note: `${mergeLabel}: push ${temp.at(-1)} to temp[].`,
           line: 'merge-both-push',
+          callLabel: mergeLabel,
           comparisons,
           swaps: writes,
           mutationKind: 'writes',
@@ -681,6 +755,21 @@ export function mergeSortSteps(inputArray) {
         }),
       )
     }
+
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        note: `${mergeLabel}: while (i <= mid && j <= high) is false (i=${i}, j=${j}).`,
+        line: 'merge-both-cond',
+        callLabel: mergeLabel,
+        comparisons,
+        swaps: writes,
+        mutationKind: 'writes',
+        range: { low, mid, high },
+        tempRow: { low, values: temp },
+      }),
+    )
 
     while (i <= mid) {
       temp.push(arr[i])
@@ -694,8 +783,9 @@ export function mergeSortSteps(inputArray) {
           ids,
           highlights: { [pickedIdx]: 'active' },
           labels: { [pickedIdx]: 'left rem' },
-          note: `Copy remaining left element arr[${pickedIdx}] (${temp.at(-1)}) to temp[].`,
+          note: `${mergeLabel}: copy remaining left element arr[${pickedIdx}] (${temp.at(-1)}) to temp[].`,
           line: 'merge-left',
+          callLabel: mergeLabel,
           comparisons,
           swaps: writes,
           mutationKind: 'writes',
@@ -704,6 +794,21 @@ export function mergeSortSteps(inputArray) {
         }),
       )
     }
+
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        note: `${mergeLabel}: while (i <= mid) is false (i=${i} > ${mid}).`,
+        line: 'merge-left',
+        callLabel: mergeLabel,
+        comparisons,
+        swaps: writes,
+        mutationKind: 'writes',
+        range: { low, mid, high },
+        tempRow: { low, values: temp },
+      }),
+    )
 
     while (j <= high) {
       temp.push(arr[j])
@@ -717,8 +822,9 @@ export function mergeSortSteps(inputArray) {
           ids,
           highlights: { [pickedIdx]: 'active' },
           labels: { [pickedIdx]: 'right rem' },
-          note: `Copy remaining right element arr[${pickedIdx}] (${temp.at(-1)}) to temp[].`,
+          note: `${mergeLabel}: copy remaining right element arr[${pickedIdx}] (${temp.at(-1)}) to temp[].`,
           line: 'merge-right',
+          callLabel: mergeLabel,
           comparisons,
           swaps: writes,
           mutationKind: 'writes',
@@ -728,7 +834,37 @@ export function mergeSortSteps(inputArray) {
       )
     }
 
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        note: `${mergeLabel}: while (j <= high) is false (j=${j} > ${high}).`,
+        line: 'merge-right',
+        callLabel: mergeLabel,
+        comparisons,
+        swaps: writes,
+        mutationKind: 'writes',
+        range: { low, mid, high },
+        tempRow: { low, values: temp },
+      }),
+    )
+
     for (let k = 0; k < temp.length; k += 1) {
+      steps.push(
+        createSortStep({
+          array: arr,
+          ids,
+          note: `${mergeLabel}: copy-back loop k = ${k} (< ${temp.length}).`,
+          line: 'copy-loop',
+          callLabel: mergeLabel,
+          comparisons,
+          swaps: writes,
+          mutationKind: 'writes',
+          range: { low, mid, high },
+          tempRow: { low, values: temp, activeIndex: k },
+        }),
+      )
+
       arr[low + k] = temp[k]
       const targetId = tempIds[k]
       const currentPos = ids.indexOf(targetId)
@@ -752,8 +888,9 @@ export function mergeSortSteps(inputArray) {
           ids,
           highlights,
           labels,
-          note: `Copy back: arr[${low + k}] = temp[${k}] (${temp[k]}).`,
+          note: `${mergeLabel}: copy back arr[${low + k}] = temp[${k}] (${temp[k]}).`,
           line: 'copy-write',
+          callLabel: mergeLabel,
           comparisons,
           swaps: writes,
           mutationKind: 'writes',
@@ -776,8 +913,25 @@ export function mergeSortSteps(inputArray) {
         ids,
         highlights: mergedDone,
         labels: mergedLabels,
-        note: `Range [${low}..${high}] merged cleanly.`,
+        note: `${mergeLabel}: copy-back loop k < ${temp.length} is false; range [${low}..${high}] merged.`,
+        line: 'copy-loop',
+        callLabel: mergeLabel,
+        comparisons,
+        swaps: writes,
+        mutationKind: 'writes',
+        range: { low, high },
+      }),
+    )
+
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        highlights: mergedDone,
+        labels: mergedLabels,
+        note: `${mergeLabel} returns.`,
         line: 'merge-close',
+        callLabel: mergeLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -787,12 +941,14 @@ export function mergeSortSteps(inputArray) {
   }
 
   function sort(low, high) {
+    const sortLabel = `mergeSort(${low}, ${high})`
     steps.push(
       createSortStep({
         array: arr,
         ids,
-        note: `Call mergeSort(arr, low = ${low}, high = ${high}).`,
+        note: `Call ${sortLabel}.`,
         line: 'sort-sig',
+        callLabel: sortLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -807,8 +963,9 @@ export function mergeSortSteps(inputArray) {
           ids,
           highlights: low === high && low >= 0 && low < n ? { [low]: 'done' } : {},
           labels: low === high && low >= 0 && low < n ? { [low]: 'base' } : {},
-          note: `Base case low (${low}) >= high (${high}): single/empty slice is already sorted.`,
+          note: `${sortLabel}: base case low (${low}) >= high (${high}) is true, so return.`,
           line: 'base-case',
+          callLabel: sortLabel,
           comparisons,
           swaps: writes,
           mutationKind: 'writes',
@@ -818,6 +975,20 @@ export function mergeSortSteps(inputArray) {
       return
     }
 
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        note: `${sortLabel}: base case ${low} >= ${high} is false; continue splitting.`,
+        line: 'base-case',
+        callLabel: sortLabel,
+        comparisons,
+        swaps: writes,
+        mutationKind: 'writes',
+        range: { low, high },
+      }),
+    )
+
     const mid = low + Math.floor((high - low) / 2)
     steps.push(
       createSortStep({
@@ -825,8 +996,9 @@ export function mergeSortSteps(inputArray) {
         ids,
         highlights: { [mid]: 'active' },
         labels: { [mid]: `mid=${mid}` },
-        note: `Split [${low}..${high}] at mid = ${mid} -> left [${low}..${mid}], right [${mid + 1}..${high}].`,
+        note: `${sortLabel}: split [${low}..${high}] at mid = ${mid}.`,
         line: 'split-mid',
+        callLabel: sortLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -838,8 +1010,9 @@ export function mergeSortSteps(inputArray) {
       createSortStep({
         array: arr,
         ids,
-        note: `Recurse on left half [${low}..${mid}].`,
+        note: `${sortLabel}: recurse on left half mergeSort(${low}, ${mid}).`,
         line: 'recurse-left',
+        callLabel: sortLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -852,8 +1025,9 @@ export function mergeSortSteps(inputArray) {
       createSortStep({
         array: arr,
         ids,
-        note: `Recurse on right half [${mid + 1}..${high}].`,
+        note: `${sortLabel}: recurse on right half mergeSort(${mid + 1}, ${high}).`,
         line: 'recurse-right',
+        callLabel: sortLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -866,8 +1040,9 @@ export function mergeSortSteps(inputArray) {
       createSortStep({
         array: arr,
         ids,
-        note: `Merge left [${low}..${mid}] and right [${mid + 1}..${high}].`,
+        note: `${sortLabel}: call merge(${low}, ${mid}, ${high}).`,
         line: 'call-merge',
+        callLabel: sortLabel,
         comparisons,
         swaps: writes,
         mutationKind: 'writes',
@@ -953,6 +1128,7 @@ export function quickSortSteps(inputArray) {
   const settled = new Set()
 
   function partition(low, high) {
+    const partLabel = `partition(${low}, ${high})`
     const base = buildSortedState(settled)
     steps.push(
       createSortStep({
@@ -960,8 +1136,9 @@ export function quickSortSteps(inputArray) {
         ids,
         highlights: base.highlights,
         labels: base.labels,
-        note: `Enter partition(arr, low = ${low}, high = ${high}).`,
+        note: `Enter ${partLabel}.`,
         line: 'part-sig',
+        callLabel: partLabel,
         comparisons,
         swaps,
         range: { low, high },
@@ -975,8 +1152,9 @@ export function quickSortSteps(inputArray) {
         ids,
         highlights: { ...base.highlights, [high]: 'active' },
         labels: buildQuickLabels(null, null, high, settled),
-        note: `Select pivot = arr[${high}] (${pivot}).`,
+        note: `${partLabel}: select pivot = arr[${high}] (${pivot}).`,
         line: 'pick-pivot',
+        callLabel: partLabel,
         comparisons,
         swaps,
         range: { low, high },
@@ -990,8 +1168,9 @@ export function quickSortSteps(inputArray) {
         ids,
         highlights: { ...base.highlights, [high]: 'active' },
         labels: buildQuickLabels(i, null, high, settled),
-        note: `Set boundary pointer i = ${i}.`,
+        note: `${partLabel}: set boundary pointer i = ${i}.`,
         line: 'init-i',
+        callLabel: partLabel,
         comparisons,
         swaps,
         range: { low, high },
@@ -1009,8 +1188,9 @@ export function quickSortSteps(inputArray) {
             [j]: 'compare',
           },
           labels: buildQuickLabels(i, j, high, settled),
-          note: `Scan j = ${j}: evaluate arr[${j}] against pivot ${pivot}.`,
+          note: `${partLabel}: scan j = ${j} (< ${high}).`,
           line: 'part-loop',
+          callLabel: partLabel,
           comparisons,
           swaps,
           range: { low, high },
@@ -1042,9 +1222,10 @@ export function quickSortSteps(inputArray) {
             },
             labels: buildQuickLabels(prevI, j, high, settled),
             note: swapNeeded
-              ? `arr[${j}] (${arr[prevI]}) < pivot (${pivot}): swap arr[${prevI}] and arr[${j}], advance i to ${i}.`
-              : `arr[${j}] (${arr[j]}) < pivot (${pivot}): i == j (${prevI}), stays in place and i advances to ${i}.`,
+              ? `${partLabel}: arr[${j}] (${arr[prevI]}) < pivot (${pivot}), swap arr[${prevI}] and arr[${j}], i -> ${i}.`
+              : `${partLabel}: arr[${j}] (${arr[j]}) < pivot (${pivot}), i == j (${prevI}), i -> ${i}.`,
             line: 'part-compare-swap',
+            callLabel: partLabel,
             comparisons,
             swaps,
             range: { low, high },
@@ -1061,8 +1242,9 @@ export function quickSortSteps(inputArray) {
               [j]: 'compare',
             },
             labels: buildQuickLabels(i, j, high, settled),
-            note: `arr[${j}] (${arr[j]}) >= pivot (${pivot}): leave arr[${j}] on right side; i stays at ${i}.`,
+            note: `${partLabel}: arr[${j}] (${arr[j]}) >= pivot (${pivot}); i stays at ${i}.`,
             line: 'part-compare-swap',
+            callLabel: partLabel,
             comparisons,
             swaps,
             range: { low, high },
@@ -1070,6 +1252,21 @@ export function quickSortSteps(inputArray) {
         )
       }
     }
+
+    steps.push(
+      createSortStep({
+        array: arr,
+        ids,
+        highlights: { ...base.highlights, [high]: 'active' },
+        labels: buildQuickLabels(i, null, high, settled),
+        note: `${partLabel}: loop condition j < ${high} is false (j = ${high}), so loop ends.`,
+        line: 'part-loop',
+        callLabel: partLabel,
+        comparisons,
+        swaps,
+        range: { low, high },
+      }),
+    )
 
     if (i !== high) {
       ;[arr[i], arr[high]] = [arr[high], arr[i]]
@@ -1089,9 +1286,10 @@ export function quickSortSteps(inputArray) {
         labels: { ...base.labels, [i]: 'pivot swap' },
         note:
           i !== high
-            ? `Swap pivot arr[${high}] (${pivot}) into its final slot at i = ${i}.`
-            : `Pivot arr[${high}] (${pivot}) is already at its final slot i = ${i}.`,
+            ? `${partLabel}: swap pivot arr[${high}] (${pivot}) into final slot i = ${i}.`
+            : `${partLabel}: pivot arr[${high}] (${pivot}) is already at i = ${i}.`,
         line: 'place-pivot',
+        callLabel: partLabel,
         comparisons,
         swaps,
         range: { low, high },
@@ -1106,8 +1304,9 @@ export function quickSortSteps(inputArray) {
         ids,
         highlights: afterPlace.highlights,
         labels: { ...afterPlace.labels, [i]: 'pivot fixed' },
-        note: `Return pivot index p = ${i} (value ${arr[i]} is in final sorted position).`,
+        note: `${partLabel} returns p = ${i} (value ${arr[i]} is fixed).`,
         line: 'part-return',
+        callLabel: partLabel,
         comparisons,
         swaps,
         range: { low, high },
@@ -1118,14 +1317,16 @@ export function quickSortSteps(inputArray) {
   }
 
   function sort(low, high) {
+    const entryLabel = `quickSort(${low}, ${high})`
     steps.push(
       createSortStep({
         array: arr,
         ids,
         highlights: buildSortedState(settled).highlights,
         labels: buildSortedState(settled).labels,
-        note: `Call quickSort(arr, low = ${low}, high = ${high}).`,
+        note: `Call ${entryLabel}.`,
         line: 'qs-sig',
+        callLabel: entryLabel,
         comparisons,
         swaps,
         range: low <= high ? { low, high } : null,
@@ -1136,14 +1337,16 @@ export function quickSortSteps(inputArray) {
     let h = high
 
     while (l < h) {
+      const curLabel = `quickSort(${l}, ${h})`
       steps.push(
         createSortStep({
           array: arr,
           ids,
           highlights: buildSortedState(settled).highlights,
           labels: buildSortedState(settled).labels,
-          note: `while (low < high): ${l} < ${h} is true.`,
+          note: `${curLabel}: while (low < high) is true (${l} < ${h}).`,
           line: 'qs-while',
+          callLabel: curLabel,
           comparisons,
           swaps,
           range: { low: l, high: h },
@@ -1156,8 +1359,9 @@ export function quickSortSteps(inputArray) {
           ids,
           highlights: buildSortedState(settled).highlights,
           labels: buildSortedState(settled).labels,
-          note: `Partition [${l}..${h}] around pivot arr[${h}] (${arr[h]}).`,
+          note: `${curLabel}: call partition(${l}, ${h}).`,
           line: 'qs-partition',
+          callLabel: curLabel,
           comparisons,
           swaps,
           range: { low: l, high: h },
@@ -1174,8 +1378,9 @@ export function quickSortSteps(inputArray) {
           ids,
           highlights: buildSortedState(settled).highlights,
           labels: buildSortedState(settled).labels,
-          note: `Compare partition sizes: left [${l}..${p - 1}] (${leftSize}) vs right [${p + 1}..${h}] (${rightSize}).`,
+          note: `${curLabel}: compare partition sizes left (${leftSize}) vs right (${rightSize}).`,
           line: 'qs-branch',
+          callLabel: curLabel,
           comparisons,
           swaps,
           range: { low: l, high: h },
@@ -1189,8 +1394,9 @@ export function quickSortSteps(inputArray) {
             ids,
             highlights: buildSortedState(settled).highlights,
             labels: buildSortedState(settled).labels,
-            note: `Left side is smaller (${leftSize} < ${rightSize}); recurse on [${l}..${p - 1}] first.`,
+            note: `${curLabel}: left side is smaller (${leftSize} < ${rightSize}); recurse quickSort(${l}, ${p - 1}).`,
             line: 'qs-recurse-left',
+            callLabel: curLabel,
             comparisons,
             swaps,
             range: l <= p - 1 ? { low: l, high: p - 1 } : null,
@@ -1204,8 +1410,9 @@ export function quickSortSteps(inputArray) {
             ids,
             highlights: buildSortedState(settled).highlights,
             labels: buildSortedState(settled).labels,
-            note: `Tail-iterate right side: set low = ${l} (high = ${h}).`,
+            note: `${curLabel}: tail-iterate right side, set low = ${l}.`,
             line: 'qs-tail-right',
+            callLabel: `quickSort(${l}, ${h})`,
             comparisons,
             swaps,
             range: l <= h ? { low: l, high: h } : null,
@@ -1218,8 +1425,9 @@ export function quickSortSteps(inputArray) {
             ids,
             highlights: buildSortedState(settled).highlights,
             labels: buildSortedState(settled).labels,
-            note: `Right side is smaller or equal (${rightSize} <= ${leftSize}); recurse on [${p + 1}..${h}] first.`,
+            note: `${curLabel}: right side is smaller or equal (${rightSize} <= ${leftSize}); recurse quickSort(${p + 1}, ${h}).`,
             line: 'qs-recurse-right',
+            callLabel: curLabel,
             comparisons,
             swaps,
             range: p + 1 <= h ? { low: p + 1, high: h } : null,
@@ -1233,8 +1441,9 @@ export function quickSortSteps(inputArray) {
             ids,
             highlights: buildSortedState(settled).highlights,
             labels: buildSortedState(settled).labels,
-            note: `Tail-iterate left side: set high = ${h} (low = ${l}).`,
+            note: `${curLabel}: tail-iterate left side, set high = ${h}.`,
             line: 'qs-tail-left',
+            callLabel: `quickSort(${l}, ${h})`,
             comparisons,
             swaps,
             range: l <= h ? { low: l, high: h } : null,
@@ -1253,8 +1462,9 @@ export function quickSortSteps(inputArray) {
         ids,
         highlights: buildSortedState(settled).highlights,
         labels: buildSortedState(settled).labels,
-        note: `Loop condition low (${l}) < high (${h}) is false; return.`,
+        note: `quickSort(${l}, ${h}): while (low < high) is false (${l} < ${h} is false); return.`,
         line: 'qs-while',
+        callLabel: `quickSort(${l}, ${h})`,
         comparisons,
         swaps,
         range: null,

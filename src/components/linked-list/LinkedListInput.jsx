@@ -37,6 +37,7 @@ export function LinkedListInput({
   onWalkForward,
   onWalkBackward,
   onResetList,
+  onPreviewAction,
 }) {
   const isModifyOp = topicId === 'insertion' || topicId === 'deletion'
   const showPosition = isModifyOp && mode === 'position'
@@ -193,6 +194,8 @@ export function LinkedListInput({
               type="submit"
               variant="primary"
               disabled={disabled}
+              onMouseEnter={() => onPreviewAction?.('d-fwd-sig')}
+              onFocus={() => onPreviewAction?.('d-fwd-sig')}
               iconRight={<ArrowRight size={15} strokeWidth={1.75} />}
             >
               Forward
@@ -201,6 +204,8 @@ export function LinkedListInput({
               type="button"
               variant="secondary"
               disabled={disabled}
+              onMouseEnter={() => onPreviewAction?.('d-bwd-sig')}
+              onFocus={() => onPreviewAction?.('d-bwd-sig')}
               onClick={onWalkBackward}
               icon={<ArrowLeft size={15} strokeWidth={1.75} />}
             >
