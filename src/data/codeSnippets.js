@@ -199,6 +199,7 @@ export const CODE_SNIPPETS = {
   },
   stack: buildStackSnippets(),
   queue: buildQueueSnippets(),
+  linkedList: buildLinkedListSnippets(),
 }
 
 function buildStackSnippets() {
@@ -384,5 +385,128 @@ function buildQueueSnippets() {
         linearPeek,
       ),
     },
+  }
+}
+
+function buildLinkedListSnippets() {
+  const nodeStruct = [
+    { key: 'struct-open', text: 'struct Node {' },
+    { key: 'struct-data', text: '    int data;' },
+    { key: 'struct-next', text: '    Node* next;' },
+    { key: 'struct-close', text: '};' },
+  ]
+
+  const traverseFn = [
+    { key: 'trav-sig', text: 'void traverse(Node* head) {' },
+    { key: 'trav-loop', text: '    for (Node* cur = head; cur != nullptr; cur = cur->next)' },
+    { key: 'trav-print', text: "        std::cout << cur->data << ' ';" },
+    { key: 'trav-close', text: '}' },
+  ]
+
+  const searchFn = [
+    { key: 'search-sig', text: 'int search(Node* head, int target) {' },
+    { key: 'search-index', text: '    int index = 0;' },
+    { key: 'search-loop', text: '    for (Node* cur = head; cur != nullptr; cur = cur->next, ++index)' },
+    { key: 'search-compare', text: '        if (cur->data == target) return index;' },
+    { key: 'search-not-found', text: '    return -1;' },
+    { key: 'search-close', text: '}' },
+  ]
+
+  const insertFn = [
+    { key: 'ins-sig', text: 'bool insertAt(Node*& head, int index, int value) {' },
+    { key: 'ins-neg', text: '    if (index < 0) return false;' },
+    { key: 'ins-head-check', text: '    if (index == 0) {' },
+    { key: 'ins-head-write', text: '        head = new Node{value, head};' },
+    { key: 'ins-head-return', text: '        return true;' },
+    { key: 'ins-head-close', text: '    }' },
+    { key: 'ins-prev-init', text: '    Node* prev = head;' },
+    { key: 'ins-walk-loop', text: '    for (int i = 0; prev != nullptr && i < index - 1; ++i)' },
+    { key: 'ins-walk-step', text: '        prev = prev->next;' },
+    { key: 'ins-null-check', text: '    if (prev == nullptr) return false;' },
+    { key: 'ins-splice', text: '    prev->next = new Node{value, prev->next};' },
+    { key: 'ins-return', text: '    return true;' },
+    { key: 'ins-close', text: '}' },
+  ]
+
+  const deleteFn = [
+    { key: 'del-sig', text: 'bool deleteAt(Node*& head, int index) {' },
+    { key: 'del-guard', text: '    if (head == nullptr || index < 0) return false;' },
+    { key: 'del-target-init', text: '    Node* target = head;' },
+    { key: 'del-head-if', text: '    if (index == 0) {' },
+    { key: 'del-head-advance', text: '        head = head->next;' },
+    { key: 'del-else', text: '    } else {' },
+    { key: 'del-prev-init', text: '        Node* prev = head;' },
+    { key: 'del-walk-loop', text: '        for (int i = 0; prev->next != nullptr && i < index - 1; ++i)' },
+    { key: 'del-walk-step', text: '            prev = prev->next;' },
+    { key: 'del-set-target', text: '        target = prev->next;' },
+    { key: 'del-target-check', text: '        if (target == nullptr) return false;' },
+    { key: 'del-relink', text: '        prev->next = target->next;' },
+    { key: 'del-end-if', text: '    }' },
+    { key: 'del-free', text: '    delete target;' },
+    { key: 'del-return', text: '    return true;' },
+    { key: 'del-close', text: '}' },
+  ]
+
+  const reverseFn = [
+    { key: 'rev-sig', text: 'Node* reverse(Node* head) {' },
+    { key: 'rev-init', text: '    Node* prev = nullptr;' },
+    { key: 'rev-init-cur', text: '    Node* cur = head;' },
+    { key: 'rev-loop', text: '    while (cur != nullptr) {' },
+    { key: 'rev-save-next', text: '        Node* next = cur->next;' },
+    { key: 'rev-flip', text: '        cur->next = prev;' },
+    { key: 'rev-advance', text: '        prev = cur;' },
+    { key: 'rev-advance-cur', text: '        cur = next;' },
+    { key: 'rev-end-loop', text: '    }' },
+    { key: 'rev-return', text: '    return prev;' },
+    { key: 'rev-close', text: '}' },
+  ]
+
+  const doublyLines = [
+    { key: 'd-include', text: '#include <iostream>' },
+    { key: 'd-struct-open', text: 'struct DNode {' },
+    { key: 'd-struct-data', text: '    int data;' },
+    { key: 'd-struct-prev', text: '    DNode* prev;' },
+    { key: 'd-struct-next', text: '    DNode* next;' },
+    { key: 'd-struct-close', text: '};' },
+    { key: 'd-blank-1', text: '' },
+    { key: 'd-append-sig', text: 'void append(DNode*& head, DNode*& tail, int value) {' },
+    { key: 'd-append-new', text: '    DNode* node = new DNode{value, tail, nullptr};' },
+    { key: 'd-append-link', text: '    if (tail != nullptr) tail->next = node;' },
+    { key: 'd-append-else', text: '    else head = node;' },
+    { key: 'd-append-tail', text: '    tail = node;' },
+    { key: 'd-append-close', text: '}' },
+    { key: 'd-blank-2', text: '' },
+    { key: 'd-fwd-sig', text: 'void traverseForward(DNode* head) {' },
+    { key: 'd-fwd-loop', text: '    for (DNode* cur = head; cur != nullptr; cur = cur->next)' },
+    { key: 'd-fwd-print', text: "        std::cout << cur->data << ' ';" },
+    { key: 'd-fwd-close', text: '}' },
+    { key: 'd-blank-3', text: '' },
+    { key: 'd-bwd-sig', text: 'void traverseBackward(DNode* tail) {' },
+    { key: 'd-bwd-loop', text: '    for (DNode* cur = tail; cur != nullptr; cur = cur->prev)' },
+    { key: 'd-bwd-print', text: "        std::cout << cur->data << ' ';" },
+    { key: 'd-bwd-close', text: '}' },
+  ]
+
+  const compose = (includeIostream, ...blocks) => {
+    const lines = includeIostream
+      ? [{ key: 'include-io', text: '#include <iostream>' }]
+      : []
+    blocks.forEach((block, idx) => {
+      if (lines.length > 0 && idx >= 0) {
+        lines.push({ key: `blank-${idx}`, text: '' })
+      }
+      lines.push(...block)
+    })
+    return { label: 'C++', lines }
+  }
+
+  return {
+    singly: { cpp: compose(true, nodeStruct, traverseFn) },
+    doubly: { cpp: { label: 'C++', lines: doublyLines } },
+    traversal: { cpp: compose(true, nodeStruct, traverseFn) },
+    insertion: { cpp: compose(false, nodeStruct, insertFn) },
+    deletion: { cpp: compose(false, nodeStruct, deleteFn) },
+    searching: { cpp: compose(false, nodeStruct, searchFn) },
+    reverse: { cpp: compose(false, nodeStruct, reverseFn) },
   }
 }

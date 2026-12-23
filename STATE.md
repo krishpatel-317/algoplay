@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-23 (Added Queue visualizers: enqueue-dequeue, peek-front, is-empty, is-full, single-ended, circular, using-array).
+Last updated: 2026-12-23 (Added Linked List visualizers: singly, doubly, traversal, insertion, deletion, searching, reverse).
 
 ## 1. File Trees
 
@@ -18,6 +18,9 @@ src/
 │   │   └── OperationInput.jsx
 │   ├── layout/
 │   │   └── AppNavbar.jsx
+│   ├── linked-list/
+│   │   ├── LinkedListInput.jsx
+│   │   └── LinkedListWorkspace.jsx
 │   ├── queue/
 │   │   ├── QueueInput.jsx
 │   │   └── QueueWorkspace.jsx
@@ -45,11 +48,14 @@ src/
 │   ├── arrayTopicsConfig.js
 │   ├── catalog.js
 │   ├── codeSnippets.js
+│   ├── linkedListQuiz.js
 │   ├── queueQuiz.js
 │   └── stackQuiz.js
 ├── engine/
 │   ├── arraySteps.js
 │   ├── arraySteps.test.js
+│   ├── linkedListSteps.js
+│   ├── linkedListSteps.test.js
 │   ├── queueSteps.js
 │   ├── queueSteps.test.js
 │   ├── searchSteps.js
@@ -79,6 +85,7 @@ src/
 │   └── stackValidation.test.js
 └── visualizers/
     ├── ArrayVisualizer.jsx
+    ├── LinkedListVisualizer.jsx
     ├── QueueVisualizer.jsx
     └── StackVisualizer.jsx
 ```
@@ -320,6 +327,13 @@ nothing to commit, working tree clean
 - **Visualizer & Workspace (`src/visualizers/QueueVisualizer.jsx`, `src/components/queue/{QueueInput,QueueWorkspace}.jsx`, `src/data/queueQuiz.js`, `src/data/codeSnippets.js`)**: Horizontal 5-slot queue with `FRONT`/`REAR` labels, dimmed dequeued linear slots, circular wrap-around pill indicator, `data[CAPACITY]` indices on `using-array`, persistent state across runs, `Reset queue`, and 3-question inline quizzes.
 - **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for all 7 Queue items (`enqueue-dequeue`, `peek-front`, `is-empty`, `is-full`, `single-ended`, `circular`, `using-array`) and mounted `<QueueWorkspace key={item.id} />` for `queue` and `circularQueue` engines, leaving `double-ended`, `priority`, and `using-linked-list` as `soon`.
 - **What is next**: Build Linked List, Tree, and Graph visualizers, plus the full `/quiz` arena.
+
+## 14. Linked List Visualizers (Done)
+
+- **Engine (`src/engine/linkedListSteps.js`, `src/engine/linkedListSteps.test.js`)**: Pure step generators for singly traversal, doubly `append` + forward/backward walks, `insertAt` (head/tail/position), `deleteAt` (head/tail/position + empty-list guard), `search`, and iterative `reverse` using stable node IDs (`{ id, value, nextId, prevId }`).
+- **Visualizer & Workspace (`src/visualizers/LinkedListVisualizer.jsx`, `src/components/linked-list/{LinkedListInput,LinkedListWorkspace}.jsx`, `src/data/linkedListQuiz.js`, `src/data/codeSnippets.js`)**: Data + pointer node cards joined by SVG arrows (single, double `prev`/`next`, bypass arcs, and reversed left-pointing arrows with `prev`/`cur`/`next` labels), `HEAD`/`NULL` markers, persistent list carry-forward on insert/delete/reverse, `Reset list`, and 3-question inline quizzes.
+- **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for all 7 Linked List items (`singly`, `doubly`, `traversal`, `insertion`, `deletion`, `searching`, `reverse`) and mounted `<LinkedListWorkspace key={item.id} />`, leaving `circular`, `merge`, and `comparison` as `soon`.
+- **What is next**: Build Tree and Graph visualizers, plus the full `/quiz` arena.
 
 ## 9. Problems & Unfinished Items / What Is Next
 

@@ -12,6 +12,7 @@ import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { TopicPill } from '../components/TopicPill.jsx'
 import { GlassCard, IconTile, Tag } from '../components/ui'
 import { ArrayWorkspace } from '../components/array/ArrayWorkspace.jsx'
+import { LinkedListWorkspace } from '../components/linked-list/LinkedListWorkspace.jsx'
 import { QueueWorkspace } from '../components/queue/QueueWorkspace.jsx'
 import { StackWorkspace } from '../components/stack/StackWorkspace.jsx'
 import { NotFoundPage } from './NotFoundPage.jsx'
@@ -130,6 +131,8 @@ export function TopicPage() {
           <StackWorkspace key={item.id} />
         ) : QUEUE_WORKSPACE_ENGINES.has(item.engine) && item.built ? (
           <QueueWorkspace key={item.id} />
+        ) : item.engine === 'linkedList' && item.built ? (
+          <LinkedListWorkspace key={item.id} />
         ) : (
           <div className="stage-grid-paper min-h-[300px] sm:min-h-[360px] px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">
             <IconTile tone={isSoon ? 'amber' : 'cobalt'}>
