@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-23 (Added Stack visualizers: push-pop, peek, is-empty, is-full, using-array, and moved shared controls to components/simulation/).
+Last updated: 2026-12-23 (Added Queue visualizers: enqueue-dequeue, peek-front, is-empty, is-full, single-ended, circular, using-array).
 
 ## 1. File Trees
 
@@ -18,6 +18,9 @@ src/
 │   │   └── OperationInput.jsx
 │   ├── layout/
 │   │   └── AppNavbar.jsx
+│   ├── queue/
+│   │   ├── QueueInput.jsx
+│   │   └── QueueWorkspace.jsx
 │   ├── simulation/
 │   │   ├── CodePanel.jsx
 │   │   ├── PlaybackControls.jsx
@@ -42,10 +45,13 @@ src/
 │   ├── arrayTopicsConfig.js
 │   ├── catalog.js
 │   ├── codeSnippets.js
+│   ├── queueQuiz.js
 │   └── stackQuiz.js
 ├── engine/
 │   ├── arraySteps.js
 │   ├── arraySteps.test.js
+│   ├── queueSteps.js
+│   ├── queueSteps.test.js
 │   ├── searchSteps.js
 │   ├── searchSteps.test.js
 │   ├── sortSteps.js
@@ -73,6 +79,7 @@ src/
 │   └── stackValidation.test.js
 └── visualizers/
     ├── ArrayVisualizer.jsx
+    ├── QueueVisualizer.jsx
     └── StackVisualizer.jsx
 ```
 
@@ -306,6 +313,13 @@ nothing to commit, working tree clean
 - **Visualizer & Workspace (`src/visualizers/StackVisualizer.jsx`, `src/components/stack/{StackInput,StackWorkspace}.jsx`, `src/data/stackQuiz.js`)**: Bottom-to-top vertical stack slots with `TOP` pointer, dashed empty slots, side-by-side `data[CAPACITY]` view on `using-array`, persistent stack between user runs, `Reset stack`, and 3-question inline quizzes.
 - **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for `push-pop`, `peek`, `is-empty`, `is-full`, and `using-array` only, leaving `postfix`, `prefix`, and `using-linked-list` as `soon`.
 - **What is next**: Build Queue, Linked List, Tree, and Graph visualizers, plus the full `/quiz` arena.
+
+## 13. Queue Visualizers (Done)
+
+- **Engine (`src/engine/queueSteps.js`, `src/engine/queueSteps.test.js`)**: Pure step generators for `LinearQueue` (`enqueue`, `dequeue` with empty reset, `peekFront`, `isEmpty`, `isFull`) and `CircularQueue` (`enqueue`/`dequeue` modulo wrap-around with `count`), capacity `5`, overflow/underflow lesson steps, and linear false-full `showCircularLink` hint.
+- **Visualizer & Workspace (`src/visualizers/QueueVisualizer.jsx`, `src/components/queue/{QueueInput,QueueWorkspace}.jsx`, `src/data/queueQuiz.js`, `src/data/codeSnippets.js`)**: Horizontal 5-slot queue with `FRONT`/`REAR` labels, dimmed dequeued linear slots, circular wrap-around pill indicator, `data[CAPACITY]` indices on `using-array`, persistent state across runs, `Reset queue`, and 3-question inline quizzes.
+- **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for all 7 Queue items (`enqueue-dequeue`, `peek-front`, `is-empty`, `is-full`, `single-ended`, `circular`, `using-array`) and mounted `<QueueWorkspace key={item.id} />` for `queue` and `circularQueue` engines, leaving `double-ended`, `priority`, and `using-linked-list` as `soon`.
+- **What is next**: Build Linked List, Tree, and Graph visualizers, plus the full `/quiz` arena.
 
 ## 9. Problems & Unfinished Items / What Is Next
 

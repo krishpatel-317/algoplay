@@ -198,6 +198,7 @@ export const CODE_SNIPPETS = {
     },
   },
   stack: buildStackSnippets(),
+  queue: buildQueueSnippets(),
 }
 
 function buildStackSnippets() {
@@ -258,5 +259,130 @@ function buildStackSnippets() {
     'is-empty': { cpp: compose(isEmpty) },
     'is-full': { cpp: compose(isFull) },
     'using-array': { cpp: compose(isEmpty, isFull, push, pop, peek) },
+  }
+}
+
+function buildQueueSnippets() {
+  const linearHeader = [
+    { key: 'class-open', text: 'class LinearQueue {' },
+    { key: 'decl-capacity', text: '    static const int CAPACITY = 5;' },
+    { key: 'decl-data', text: '    int data[CAPACITY];' },
+    { key: 'decl-front', text: '    int front = 0;' },
+    { key: 'decl-rear', text: '    int rear = -1;' },
+    { key: 'blank-public', text: '' },
+    { key: 'public', text: 'public:' },
+  ]
+  const linearIsEmpty = [
+    { key: 'isEmpty-sig', text: '    bool isEmpty() const {' },
+    { key: 'isEmpty-body', text: '        return front > rear;' },
+    { key: 'isEmpty-close', text: '    }' },
+  ]
+  const linearIsFull = [
+    { key: 'isFull-sig', text: '    bool isFull() const {' },
+    { key: 'isFull-body', text: '        return rear == CAPACITY - 1;' },
+    { key: 'isFull-close', text: '    }' },
+  ]
+  const linearEnqueue = [
+    { key: 'enqueue-sig', text: '    bool enqueue(int value) {' },
+    { key: 'enqueue-check', text: '        if (isFull()) return false;' },
+    { key: 'enqueue-write', text: '        data[++rear] = value;' },
+    { key: 'enqueue-return', text: '        return true;' },
+    { key: 'enqueue-close', text: '    }' },
+  ]
+  const linearDequeue = [
+    { key: 'dequeue-sig', text: '    bool dequeue(int& removed) {' },
+    { key: 'dequeue-check', text: '        if (isEmpty()) return false;' },
+    { key: 'dequeue-read', text: '        removed = data[front++];' },
+    { key: 'dequeue-reset', text: '        if (isEmpty()) { front = 0; rear = -1; }' },
+    { key: 'dequeue-return', text: '        return true;' },
+    { key: 'dequeue-close', text: '    }' },
+  ]
+  const linearPeek = [
+    { key: 'peek-sig', text: '    bool peekFront(int& value) const {' },
+    { key: 'peek-check', text: '        if (isEmpty()) return false;' },
+    { key: 'peek-read', text: '        value = data[front];' },
+    { key: 'peek-return', text: '        return true;' },
+    { key: 'peek-close', text: '    }' },
+  ]
+
+  const circularHeader = [
+    { key: 'class-open', text: 'class CircularQueue {' },
+    { key: 'decl-capacity', text: '    static const int CAPACITY = 5;' },
+    { key: 'decl-data', text: '    int data[CAPACITY];' },
+    { key: 'decl-front', text: '    int front = 0;' },
+    { key: 'decl-count', text: '    int count = 0;' },
+    { key: 'blank-public', text: '' },
+    { key: 'public', text: 'public:' },
+  ]
+  const circularIsEmpty = [
+    { key: 'isEmpty-sig', text: '    bool isEmpty() const {' },
+    { key: 'isEmpty-body', text: '        return count == 0;' },
+    { key: 'isEmpty-close', text: '    }' },
+  ]
+  const circularIsFull = [
+    { key: 'isFull-sig', text: '    bool isFull() const {' },
+    { key: 'isFull-body', text: '        return count == CAPACITY;' },
+    { key: 'isFull-close', text: '    }' },
+  ]
+  const circularEnqueue = [
+    { key: 'enqueue-sig', text: '    bool enqueue(int value) {' },
+    { key: 'enqueue-check', text: '        if (isFull()) return false;' },
+    { key: 'enqueue-rear', text: '        int rear = (front + count) % CAPACITY;' },
+    { key: 'enqueue-write', text: '        data[rear] = value;' },
+    { key: 'enqueue-count', text: '        ++count;' },
+    { key: 'enqueue-return', text: '        return true;' },
+    { key: 'enqueue-close', text: '    }' },
+  ]
+  const circularDequeue = [
+    { key: 'dequeue-sig', text: '    bool dequeue(int& removed) {' },
+    { key: 'dequeue-check', text: '        if (isEmpty()) return false;' },
+    { key: 'dequeue-read', text: '        removed = data[front];' },
+    { key: 'dequeue-front', text: '        front = (front + 1) % CAPACITY;' },
+    { key: 'dequeue-count', text: '        --count;' },
+    { key: 'dequeue-return', text: '        return true;' },
+    { key: 'dequeue-close', text: '    }' },
+  ]
+
+  const footer = [{ key: 'class-close', text: '};' }]
+
+  const compose = (header, ...blocks) => {
+    const lines = [...header]
+    blocks.forEach((block, idx) => {
+      if (idx > 0) lines.push({ key: `blank-${idx}`, text: '' })
+      lines.push(...block)
+    })
+    lines.push(...footer)
+    return { label: 'C++', lines }
+  }
+
+  return {
+    'enqueue-dequeue': {
+      cpp: compose(linearHeader, linearIsEmpty, linearIsFull, linearEnqueue, linearDequeue),
+    },
+    'peek-front': { cpp: compose(linearHeader, linearIsEmpty, linearPeek) },
+    'is-empty': { cpp: compose(linearHeader, linearIsEmpty) },
+    'is-full': { cpp: compose(linearHeader, linearIsFull) },
+    'single-ended': {
+      cpp: compose(linearHeader, linearIsEmpty, linearIsFull, linearEnqueue, linearDequeue),
+    },
+    circular: {
+      cpp: compose(
+        circularHeader,
+        circularIsEmpty,
+        circularIsFull,
+        circularEnqueue,
+        circularDequeue,
+      ),
+    },
+    'using-array': {
+      cpp: compose(
+        linearHeader,
+        linearIsEmpty,
+        linearIsFull,
+        linearEnqueue,
+        linearDequeue,
+        linearPeek,
+      ),
+    },
   }
 }

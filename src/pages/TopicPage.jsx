@@ -12,10 +12,12 @@ import { PageContainer } from '../components/layout/PageContainer.jsx'
 import { TopicPill } from '../components/TopicPill.jsx'
 import { GlassCard, IconTile, Tag } from '../components/ui'
 import { ArrayWorkspace } from '../components/array/ArrayWorkspace.jsx'
+import { QueueWorkspace } from '../components/queue/QueueWorkspace.jsx'
 import { StackWorkspace } from '../components/stack/StackWorkspace.jsx'
 import { NotFoundPage } from './NotFoundPage.jsx'
 
 const ARRAY_WORKSPACE_ENGINES = new Set(['array', 'search', 'sort'])
+const QUEUE_WORKSPACE_ENGINES = new Set(['queue', 'circularQueue'])
 
 export function TopicPage() {
   const { category: categoryId, group: groupId, item: itemId } = useParams()
@@ -126,6 +128,8 @@ export function TopicPage() {
           <ArrayWorkspace key={item.id} />
         ) : item.engine === 'stack' && item.built ? (
           <StackWorkspace key={item.id} />
+        ) : QUEUE_WORKSPACE_ENGINES.has(item.engine) && item.built ? (
+          <QueueWorkspace key={item.id} />
         ) : (
           <div className="stage-grid-paper min-h-[300px] sm:min-h-[360px] px-gutter-lg py-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-md">
             <IconTile tone={isSoon ? 'amber' : 'cobalt'}>

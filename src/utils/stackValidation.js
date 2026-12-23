@@ -1,6 +1,9 @@
 import { STACK_CAPACITY } from '../engine/stackSteps.js'
 
-export function parseStackInput(rawText, capacity = STACK_CAPACITY) {
+export function parseBoundedIntList(
+  rawText,
+  { capacity = 5, entityName = 'Stack' } = {},
+) {
   const trimmed = rawText.trim()
   if (!trimmed) {
     return { values: [], error: '' }
@@ -42,9 +45,13 @@ export function parseStackInput(rawText, capacity = STACK_CAPACITY) {
   if (values.length > capacity) {
     return {
       values: null,
-      error: `Stack capacity is ${capacity}; enter at most ${capacity} integers.`,
+      error: `${entityName} capacity is ${capacity}; enter at most ${capacity} integers.`,
     }
   }
 
   return { values, error: '' }
+}
+
+export function parseStackInput(rawText, capacity = STACK_CAPACITY) {
+  return parseBoundedIntList(rawText, { capacity, entityName: 'Stack' })
 }
