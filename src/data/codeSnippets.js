@@ -197,4 +197,66 @@ export const CODE_SNIPPETS = {
       },
     },
   },
+  stack: buildStackSnippets(),
+}
+
+function buildStackSnippets() {
+  const header = [
+    { key: 'class-open', text: 'class Stack {' },
+    { key: 'decl-capacity', text: '    static const int CAPACITY = 5;' },
+    { key: 'decl-data', text: '    int data[CAPACITY];' },
+    { key: 'decl-top', text: '    int top = -1;' },
+    { key: 'blank-public', text: '' },
+    { key: 'public', text: 'public:' },
+  ]
+  const isEmpty = [
+    { key: 'isEmpty-sig', text: '    bool isEmpty() const {' },
+    { key: 'isEmpty-body', text: '        return top == -1;' },
+    { key: 'isEmpty-close', text: '    }' },
+  ]
+  const isFull = [
+    { key: 'isFull-sig', text: '    bool isFull() const {' },
+    { key: 'isFull-body', text: '        return top == CAPACITY - 1;' },
+    { key: 'isFull-close', text: '    }' },
+  ]
+  const push = [
+    { key: 'push-sig', text: '    bool push(int value) {' },
+    { key: 'push-check', text: '        if (isFull()) return false;   // overflow' },
+    { key: 'push-write', text: '        data[++top] = value;' },
+    { key: 'push-return', text: '        return true;' },
+    { key: 'push-close', text: '    }' },
+  ]
+  const pop = [
+    { key: 'pop-sig', text: '    bool pop(int& removed) {' },
+    { key: 'pop-check', text: '        if (isEmpty()) return false;  // underflow' },
+    { key: 'pop-read', text: '        removed = data[top--];' },
+    { key: 'pop-return', text: '        return true;' },
+    { key: 'pop-close', text: '    }' },
+  ]
+  const peek = [
+    { key: 'peek-sig', text: '    bool peek(int& value) const {' },
+    { key: 'peek-check', text: '        if (isEmpty()) return false;' },
+    { key: 'peek-read', text: '        value = data[top];' },
+    { key: 'peek-return', text: '        return true;' },
+    { key: 'peek-close', text: '    }' },
+  ]
+  const footer = [{ key: 'class-close', text: '};' }]
+
+  const compose = (...blocks) => {
+    const lines = [...header]
+    blocks.forEach((block, idx) => {
+      if (idx > 0) lines.push({ key: `blank-${idx}`, text: '' })
+      lines.push(...block)
+    })
+    lines.push(...footer)
+    return { label: 'C++', lines }
+  }
+
+  return {
+    'push-pop': { cpp: compose(isEmpty, isFull, push, pop) },
+    peek: { cpp: compose(isEmpty, peek) },
+    'is-empty': { cpp: compose(isEmpty) },
+    'is-full': { cpp: compose(isFull) },
+    'using-array': { cpp: compose(isEmpty, isFull, push, pop, peek) },
+  }
 }

@@ -12,10 +12,10 @@ import {
 import { getGroup, getItemPath } from '../../utils/catalogUtils.js'
 import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx'
 import { Button, SegmentedTabs, Tag } from '../ui'
-import { CodePanel } from './CodePanel.jsx'
+import { CodePanel } from '../simulation/CodePanel.jsx'
 import { OperationInput } from './OperationInput.jsx'
-import { PlaybackControls } from './PlaybackControls.jsx'
-import { TopicQuiz } from './TopicQuiz.jsx'
+import { PlaybackControls } from '../simulation/PlaybackControls.jsx'
+import { TopicQuiz } from '../simulation/TopicQuiz.jsx'
 
 function buildDemoRun(config) {
   return {
@@ -332,6 +332,7 @@ export function ArrayWorkspace({ operation: propOperation }) {
       {codeUnlocked ? (
         <div className="flex flex-col gap-gutter-md pt-gutter-xs border-t border-ink/12">
           <CodePanel
+            topic="array"
             operation={topicId}
             activeLine={simulation.step?.line}
           />

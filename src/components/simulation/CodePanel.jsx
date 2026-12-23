@@ -2,8 +2,8 @@ import { ArrowRight, Code2 } from 'lucide-react'
 import { CODE_SNIPPETS } from '../../data/codeSnippets.js'
 import { Tag } from '../ui'
 
-export function CodePanel({ operation, activeLine }) {
-  const snippet = CODE_SNIPPETS.array?.[operation]?.cpp
+export function CodePanel({ topic = 'array', operation, activeLine }) {
+  const snippet = CODE_SNIPPETS[topic]?.[operation]?.cpp
   if (!snippet) return null
 
   return (

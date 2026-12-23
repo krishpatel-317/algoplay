@@ -1,6 +1,6 @@
 # AlgoPlay Project State
 
-Last updated: 2026-12-22 (Added Array Searching and Sorting visualizers: linear-search, binary-search, bubble-sort, selection-sort, insertion-sort, merge-sort, quick-sort).
+Last updated: 2026-12-23 (Added Stack visualizers: push-pop, peek, is-empty, is-full, using-array, and moved shared controls to components/simulation/).
 
 ## 1. File Trees
 
@@ -15,12 +15,16 @@ src/
 │   ├── AppBackground.jsx
 │   ├── array/
 │   │   ├── ArrayWorkspace.jsx
-│   │   ├── CodePanel.jsx
-│   │   ├── OperationInput.jsx
-│   │   ├── PlaybackControls.jsx
-│   │   └── TopicQuiz.jsx
+│   │   └── OperationInput.jsx
 │   ├── layout/
 │   │   └── AppNavbar.jsx
+│   ├── simulation/
+│   │   ├── CodePanel.jsx
+│   │   ├── PlaybackControls.jsx
+│   │   └── TopicQuiz.jsx
+│   ├── stack/
+│   │   ├── StackInput.jsx
+│   │   └── StackWorkspace.jsx
 │   └── ui/
 │       ├── Button.jsx
 │       ├── GlassCard.jsx
@@ -37,14 +41,17 @@ src/
 │   ├── arrayQuiz.js
 │   ├── arrayTopicsConfig.js
 │   ├── catalog.js
-│   └── codeSnippets.js
+│   ├── codeSnippets.js
+│   └── stackQuiz.js
 ├── engine/
 │   ├── arraySteps.js
 │   ├── arraySteps.test.js
 │   ├── searchSteps.js
 │   ├── searchSteps.test.js
 │   ├── sortSteps.js
-│   └── sortSteps.test.js
+│   ├── sortSteps.test.js
+│   ├── stackSteps.js
+│   └── stackSteps.test.js
 ├── hooks/
 │   ├── useDocumentTitle.js
 │   └── useSimulation.js
@@ -61,9 +68,12 @@ src/
 │   ├── arrayValidation.test.js
 │   ├── catalogUtils.js
 │   ├── catalogUtils.test.js
-│   └── glassMode.js
+│   ├── glassMode.js
+│   ├── stackValidation.js
+│   └── stackValidation.test.js
 └── visualizers/
-    └── ArrayVisualizer.jsx
+    ├── ArrayVisualizer.jsx
+    └── StackVisualizer.jsx
 ```
 
 ### `.agents/skills/` (depth 2)
@@ -288,6 +298,14 @@ nothing to commit, working tree clean
 - **Unified Topic Config & Validation (`src/data/arrayTopicsConfig.js`, `src/utils/arrayValidation.js`)**: Single config-driven `ArrayWorkspace.jsx` supporting all 11 Array topics (`operations`, `searching`, `sorting`), group-scoped `SegmentedTabs`, `OperationInput` target/array-only modes, and Binary Search unsorted guard with `"Sort my array"` action.
 - **Visualizer Enhancements (`src/visualizers/ArrayVisualizer.jsx`)**: Renders pointer badges, dimmed ruled-out cells, Insertion Sort's lifted `key` card, Merge Sort's `temp[]` buffer row, active ranges, comparison/swap/write counters, and stable layout animations for duplicate elements.
 - **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for all 7 Searching/Sorting items and mounted `ArrayWorkspace` for built `array`, `search`, and `sort` engines.
+
+## 12. Stack Visualizers (Done)
+
+- **Shared Simulation Controls (`src/components/simulation/{PlaybackControls,CodePanel,TopicQuiz}.jsx`)**: Moved out of `components/array/` without duplicating; `CodePanel` now takes a `topic` prop (`array` or `stack`).
+- **Engine & Validation (`src/engine/stackSteps.js`, `src/engine/stackSteps.test.js`, `src/utils/stackValidation.js`, `src/utils/stackValidation.test.js`)**: Pure step generators for `push`, `pop`, `peek`, `isEmpty`, `isFull`, and demo sequences with capacity `5`, overflow/underflow lesson steps, and `line` keys matching `src/data/codeSnippets.js`.
+- **Visualizer & Workspace (`src/visualizers/StackVisualizer.jsx`, `src/components/stack/{StackInput,StackWorkspace}.jsx`, `src/data/stackQuiz.js`)**: Bottom-to-top vertical stack slots with `TOP` pointer, dashed empty slots, side-by-side `data[CAPACITY]` view on `using-array`, persistent stack between user runs, `Reset stack`, and 3-question inline quizzes.
+- **Catalog & TopicPage (`src/data/catalog.js`, `src/pages/TopicPage.jsx`)**: Set `built: true` for `push-pop`, `peek`, `is-empty`, `is-full`, and `using-array` only, leaving `postfix`, `prefix`, and `using-linked-list` as `soon`.
+- **What is next**: Build Queue, Linked List, Tree, and Graph visualizers, plus the full `/quiz` arena.
 
 ## 9. Problems & Unfinished Items / What Is Next
 
